@@ -19,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+## [1.0.35] - 2026-12-15
+
+listmonk 1.0. The client now covers the Listmonk work most apps need (subscribers, lists, campaigns, templates, media, and transactional email), ships type information, and is tested end to end against an in-memory fake of the Listmonk API. This release makes no code changes from 0.8.34: it marks the public API as stable.
+
+### Changed
+* The public API is stable: the functions exported from `listmonk`, the models in `listmonk.models`, and the exceptions in `listmonk.errors`. From here on, a breaking change bumps the major version, a new feature or behavior change bumps the minor version, and the last number keeps counting releases, so this one is 1.0.35 rather than 1.0.0
+
 ## [0.8.34] - 2026-12-15
 
 ### Added
@@ -170,7 +177,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Non-string to string types in `__all__` exports
 - Type inference error in code fragments
 
-[unreleased]: https://github.com/mikeckennedy/listmonk/compare/v0.8.34...HEAD
+[unreleased]: https://github.com/mikeckennedy/listmonk/compare/v1.0.35...HEAD
+[1.0.35]: https://github.com/mikeckennedy/listmonk/compare/v0.8.34...v1.0.35
 [0.8.34]: https://github.com/mikeckennedy/listmonk/compare/v0.7.33...v0.8.34
 [0.7.33]: https://github.com/mikeckennedy/listmonk/compare/v0.6.32...v0.7.33
 [0.6.32]: https://github.com/mikeckennedy/listmonk/compare/v0.5.31...v0.6.32
