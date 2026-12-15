@@ -1,14 +1,10 @@
 # API Reference
 
-
 The full listmonk client API: configuration, list/subscriber/campaign/template management, and transactional email.
-
 
 ## Configuration & Authentication
 
-
 Point the client at your Listmonk instance and authenticate.
-
 
 [set_url_base()](set_url_base.md#listmonk.set_url_base)  
 Set the base URL of your Listmonk instance for all subsequent calls.
@@ -25,12 +21,9 @@ Verify that the stored login credentials are still valid at the server.
 [is_healthy()](is_healthy.md#listmonk.is_healthy)  
 Check whether the server is reachable and the stored credentials are valid.
 
-
 ## Mailing Lists
 
-
 Read and manage mailing lists.
-
 
 [lists()](lists.md#listmonk.lists)  
 Get all mailing lists on the server.
@@ -47,12 +40,9 @@ Update an existing mailing list on the server.
 [delete_list()](delete_list.md#listmonk.delete_list)  
 Delete a mailing list by its ID.
 
-
 ## Subscribers
 
-
 Create, query, update, and manage the status of subscribers.
-
 
 [subscribers()](subscribers.md#listmonk.subscribers)  
 Get the list of subscribers matching the given criteria, or all subscribers if no criteria are given.
@@ -90,18 +80,18 @@ Confirm a subscriber's opt-in to a list via the API.
 [delete_subscriber()](delete_subscriber.md#listmonk.delete_subscriber)  
 Completely delete a subscriber from your system (as if they were never there).
 
-
 ## Campaigns
-
 
 Create, preview, update, test, send, and delete email campaigns.
 
-
 [campaigns()](campaigns.md#listmonk.campaigns)  
-Get all campaigns on the server.
+Get the campaigns on the server, optionally filtered on the server side.
 
 [campaign_by_id()](campaign_by_id.md#listmonk.campaign_by_id)  
 Get the full details of a campaign with the given ID.
+
+[campaign_admin_url()](campaign_admin_url.md#listmonk.campaign_admin_url)  
+Build the link to a campaign's page in the Listmonk admin UI.
 
 [campaign_preview_by_id()](campaign_preview_by_id.md#listmonk.campaign_preview_by_id)  
 Get the rendered preview of a campaign with the given ID.
@@ -130,28 +120,25 @@ Stop a campaign for good.
 [delete_campaign()](delete_campaign.md#listmonk.delete_campaign)  
 Completely delete a campaign from your system.
 
-
 ## Media
 
-
 Upload files to the media library to attach to campaigns.
-
 
 [upload_media()](upload_media.md#listmonk.upload_media)  
 Upload a file to the Listmonk media library.
 
-
 ## Templates
 
-
 Manage email templates and set the default.
-
 
 [templates()](templates.md#listmonk.templates)  
 Retrieve all templates defined on the Listmonk instance.
 
 [template_by_id()](template_by_id.md#listmonk.template_by_id)  
 Retrieve a single template by its numeric ID.
+
+[template_by_name()](template_by_name.md#listmonk.template_by_name)  
+Retrieve a single template by its exact name.
 
 [template_preview_by_id()](template_preview_by_id.md#listmonk.template_preview_by_id)  
 Render and return a preview of a template.
@@ -168,22 +155,16 @@ Mark the given template as the default for its type.
 [delete_template()](delete_template.md#listmonk.delete_template)  
 Permanently delete a template from the Listmonk instance.
 
-
 ## Transactional Email
 
-
 Send one-off transactional messages.
-
 
 [send_transactional_email()](send_transactional_email.md#listmonk.send_transactional_email)  
 Send a transactional email through Listmonk to one or more recipients.
 
-
 ## Data Models
 
-
 Pydantic models returned by and passed to the API functions.
-
 
 [models.MailingList](models.MailingList.md#listmonk.models.MailingList)  
 A mailing list on the Listmonk instance.
@@ -227,15 +208,12 @@ A rendered preview of a template.
 [models.Media](models.Media.md#listmonk.models.Media)  
 A file uploaded to the Listmonk media library.
 
-
 ## Exceptions
-
 
 Errors raised by the client.
 
-
 [errors.ValidationError](errors.ValidationError.md#listmonk.errors.ValidationError)  
-Raised when an argument fails client-side validation before a request is sent,
+Raised when an argument fails client-side validation before a request is sent, or when the server returns an empty or malformed JSON response.
 
 [errors.OperationNotAllowedError](errors.OperationNotAllowedError.md#listmonk.errors.OperationNotAllowedError)  
 Raised when an operation is not permitted in the client's current state.

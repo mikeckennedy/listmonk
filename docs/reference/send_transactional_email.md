@@ -1,10 +1,10 @@
-## send_transactional_email()
-
+# send_transactional_email()
 
 Send a transactional email through Listmonk to one or more recipients.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1083-L1249)
 
 ``` python
 send_transactional_email(
@@ -18,16 +18,13 @@ send_transactional_email(
     attachments=None,
     email_headers=None,
     timeout_config=None,
-    subscriber_mode=None
+    subscriber_mode=None,
 )
 ```
 
-
 By default the recipient must already be a subscriber on at least one list (see subscriber_mode to relax this). Delivery errors may surface in the logs section of your Listmonk dashboard rather than as exceptions here. Recipient addresses are lowercased and stripped before sending.
 
-
 ## Parameters
-
 
 `subscriber_email: Union[str, list[str]]`  
 The recipient's email address, or a list of addresses to send to several recipients in one call. By default each recipient must already be a subscriber of some list on your server; see subscriber_mode to relax that. Addresses are lowercased and stripped.
@@ -41,10 +38,10 @@ The From address. Omit to use the default address at your sending provider.
 `template_data: Optional[dict[str, Any]] = None`  
 Merge parameters available in the template as {{ .Tx.Data.\* }}. Defaults to an empty dict.
 
-`messenger_channel: str = ``"email"`  
+`messenger_channel: str = "email"`  
 The delivery channel. Defaults to 'email'; use another configured channel (e.g. SMS) if available.
 
-`content_type: str = ``"markdown"`  
+`content_type: str = "markdown"`  
 The body format: 'html', 'markdown', or 'plain'. Defaults to 'markdown'.
 
 `altbody: Optional[str] = None`  
@@ -59,19 +56,15 @@ Optional list of custom headers, each a single-entry dict, e.g. \[{'X-Custom': 
 `timeout_config: Optional[httpx2.Timeout] = None`  
 Optional per-request timeout; defaults to 10 seconds.
 
-`subscriber_mode: Optional[Literal[``"default", `<span class="st">`"fallback"``, ``"external"``]]`</span>` = None`  
+`subscriber_mode: Optional[Literal["default", "fallback", "external"]] = None`  
 How the server resolves each recipient, on Listmonk servers that support it. One of 'default', 'fallback', or 'external'. Omit it (None) and the field is left off the request entirely, so the server keeps its own default behavior of requiring a subscriber. 'fallback' looks the recipient up but sends anyway if not found. 'external' skips the lookup, so you can send to non-subscribers. In 'fallback' and 'external' modes, subscriber fields other than the email are unavailable in templates; use {{ .Tx.Data.\* }} instead.
 
-
 ## Returns
-
 
 `bool`  
 True if the server accepted the send, False otherwise.
 
-
 ## Raises
-
 
 `ValueError`  
 If no recipient is given, or if a recipient list is empty or contains only blank addresses.
@@ -87,7 +80,6 @@ If the server responds with a 4xx or 5xx status.
 
 `ValidationError`  
 If the response is empty or is not valid JSON.
-
 
 ## Examples
 

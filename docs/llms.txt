@@ -43,8 +43,9 @@
 #### Campaigns
 > Create, preview, update, test, send, and delete email campaigns.
 
-- [campaigns](https://mkennedy.codes/docs/listmonk/reference/campaigns.html): Get all campaigns on the server
+- [campaigns](https://mkennedy.codes/docs/listmonk/reference/campaigns.html): Get the campaigns on the server, optionally filtered on the server side
 - [campaign_by_id](https://mkennedy.codes/docs/listmonk/reference/campaign_by_id.html): Get the full details of a campaign with the given ID
+- [campaign_admin_url](https://mkennedy.codes/docs/listmonk/reference/campaign_admin_url.html): Build the link to a campaign's page in the Listmonk admin UI
 - [campaign_preview_by_id](https://mkennedy.codes/docs/listmonk/reference/campaign_preview_by_id.html): Get the rendered preview of a campaign with the given ID
 - [create_campaign](https://mkennedy.codes/docs/listmonk/reference/create_campaign.html): Create a new campaign with the given parameters
 - [update_campaign](https://mkennedy.codes/docs/listmonk/reference/update_campaign.html): Update an existing campaign with the provided campaign information
@@ -65,6 +66,7 @@
 
 - [templates](https://mkennedy.codes/docs/listmonk/reference/templates.html): Retrieve all templates defined on the Listmonk instance
 - [template_by_id](https://mkennedy.codes/docs/listmonk/reference/template_by_id.html): Retrieve a single template by its numeric ID
+- [template_by_name](https://mkennedy.codes/docs/listmonk/reference/template_by_name.html): Retrieve a single template by its exact name
 - [template_preview_by_id](https://mkennedy.codes/docs/listmonk/reference/template_preview_by_id.html): Render and return a preview of a template
 - [create_template](https://mkennedy.codes/docs/listmonk/reference/create_template.html): Create a new template on the Listmonk instance
 - [update_template](https://mkennedy.codes/docs/listmonk/reference/update_template.html): Update an existing template on the Listmonk instance
@@ -79,24 +81,24 @@
 #### Data Models
 > Pydantic models returned by and passed to the API functions.
 
-- [models.MailingList](https://mkennedy.codes/docs/listmonk/reference/models.MailingList.html)
-- [models.SubscriberStatus](https://mkennedy.codes/docs/listmonk/reference/models.SubscriberStatus.html)
-- [models.SubscriberStatuses](https://mkennedy.codes/docs/listmonk/reference/models.SubscriberStatuses.html)
-- [models.Subscriber](https://mkennedy.codes/docs/listmonk/reference/models.Subscriber.html)
-- [models.CreateSubscriberModel](https://mkennedy.codes/docs/listmonk/reference/models.CreateSubscriberModel.html)
-- [models.Campaign](https://mkennedy.codes/docs/listmonk/reference/models.Campaign.html)
-- [models.CampaignStatuses](https://mkennedy.codes/docs/listmonk/reference/models.CampaignStatuses.html)
-- [models.CreateCampaignModel](https://mkennedy.codes/docs/listmonk/reference/models.CreateCampaignModel.html)
-- [models.UpdateCampaignModel](https://mkennedy.codes/docs/listmonk/reference/models.UpdateCampaignModel.html)
-- [models.CampaignPreview](https://mkennedy.codes/docs/listmonk/reference/models.CampaignPreview.html)
-- [models.Template](https://mkennedy.codes/docs/listmonk/reference/models.Template.html)
-- [models.CreateTemplateModel](https://mkennedy.codes/docs/listmonk/reference/models.CreateTemplateModel.html)
-- [models.TemplatePreview](https://mkennedy.codes/docs/listmonk/reference/models.TemplatePreview.html)
-- [models.Media](https://mkennedy.codes/docs/listmonk/reference/models.Media.html)
+- [models.MailingList](https://mkennedy.codes/docs/listmonk/reference/models.MailingList.html): A mailing list on the Listmonk instance
+- [models.SubscriberStatus](https://mkennedy.codes/docs/listmonk/reference/models.SubscriberStatus.html): A breakdown of subscriber counts by subscription status for a mailing list
+- [models.SubscriberStatuses](https://mkennedy.codes/docs/listmonk/reference/models.SubscriberStatuses.html): The global status of a subscriber on the Listmonk instance
+- [models.Subscriber](https://mkennedy.codes/docs/listmonk/reference/models.Subscriber.html): A subscriber (contact) on the Listmonk instance
+- [models.CreateSubscriberModel](https://mkennedy.codes/docs/listmonk/reference/models.CreateSubscriberModel.html): The payload used to create a new subscriber
+- [models.Campaign](https://mkennedy.codes/docs/listmonk/reference/models.Campaign.html): An email campaign on the Listmonk instance
+- [models.CampaignStatuses](https://mkennedy.codes/docs/listmonk/reference/models.CampaignStatuses.html): The lifecycle status of a campaign
+- [models.CreateCampaignModel](https://mkennedy.codes/docs/listmonk/reference/models.CreateCampaignModel.html): The payload used to create a new campaign
+- [models.UpdateCampaignModel](https://mkennedy.codes/docs/listmonk/reference/models.UpdateCampaignModel.html): The payload used to update an existing campaign
+- [models.CampaignPreview](https://mkennedy.codes/docs/listmonk/reference/models.CampaignPreview.html): A rendered preview of a campaign
+- [models.Template](https://mkennedy.codes/docs/listmonk/reference/models.Template.html): An email template on the Listmonk instance
+- [models.CreateTemplateModel](https://mkennedy.codes/docs/listmonk/reference/models.CreateTemplateModel.html): The payload used to create a new template
+- [models.TemplatePreview](https://mkennedy.codes/docs/listmonk/reference/models.TemplatePreview.html): A rendered preview of a template
+- [models.Media](https://mkennedy.codes/docs/listmonk/reference/models.Media.html): A file uploaded to the Listmonk media library
 
 #### Exceptions
 > Errors raised by the client.
 
-- [errors.ValidationError](https://mkennedy.codes/docs/listmonk/reference/errors.ValidationError.html)
-- [errors.OperationNotAllowedError](https://mkennedy.codes/docs/listmonk/reference/errors.OperationNotAllowedError.html)
-- [errors.ListmonkFileNotFoundError](https://mkennedy.codes/docs/listmonk/reference/errors.ListmonkFileNotFoundError.html)
+- [errors.ValidationError](https://mkennedy.codes/docs/listmonk/reference/errors.ValidationError.html): Raised when an argument fails client-side validation before a request is sent, or when the server returns an empty or malformed JSON response
+- [errors.OperationNotAllowedError](https://mkennedy.codes/docs/listmonk/reference/errors.OperationNotAllowedError.html): Raised when an operation is not permitted in the client's current state
+- [errors.ListmonkFileNotFoundError](https://mkennedy.codes/docs/listmonk/reference/errors.ListmonkFileNotFoundError.html): Raised when a local file referenced for upload (e.g. a transactional email attachment) cannot be found

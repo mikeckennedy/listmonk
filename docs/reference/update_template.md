@@ -1,10 +1,10 @@
-## update_template()
-
+# update_template()
 
 Update an existing template on the Listmonk instance.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2599-L2654)
 
 ``` python
 update_template(
@@ -13,12 +13,9 @@ update_template(
 )
 ```
 
-
 The template's name, subject, body, and type are sent in the update; the is_default flag is not changed by this call (use set_default_template for that). After the update succeeds, the template is re-fetched and returned.
 
-
 ## Parameters
-
 
 `template: models.Template`  
 The models.Template to update. Must be non-None and have an id.
@@ -26,16 +23,12 @@ The models.Template to update. Must be non-None and have an id.
 `timeout_config: Optional[httpx2.Timeout] = None`  
 Optional per-request timeout; defaults to 10 seconds.
 
-
 ## Returns
-
 
 `Optional[models.Template]`  
 A freshly fetched models.Template reflecting the saved changes.
 
-
 ## Raises
-
 
 `ValueError`  
 If template is None or has no id.
@@ -48,7 +41,6 @@ If the server responds with a 4xx or 5xx status.
 
 `ValidationError`  
 If the re-fetch response is empty or is not valid JSON.
-
 
 ## Examples
 

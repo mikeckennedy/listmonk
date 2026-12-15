@@ -4,8 +4,7 @@ Your app's tests should not send real email, and they should not need a Listmonk
 
 This is exactly how the library's own suite works. The pattern below is a trimmed version of its `tests/conftest.py`.
 
-
-# A fake server in forty lines
+## A fake server in forty lines
 
 ``` python
 import functools
@@ -49,8 +48,7 @@ def fake_listmonk(monkeypatch: pytest.MonkeyPatch) -> FakeListmonk:
 
 Returning real `httpx2.Response` objects matters. The client calls `raise_for_status()` and `.json()` on them, so a status code of 4xx in `respond()` produces a genuine `httpx2.HTTPStatusError`, and your error-handling code is exercised for real.
 
-
-# Using it
+## Using it
 
 ``` python
 def test_signup_creates_a_new_subscriber(fake_listmonk):
@@ -70,8 +68,7 @@ def test_signup_creates_a_new_subscriber(fake_listmonk):
 
 Assert on the recorded request when the interesting part is what your code asked Listmonk to do, and on the return value when the interesting part is how your code reacted. Both are available.
 
-
-# Shapes the fake has to produce
+## Shapes the fake has to produce
 
 The client expects Listmonk's real response envelopes, so the fake has to speak them:
 
@@ -82,12 +79,10 @@ The client expects Listmonk's real response envelopes, so the fake has to speak 
 - The direct subscriber endpoint `/api/subscribers/{id}` answers an unknown ID with status 400; the client turns that into `None`.
 - Timestamps are ISO strings such as `'2026-01-01T00:00:00.000000Z'`; the models parse them into `datetime` objects.
 
-
-# What the library's own tests check
+## What the library's own tests check
 
 If you want to see the full version, the repository's [tests](https://github.com/mikeckennedy/listmonk/tree/main/tests) run every public function against an in-memory fake with canned payloads shaped like real Listmonk responses. They are a good source of realistic JSON when you need a [Campaign](../reference/models.Campaign.md#listmonk.models.Campaign) or [Subscriber](../reference/models.Subscriber.md#listmonk.models.Subscriber) body for your own fixtures.
 
-
-# Integration tests against a real instance
+## Integration tests against a real instance
 
 For an occasional end-to-end check, the repository's `example_client/client.py` exercises every major operation against a live Listmonk, reading its settings from a local JSON file. Run it against a staging instance with a throwaway list rather than production; it creates and deletes subscribers, lists, campaigns, and templates as it goes.

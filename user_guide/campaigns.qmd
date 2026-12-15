@@ -95,7 +95,34 @@ listmonk.set_campaign_status(42, CampaignStatuses.scheduled)  # draft -> schedul
 
 ## Reading progress
 
-The [`Campaign`](../reference/models.Campaign.qmd) model carries `status`, `to_send`, `sent`, `views`, `clicks`, and `started_at`, so a dashboard can poll [`campaign_by_id()`](../reference/campaign_by_id.qmd) while a send runs. [`campaigns()`](../reference/campaigns.qmd) returns every campaign on the instance in one request. Deeper analytics (opens over time, link-level clicks) are not wrapped by this client; use the admin or the Listmonk API directly for those.
+The [`Campaign`](../reference/models.Campaign.qmd) model carries `status`, `to_send`, `sent`, `views`, `clicks`, and `started_at`, so a dashboard can poll [`campaign_by_id()`](../reference/campaign_by_id.qmd) while a send runs. Deeper analytics (opens over time, link-level clicks) are not wrapped by this client; use the admin or the Listmonk API directly for those.
+
+## Finding campaigns
+
+```python
+from listmonk.models import CampaignStatuses
+
+everything = listmonk.campaigns()
+drafts = listmonk.campaigns(statuses=[CampaignStatuses.draft], include_body=False)
+tagged = listmonk.campaigns(tags=['newsletter'], include_body=False)
+
+found = listmonk.campaigns(query='June Newsletter', include_body=False)
+june = [c for c in found if c.name == 'June Newsletter']
+```
+
+[`campaigns()`](../reference/campaigns.qmd) returns every campaign in one request, bodies included. On an instance with hundreds of newsletters that is a big download, so narrow it on the server: `statuses` and `tags` each take a collection (a campaign matching any value is kept), and `include_body=False` leaves the bodies out. Different filters combine with AND.
+
+`query` is a search, not a lookup. Listmonk matches it full-text and as a substring against both the name and the subject, so `'pb509'` also returns `'pb5090'` and anything whose subject mentions it. For an exact name, filter the results yourself as above. Campaign names are not unique, which is why there is no `campaign_by_name()`: expect zero, one, or several.
+
+A campaign fetched with `include_body=False` has an empty `body` and `altbody`. Don't hand it to `update_campaign()`, which would save the empty body; fetch it with `campaign_by_id()` first.
+
+## Linking to the admin
+
+```python
+url = listmonk.campaign_admin_url(42)  # 'https://listmonk.your.domain/admin/campaigns/42'
+```
+
+[`campaign_admin_url()`](../reference/campaign_admin_url.qmd) builds the link to the campaign's page in the Listmonk admin, handy for a "review this draft" message. It makes no network call and needs only `set_url_base()`, not a login.
 
 ## Deleting
 

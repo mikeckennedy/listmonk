@@ -1,10 +1,10 @@
-## block_subscriber()
-
+# block_subscriber()
 
 Add a subscriber to the blocklist, effectively unsubscribing them so they will not receive any mail.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1047-L1075)
 
 ``` python
 block_subscriber(
@@ -13,12 +13,9 @@ block_subscriber(
 )
 ```
 
-
 This is a convenience wrapper around update_subscriber that sets the status to SubscriberStatuses.blocklisted. Use delete_subscriber instead if you want to remove the subscriber record entirely.
 
-
 ## Parameters
-
 
 `subscriber: models.Subscriber`  
 The subscriber to block/unsubscribe. Must have a valid id.
@@ -26,16 +23,12 @@ The subscriber to block/unsubscribe. Must have a valid id.
 `timeout_config: Optional[httpx2.Timeout] = None`  
 Optional per-request timeout; defaults to 10 seconds.
 
-
 ## Returns
-
 
 `Optional[models.Subscriber]`  
 The refreshed subscriber object from the server, or None if the subscriber can no longer be found.
 
-
 ## Raises
-
 
 `ValueError`  
 If subscriber is None or has no id.
@@ -48,7 +41,6 @@ If the server responds with a 4xx or 5xx status.
 
 `ValidationError`  
 If the follow-up fetch returns an empty or invalid JSON response.
-
 
 ## Examples
 

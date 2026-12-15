@@ -2,8 +2,7 @@
 
 Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a password reset, a receipt, an invitation, a "your export is ready". You write a `tx` template in Listmonk once, then send it from code with the data that fills in the blanks.
 
-
-# Sending one
+## Sending one
 
 ``` python
 ok = listmonk.send_transactional_email(
@@ -18,8 +17,7 @@ ok = listmonk.send_transactional_email(
 
 The return value is `True` when Listmonk accepted the message. Delivery after that point (SMTP errors, bounces) shows up in the Logs section of the Listmonk admin rather than coming back to you.
 
-
-# Where the data goes
+## Where the data goes
 
 Listmonk renders templates with Go's template engine, not Jinja. Inside a `tx` template your `template_data` is reachable as `.Tx.Data`, and the recipient's record as `.Subscriber`:
 
@@ -30,8 +28,7 @@ Listmonk renders templates with Go's template engine, not Jinja. Inside a `tx` t
 
 A `tx` template can carry its own subject line, set when you create it; see [Templates](templates.md#campaign-templates-and-transactional-templates).
 
-
-# Plain-text twin, attachments, headers
+## Plain-text twin, attachments, headers
 
 ``` python
 from pathlib import Path
@@ -49,8 +46,7 @@ ok = listmonk.send_transactional_email(
 
 `altbody` is the plain-text alternative for mail clients that prefer text. `attachments` is a list of `Path` objects; the files are read and sent inline as a multipart request, and a path that does not exist raises [ListmonkFileNotFoundError](../reference/errors.ListmonkFileNotFoundError.md#listmonk.errors.ListmonkFileNotFoundError) before anything is sent. Custom `email_headers` are a list of single-entry dicts, one header each, not one dict with many keys.
 
-
-# People who are not subscribers
+## People who are not subscribers
 
 By default Listmonk will only send a transactional email to an address that already exists as a subscriber. That is fine for someone who signed up, but your app also emails people who have not: the colleague Jane just invited, the guest who bought one thing, the person who requested a password reset before finishing registration. The `subscriber_mode` argument handles this.
 
@@ -70,8 +66,7 @@ The catch with both modes: only `{ .Subscriber.Email }` is populated in the temp
 
 Leave `subscriber_mode` out and the field is omitted from the request entirely, so the server keeps its default behaviour. That also means the call works against older Listmonk versions that predate the option.
 
-
-# Several recipients in one call
+## Several recipients in one call
 
 Pass a list of addresses instead of a single string:
 
@@ -85,7 +80,6 @@ listmonk.send_transactional_email(
 
 A single string is sent as Listmonk's `subscriber_email` field and a list as `subscriber_emails`. The server rejects a request that carries both, which is why the client takes one argument that accepts either: the invalid combination cannot be expressed. Blank addresses in the list are dropped, and a list with nothing left raises `ValueError` before any request is made.
 
-
-# Choosing between transactional and campaign
+## Choosing between transactional and campaign
 
 Reach for transactional email when the trigger is an event in your app and the audience is one person, or a short list of specific people. Reach for a [campaign](campaigns.md) when the audience is a list and the content is the same for everyone. Transactional messages do not appear in campaign statistics and are not subject to a campaign's lifecycle; they are sent as soon as Listmonk accepts them.

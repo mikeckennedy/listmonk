@@ -1,10 +1,10 @@
-## start_campaign()
-
+# start_campaign()
 
 Start sending a campaign.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2065-L2091)
 
 ``` python
 start_campaign(
@@ -13,12 +13,9 @@ start_campaign(
 )
 ```
 
-
 This is a convenience wrapper around set_campaign_status that sets the status to CampaignStatuses.running.
 
-
 ## Parameters
-
 
 `campaign_id: int`  
 The numeric ID of the campaign to start.
@@ -26,18 +23,14 @@ The numeric ID of the campaign to start.
 `timeout_config: Optional[httpx2.Timeout] = None`  
 Optional per-request timeout; defaults to 10 seconds.
 
-
 ## Returns
-
 
 `Optional[models.Campaign]`  
 The updated Campaign as returned by the server, or None if no campaign with
 
 the given ID exists.
 
-
 ## Raises
-
 
 `ValueError`  
 If `campaign_id` is falsy (e.g. 0).
@@ -50,7 +43,6 @@ If the server rejects the transition (for example starting a campaign that has a
 
 `ValidationError`  
 If the server returns an empty body or invalid JSON.
-
 
 ## Examples
 

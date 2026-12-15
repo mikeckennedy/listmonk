@@ -1,18 +1,16 @@
-## models.Campaign
-
+# models.Campaign
 
 An email campaign on the Listmonk instance.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L190-L251)
 
 ``` python
 models.Campaign()
 ```
 
-
 ## Attributes
-
 
 `id: int`  
 The numeric campaign ID assigned by Listmonk.
@@ -66,7 +64,7 @@ The optional plain-text alternative body for multipart HTML emails.
 The scheduled send time, if the campaign is scheduled.
 
 `status: Optional[str]`  
-The campaign status, e.g. [draft](models.CampaignStatuses.md#listmonk.models.CampaignStatuses.draft), [scheduled](models.CampaignStatuses.md#listmonk.models.CampaignStatuses.scheduled), [running](models.CampaignStatuses.md#listmonk.models.CampaignStatuses.running), [paused](models.CampaignStatuses.md#listmonk.models.CampaignStatuses.paused), [cancelled](models.CampaignStatuses.md#listmonk.models.CampaignStatuses.cancelled), or [finished](models.CampaignStatuses.md#listmonk.models.CampaignStatuses.finished).
+The campaign status, e.g. `draft`, `scheduled`, `running`, `paused`, `cancelled`, or `finished`.
 
 `content_type: Optional[str]`  
 The body format, e.g. `richtext`, `html`, `markdown`, or `plain`.
@@ -85,7 +83,6 @@ Custom email headers to include, each as a single-entry dict.
 
 `media: Optional[list[dict[str, Any]]]`  
 The media files attached to the campaign, each as a dict describing the file (id, filename, and so on), or `None` if there are none.
-
 
 ## Examples
 

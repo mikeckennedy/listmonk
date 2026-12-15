@@ -8,8 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+* `template_by_name(name)` returns the template with exactly that name (case-sensitive; surrounding whitespace is stripped from the argument only), or `None`. Listmonk has no server-side template filter, so it matches over `templates()`. When several templates share the name it raises `listmonk.errors.ValidationError` listing their IDs rather than guessing, and an empty name raises `ValueError`
+* `campaign_admin_url(campaign_id)` returns the link to a campaign in the Listmonk admin UI, e.g. `https://listmonk.example.com/admin/campaigns/183`. It makes no network call and needs only `set_url_base()`, not a login. A `campaign_id` that is not a positive `int` (including `bool`) raises `ValueError`
+* `urls.admin_campaign` (`/admin/campaigns/{campaign_id}`)
 
 ### Changed
+* `campaigns()` takes keyword-only server-side filters after `timeout_config`: `query` (Listmonk's full-text and substring search over name and subject, not an exact match), `statuses` (an iterable of `CampaignStatuses`), `tags` (an iterable of strings), and `include_body=False` to leave campaign bodies out of the response. Values are URL-encoded with repeated `status`/`tags` parameters. With no new arguments the request is unchanged (`?page=1&per_page=1000000`), so existing calls, including a positional `campaigns(timeout)`, behave as before. Passing a single string for `statuses` or `tags` raises `TypeError` instead of sending one character per value
 
 ### Deprecated
 

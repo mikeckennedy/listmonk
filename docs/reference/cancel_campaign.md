@@ -1,10 +1,10 @@
-## cancel_campaign()
-
+# cancel_campaign()
 
 Stop a campaign for good.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2133-L2160)
 
 ``` python
 cancel_campaign(
@@ -13,12 +13,9 @@ cancel_campaign(
 )
 ```
 
-
 This is a convenience wrapper around set_campaign_status that sets the status to CampaignStatuses.cancelled. Unlike pause_campaign(), a cancelled campaign cannot be resumed.
 
-
 ## Parameters
-
 
 `campaign_id: int`  
 The numeric ID of the campaign to cancel.
@@ -26,18 +23,14 @@ The numeric ID of the campaign to cancel.
 `timeout_config: Optional[httpx2.Timeout] = None`  
 Optional per-request timeout; defaults to 10 seconds.
 
-
 ## Returns
-
 
 `Optional[models.Campaign]`  
 The updated Campaign as returned by the server, or None if no campaign with
 
 the given ID exists.
 
-
 ## Raises
-
 
 `ValueError`  
 If `campaign_id` is falsy (e.g. 0).
@@ -50,7 +43,6 @@ If the server rejects the transition (for example cancelling a campaign that has
 
 `ValidationError`  
 If the server returns an empty body or invalid JSON.
-
 
 ## Examples
 

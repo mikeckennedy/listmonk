@@ -1,23 +1,25 @@
-## create_template()
-
+# create_template()
 
 Create a new template on the Listmonk instance.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2307-L2377)
 
 ``` python
 create_template(
-    name, body, type=None, is_default=None, subject=None, timeout_config=None
+    name,
+    body,
+    type=None,
+    is_default=None,
+    subject=None,
+    timeout_config=None,
 )
 ```
 
-
 The body must contain the placeholder {{ template "content" . }} exactly where the rendered content should be injected; a template is rejected without it.
 
-
 ## Parameters
-
 
 `name: str`  
 The template name. Required; a ValueError is raised if empty.
@@ -37,16 +39,12 @@ The default subject line for the template, if any.
 `timeout_config: Optional[httpx2.Timeout] = None`  
 Optional per-request timeout; defaults to 10 seconds.
 
-
 ## Returns
-
 
 `models.Template`  
 A models.Template representing the newly created template.
 
-
 ## Raises
-
 
 `ValueError`  
 If name is empty, if body is empty, or if body does not contain the {{ template "content" . }} placeholder.
@@ -59,7 +57,6 @@ If the server responds with a 4xx or 5xx status.
 
 `ValidationError`  
 If the response is empty or is not valid JSON.
-
 
 ## Examples
 

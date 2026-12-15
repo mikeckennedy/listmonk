@@ -1,10 +1,10 @@
-## create_campaign()
-
+# create_campaign()
 
 Create a new campaign with the given parameters.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1735-L1845)
 
 ``` python
 create_campaign(
@@ -22,16 +22,13 @@ create_campaign(
     tags=None,
     headers=None,
     media_ids=None,
-    timeout_config=None
+    timeout_config=None,
 )
 ```
 
-
 Name and subject are required; all other fields fall back to defaults (for example, `list_ids` defaults to the single list {1} and `from_email` falls back to the instance settings when omitted).
 
-
 ## Parameters
-
 
 `name: str`  
 The internal name of the campaign. Required.
@@ -73,21 +70,17 @@ A list of tags to attach to the campaign.
 A list of custom email headers, each a single-entry dict.
 
 `media_ids: Optional[list[int]] = None`  
-The IDs of uploaded media files (from [upload_media()](upload_media.md#listmonk.upload_media)) to attach to the campaign.
+The IDs of uploaded media files (from [upload_media()](../reference/upload_media.md#listmonk.upload_media)) to attach to the campaign.
 
 `timeout_config: Optional[httpx2.Timeout] = None`  
 Optional per-request timeout; defaults to 10 seconds.
 
-
 ## Returns
-
 
 `models.Campaign`  
 A Campaign object with the full details of the newly created campaign.
 
-
 ## Raises
-
 
 `ValueError`  
 If `name` is empty after stripping or `subject` is empty.
@@ -100,7 +93,6 @@ If the server responds with a 4xx or 5xx status.
 
 `ValidationError`  
 If the server returns an empty body or invalid JSON.
-
 
 ## Examples
 

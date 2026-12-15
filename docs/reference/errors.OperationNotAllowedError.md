@@ -1,18 +1,16 @@
-## errors.OperationNotAllowedError
-
+# errors.OperationNotAllowedError
 
 Raised when an operation is not permitted in the client's current state.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/errors/__init__.py#L16-L30)
 
 ``` python
 errors.OperationNotAllowedError()
 ```
 
-
 For example, calling an API before the base URL has been set, or before a successful login. It subclasses ValidationError, so an `except ValidationError` clause catches it too.
-
 
 ## Examples
 

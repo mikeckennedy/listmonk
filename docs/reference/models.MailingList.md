@@ -1,18 +1,16 @@
-## models.MailingList
-
+# models.MailingList
 
 A mailing list on the Listmonk instance.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L73-L106)
 
 ``` python
 models.MailingList()
 ```
 
-
 ## Attributes
-
 
 `id: int`  
 The numeric list ID assigned by Listmonk.
@@ -46,7 +44,6 @@ The total number of subscribers on the list.
 
 `subscriber_statuses: Optional[SubscriberStatus]`  
 A breakdown of subscriber counts by subscription status.
-
 
 ## Examples
 

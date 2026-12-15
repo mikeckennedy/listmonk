@@ -22,3 +22,6 @@ template_id = '/api/templates/{template_id}'
 template_id_preview = '/api/templates/{template_id}/preview'
 template_id_default = '/api/templates/{template_id}/default'
 media = '/api/media'
+
+# Admin UI pages (not part of the REST API).
+admin_campaign = '/admin/campaigns/{campaign_id}'

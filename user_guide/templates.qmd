@@ -43,10 +43,11 @@ for tmpl in listmonk.templates():
     print(tmpl.id, tmpl.type, tmpl.name, tmpl.is_default)
 
 tmpl = listmonk.template_by_id(3)          # Template or None
+tmpl = listmonk.template_by_name('Welcome Email')  # Template or None
 html = listmonk.template_preview_by_id(3).preview
 ```
 
-[`templates()`](../reference/templates.qmd) returns both kinds in one request. [`template_preview_by_id()`](../reference/template_preview_by_id.qmd) renders the template with lorem-ipsum sample content so you can check the frame without sending anything.
+[`templates()`](../reference/templates.qmd) returns both kinds in one request. [`template_by_name()`](../reference/template_by_name.qmd) matches the name exactly (case-sensitive, surrounding spaces in your argument ignored) across both kinds; Listmonk lets two templates share a name, and rather than guess it raises `ValidationError` listing their IDs. [`template_preview_by_id()`](../reference/template_preview_by_id.qmd) renders the template with lorem-ipsum sample content so you can check the frame without sending anything.
 
 ## Updating
 

@@ -1,18 +1,16 @@
-## models.Template
-
+# models.Template
 
 An email template on the Listmonk instance.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L363-L390)
 
 ``` python
 models.Template()
 ```
 
-
 ## Attributes
-
 
 `id: int`  
 The numeric template ID assigned by Listmonk.
@@ -37,7 +35,6 @@ The template type, e.g. `campaign` or `tx` (transactional).
 
 `is_default: Optional[bool]`  
 Whether this is the default template for its type.
-
 
 ## Examples
 

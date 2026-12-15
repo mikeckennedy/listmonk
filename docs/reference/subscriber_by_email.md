@@ -1,10 +1,10 @@
-## subscriber_by_email()
-
+# subscriber_by_email()
 
 Retrieve a single subscriber by their email address (e.g. "some_user@talkpython.fm").
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L426-L472)
 
 ``` python
 subscriber_by_email(
@@ -13,12 +13,9 @@ subscriber_by_email(
 )
 ```
 
-
 The email is matched exactly against `subscribers.email` on the server and the first matching subscriber is returned. The address is sent as a quoted SQL literal (embedded quotes escaped, the whole filter URL-encoded), so untrusted input cannot widen the match.
 
-
 ## Parameters
-
 
 `email: str`  
 Email address of the subscriber to look up (e.g. "some_user@talkpython.fm").
@@ -26,16 +23,12 @@ Email address of the subscriber to look up (e.g. "some_user@talkpython.fm").
 `timeout_config: Optional[httpx2.Timeout] = None`  
 Optional per-request timeout; defaults to 10 seconds.
 
-
 ## Returns
-
 
 `Optional[models.Subscriber]`  
 The matching models.Subscriber, or None if no subscriber has that email.
 
-
 ## Raises
-
 
 `OperationNotAllowedError`  
 If the base URL has not been set or you have not logged in.
@@ -45,7 +38,6 @@ If the server returns an empty body or invalid JSON.
 
 `httpx2.HTTPStatusError`  
 If the server responds with a 4xx or 5xx status.
-
 
 ## Examples
 

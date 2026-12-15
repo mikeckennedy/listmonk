@@ -2,8 +2,7 @@
 
 Short, copy-ready versions of the jobs most apps need. Each assumes [`set_url_base()`](../reference/set_url_base.md) and [`login()`](../reference/login.md) already ran at startup, and each links to the guide page that explains the pieces.
 
-
-# Handle a signup form
+## Handle a signup form
 
 Someone ticks "send me the newsletter" on your signup form. They might already be a subscriber (they bought something last year), might be blocklisted (they unsubscribed and came back), or might be new. One function covers all three.
 
@@ -29,8 +28,7 @@ def subscribe_to_newsletter(email: str, name: str, source: str) -> None:
 
 `pre_confirm=True` because your form collected consent; drop it to let Listmonk run double opt-in instead. The explicit `status=` matters: without it [update_subscriber()](../reference/update_subscriber.md#listmonk.update_subscriber) keeps whatever status the person has, which is the right default everywhere except here. See [Subscribers](subscribers.md) and [Lists and segmentation](lists.md#single-and-double-opt-in).
 
-
-# Handle an unsubscribe link
+## Handle an unsubscribe link
 
 Your app has its own unsubscribe page. Decide whether the click means "take me off this one list" or "never email me again"; they are different calls.
 
@@ -47,10 +45,9 @@ def unsubscribe(email: str, list_id: int | None = None) -> bool:
     return True
 ```
 
-[block_subscriber()](../reference/block_subscriber.md#listmonk.block_subscriber) keeps the record with a [blocklisted](../reference/models.SubscriberStatuses.md#listmonk.models.SubscriberStatuses.blocklisted) status, so a later import or sync cannot accidentally resurrect them. Use [delete_subscriber()](../reference/delete_subscriber.md#listmonk.delete_subscriber) only for a genuine "forget me" request. See [Pausing, unsubscribing, and deleting](subscribers.md#pausing-unsubscribing-and-deleting).
+[block_subscriber()](../reference/block_subscriber.md#listmonk.block_subscriber) keeps the record with a `blocklisted` status, so a later import or sync cannot accidentally resurrect them. Use [delete_subscriber()](../reference/delete_subscriber.md#listmonk.delete_subscriber) only for a genuine "forget me" request. See [Pausing, unsubscribing, and deleting](subscribers.md#pausing-unsubscribing-and-deleting).
 
-
-# Send a receipt with a PDF
+## Send a receipt with a PDF
 
 Receipts go to whoever paid, subscriber or not, so use external mode and carry everything the template needs in `template_data`.
 
@@ -74,8 +71,7 @@ def send_receipt(email: str, order_id: int, total: str, pdf_path: Path) -> bool:
 
 In external mode only `{ .Subscriber.Email }` is available, so the template reads the order number as `{ .Tx.Data.order_id }`. See [Transactional email](transactional-email.md#people-who-are-not-subscribers).
 
-
-# Send a password reset
+## Send a password reset
 
 Same idea, minus the attachment. Use `fallback` if most of your users are subscribers and you still want their name available when they are:
 
@@ -95,8 +91,7 @@ def send_password_reset(email: str, reset_url: str) -> bool:
 
 Remember that in `fallback` mode the subscriber fields other than the email are empty when the lookup fails, so write the template to work with `{ .Tx.Data.reset_url }` and a generic greeting.
 
-
-# Sync your user table into a list
+## Sync your user table into a list
 
 A nightly job that makes sure every active customer is on the "customers" list, creating anyone Listmonk has not seen yet.
 
@@ -119,8 +114,7 @@ def sync_customers(users: list[tuple[str, str]]) -> None:
 
 [add_subscribers_to_lists()](../reference/add_subscribers_to_lists.md#listmonk.add_subscribers_to_lists) takes IDs, de-duplicates them, and returns `False` rather than raising on an error, so check it if you need to. People already on the list are simply left there. This loop makes one lookup per user; for a very large table, pull everyone with [subscribers()](../reference/subscribers.md#listmonk.subscribers) once and build a dict by email instead. See [Lists and segmentation](lists.md#membership).
 
-
-# Send a newsletter from code
+## Send a newsletter from code
 
 Create, attach, test, then start. Keep yourself on a private staff list so the test send always has a known subscriber to go to.
 
@@ -143,10 +137,9 @@ def send_newsletter(subject: str, markdown_body: str, chart: Path) -> int:
     return campaign.id
 ```
 
-Swap the `input()` for whatever approval step fits your workflow. To schedule instead of sending now, pass `send_at=` to [create_campaign()](../reference/create_campaign.md#listmonk.create_campaign) and move the campaign to [CampaignStatuses.scheduled](../reference/models.CampaignStatuses.md#listmonk.models.CampaignStatuses.scheduled) with [set_campaign_status()](../reference/set_campaign_status.md#listmonk.set_campaign_status). See [Campaigns](campaigns.md).
+Swap the `input()` for whatever approval step fits your workflow. To schedule instead of sending now, pass `send_at=` to [create_campaign()](../reference/create_campaign.md#listmonk.create_campaign) and move the campaign to `CampaignStatuses.scheduled` with [set_campaign_status()](../reference/set_campaign_status.md#listmonk.set_campaign_status). See [Campaigns](campaigns.md).
 
-
-# Add a health check to your app
+## Add a health check to your app
 
 ``` python
 import httpx2

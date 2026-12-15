@@ -1,10 +1,10 @@
-## delete_template()
-
+# delete_template()
 
 Permanently delete a template from the Listmonk instance.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2543-L2590)
 
 ``` python
 delete_template(
@@ -13,12 +13,9 @@ delete_template(
 )
 ```
 
-
 The template is first looked up by ID; if it does not exist, no delete is attempted and False is returned.
 
-
 ## Parameters
-
 
 `template_id: int`  
 The numeric ID of the template to delete. Required.
@@ -26,18 +23,14 @@ The numeric ID of the template to delete. Required.
 `timeout_config: Optional[httpx2.Timeout] = None`  
 Optional per-request timeout; defaults to 10 seconds.
 
-
 ## Returns
-
 
 `bool`  
 True if the template was deleted successfully. False if no template with
 
 the given ID exists.
 
-
 ## Raises
-
 
 `ValueError`  
 If template_id is falsy (e.g. 0).
@@ -50,7 +43,6 @@ If the server responds with a 4xx or 5xx status.
 
 `ValidationError`  
 If the response is empty or is not valid JSON.
-
 
 ## Examples
 

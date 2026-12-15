@@ -1,21 +1,18 @@
-## models.CreateCampaignModel
-
+# models.CreateCampaignModel
 
 The payload used to create a new campaign.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L254-L307)
 
 ``` python
 models.CreateCampaignModel()
 ```
 
-
-This is the raw request body sent to Listmonk; the higher-level [create_campaign](create_campaign.md#listmonk.create_campaign) helper validates that name and subject are present and defaults the target list to `{1}` before populating this model.
-
+This is the raw request body sent to Listmonk; the higher-level [create_campaign](../reference/create_campaign.md#listmonk.create_campaign) helper validates that name and subject are present and defaults the target list to `{1}` before populating this model.
 
 ## Attributes
-
 
 `name: Optional[str]`  
 The internal campaign name.
@@ -58,7 +55,6 @@ Custom email headers to include, each as a single-entry dict. Defaults to an emp
 
 `media: list[int]`  
 The IDs of uploaded media files to attach to the campaign. Defaults to an empty list.
-
 
 ## Examples
 

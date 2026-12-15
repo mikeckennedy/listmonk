@@ -1,10 +1,10 @@
-## update_list()
-
+# update_list()
 
 Update an existing mailing list on the server.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2870-L2964)
 
 ``` python
 update_list(
@@ -15,16 +15,13 @@ update_list(
     optin=None,
     tags=None,
     description=None,
-    timeout_config=None
+    timeout_config=None,
 )
 ```
 
-
 Only the parameters you pass (that are not None) are included in the update payload, so omitted fields are left unchanged.
 
-
 ## Parameters
-
 
 `list_id: int`  
 The numeric ID of the list to update. Required.
@@ -50,16 +47,12 @@ Optional new description for the list.
 `timeout_config: Optional[httpx2.Timeout] = None`  
 Optional per-request timeout; defaults to 10 seconds.
 
-
 ## Returns
-
 
 `models.MailingList`  
 The updated MailingList object as returned by the server.
 
-
 ## Raises
-
 
 `OperationNotAllowedError`  
 If the base URL is not set or you are not logged in.
@@ -72,7 +65,6 @@ If the server returns an empty or invalid JSON response.
 
 `httpx2.HTTPStatusError`  
 If the server responds with a 4xx or 5xx status.
-
 
 ## Examples
 

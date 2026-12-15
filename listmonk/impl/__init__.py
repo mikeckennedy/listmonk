@@ -1486,38 +1486,98 @@ def test_user_pw_on_server(timeout_config: Optional[httpx2.Timeout] = None) -> b
 
 # endregion
 
-# region def campaigns(timeout_config: Optional[httpx2.Timeout] = None) -> list[models.Campaign]
+# region def campaigns(timeout_config: Optional[httpx2.Timeout] = None, *, query: Optional[str] = None, statuses: Optional[typing.Iterable[models.CampaignStatuses]] = None, tags: Optional[typing.Iterable[str]] = None, include_body: bool = True) -> list[models.Campaign]  # noqa: E501
 
 
-def campaigns(timeout_config: Optional[httpx2.Timeout] = None) -> list[models.Campaign]:
+def campaigns(
+    timeout_config: Optional[httpx2.Timeout] = None,
+    *,
+    query: Optional[str] = None,
+    statuses: Optional[typing.Iterable[models.CampaignStatuses]] = None,
+    tags: Optional[typing.Iterable[str]] = None,
+    include_body: bool = True,
+) -> list[models.Campaign]:
     """
-    Get all campaigns on the server.
+    Get the campaigns on the server, optionally filtered on the server side.
 
-    Fetches the full list of campaigns in a single request (the server is asked
+    Fetches every matching campaign in a single request (the server is asked
     for up to one million results per page), so no pagination is required.
+    With no filters this returns every campaign, bodies included.
+
+    The filters run on the Listmonk server, so on an instance with many
+    campaigns they shrink the download to just what you asked for. Different
+    filters combine with AND; the values inside ``statuses`` or ``tags``
+    combine with OR.
+
+    ``query`` is a **search, not an exact match**: Listmonk does a full-text
+    and substring search over campaign names and subjects, so ``'pb509'`` also
+    finds ``'pb5090'`` and any campaign whose subject contains ``pb509``. To
+    find a campaign by its exact name, filter the results yourself (see
+    Examples). Campaign names are not unique in Listmonk, so expect zero, one,
+    or several matches.
 
     Args:
         timeout_config: Optional per-request timeout; defaults to 10 seconds.
+        query: Optional search text matched against campaign names and subjects
+            (full-text and substring, not exact). Defaults to None (no search).
+        statuses: Optional campaign statuses to keep, e.g.
+            ``[CampaignStatuses.draft, CampaignStatuses.scheduled]``. A campaign
+            in any of them is returned. Defaults to None (any status).
+        tags: Optional tags to keep, e.g. ``['newsletter']``. Defaults to None
+            (any tags).
+        include_body: When False, the server leaves the campaign bodies out of
+            the response, which makes the download much smaller. ``body`` and
+            ``altbody`` on the returned campaigns are then empty (``None`` or
+            ``''``), so don't pass such a campaign to update_campaign(), which
+            would save the empty body; fetch it with campaign_by_id() first.
+            Defaults to True.
 
     Returns:
-        A list of Campaign objects, each with the full details of that campaign.
-        Returns an empty list if the instance has no campaigns.
+        A list of Campaign objects matching every filter given. Returns an
+        empty list if nothing matches or the instance has no campaigns.
 
     Raises:
+        TypeError: If ``statuses`` or ``tags`` is a single string rather than
+            a collection of them.
+        ValueError: If a value in ``statuses`` is not a valid campaign status.
         OperationNotAllowedError: If the base URL is not set or you have not logged in.
         httpx2.HTTPStatusError: If the server responds with a 4xx or 5xx status.
         ValidationError: If the server returns an empty body or invalid JSON.
 
     Examples:
         >>> import listmonk
+        >>> from listmonk.models import CampaignStatuses
         >>> for campaign in listmonk.campaigns():
         ...     print(campaign.id, campaign.status, campaign.subject)
         7 draft Our June Update
+        >>> drafts = listmonk.campaigns(statuses=[CampaignStatuses.draft], include_body=False)
+        >>> found = listmonk.campaigns(query='June Newsletter', include_body=False)
+        >>> matches = [c for c in found if c.name == 'June Newsletter']
+        >>> [c.id for c in matches]
+        [7]
     """
     timeout_config = timeout_config or httpx2.Timeout(timeout=10)
     validate_state(url=True)
 
-    url = f'{url_base}{urls.campaigns}?page=1&per_page=1000000'
+    params: dict[str, Any] = {'page': 1, 'per_page': 1000000}
+    if query:
+        params['query'] = query
+    if statuses is not None:
+        if isinstance(statuses, str):
+            raise TypeError('statuses must be a collection of CampaignStatuses, not a single status')
+        status_values = [models.CampaignStatuses(s).value for s in statuses]
+        if status_values:
+            params['status'] = status_values
+    if tags is not None:
+        if isinstance(tags, str):
+            raise TypeError('tags must be a collection of strings, not a single string')
+        tag_values = list(tags)
+        if tag_values:
+            params['tags'] = tag_values
+    if not include_body:
+        params['no_body'] = 'true'
+
+    url = f'{url_base}{urls.campaigns}?{urllib.parse.urlencode(params, doseq=True)}'
     resp = httpx2.get(
         url,
         auth=httpx2.BasicAuth(username or '', password or ''),
@@ -1528,6 +1588,44 @@ def campaigns(timeout_config: Optional[httpx2.Timeout] = None) -> list[models.Ca
     data = _validate_and_parse_json_response(resp)
     list_of_campaigns = [models.Campaign(**d) for d in data.get('data', {}).get('results', [])]
     return list_of_campaigns
+
+
+# endregion
+
+# region def campaign_admin_url(campaign_id: int) -> str
+
+
+def campaign_admin_url(campaign_id: int) -> str:
+    """
+    Build the link to a campaign's page in the Listmonk admin UI.
+
+    This is a pure helper: it makes no network call and does not check that
+    the campaign exists. It needs only the base URL from set_url_base(), not a
+    login, so it works before (or without) logging in.
+
+    Args:
+        campaign_id: The campaign's numeric ID, e.g. 183. Must be a positive int.
+
+    Returns:
+        The absolute admin URL, e.g. ``'https://listmonk.example.com/admin/campaigns/183'``.
+
+    Raises:
+        ValueError: If ``campaign_id`` is not a positive int (a ``bool`` is refused too).
+        OperationNotAllowedError: If the base URL has not been set.
+
+    Examples:
+        >>> import listmonk
+        >>> listmonk.set_url_base('https://listmonk.example.com')
+        >>> listmonk.campaign_admin_url(183)
+        'https://listmonk.example.com/admin/campaigns/183'
+    """
+    if isinstance(campaign_id, bool) or not isinstance(campaign_id, int) or campaign_id <= 0:
+        raise ValueError(f'campaign_id must be a positive int, got {campaign_id!r}')
+    # Not validate_state(): it also demands a login, and building a link needs none.
+    if not url_base:
+        raise OperationNotAllowedError('URL Base must be set to proceed.')
+
+    return f'{url_base}{urls.admin_campaign.format(campaign_id=campaign_id)}'
 
 
 # endregion
@@ -2329,6 +2427,62 @@ def template_by_id(template_id: int, timeout_config: Optional[httpx2.Timeout] = 
         return None
 
     return models.Template(**template_data)
+
+
+# endregion
+
+# region def template_by_name(name: str, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Template]  # noqa: E501
+
+
+def template_by_name(name: str, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Template]:
+    """
+    Retrieve a single template by its exact name.
+
+    Listmonk has no server-side filter for templates, so this fetches them all
+    with templates() and matches locally. The match is exact and case-sensitive
+    against ``Template.name``; surrounding whitespace is stripped from the
+    ``name`` argument only. Campaign and transactional (``tx``) templates are
+    both searched, so check ``.type`` if you need one kind.
+
+    Listmonk lets two templates share a name. Rather than guess which one you
+    meant, this raises ValidationError listing the matching IDs; rename one of
+    them, or use template_by_id().
+
+    Args:
+        name: The template's name, e.g. ``'Welcome Email'``. Required.
+        timeout_config: Optional per-request timeout; defaults to 10 seconds.
+
+    Returns:
+        The matching models.Template, or None if no template has that name.
+
+    Raises:
+        ValueError: If ``name`` is empty or only whitespace.
+        ValidationError: If more than one template has that name, or if the
+            server returns an empty body or invalid JSON.
+        OperationNotAllowedError: If the base URL has not been set or you have not logged in.
+        httpx2.HTTPStatusError: If the server responds with a 4xx or 5xx status.
+
+    Examples:
+        >>> import listmonk
+        >>> tmpl = listmonk.template_by_name('Welcome Email')
+        >>> tmpl.id if tmpl else None
+        3
+    """
+    validate_state(url=True)
+    name = (name or '').strip()
+    if not name:
+        raise ValueError('Name is required')
+
+    matches = [t for t in templates(timeout_config) if t.name == name]
+    if not matches:
+        return None
+    if len(matches) > 1:
+        ids = ', '.join(str(t.id) for t in matches)
+        raise ValidationError(
+            f'{len(matches)} templates are named {name!r} (ids: {ids}); use template_by_id() instead.'
+        )
+
+    return matches[0]
 
 
 # endregion

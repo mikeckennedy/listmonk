@@ -125,6 +125,7 @@ reference:
       contents:
         - campaigns
         - campaign_by_id
+        - campaign_admin_url
         - campaign_preview_by_id
         - create_campaign
         - update_campaign
@@ -145,6 +146,7 @@ reference:
       contents:
         - templates
         - template_by_id
+        - template_by_name
         - template_preview_by_id
         - create_template
         - update_template

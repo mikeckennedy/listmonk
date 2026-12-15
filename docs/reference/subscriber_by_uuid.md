@@ -1,10 +1,10 @@
-## subscriber_by_uuid()
-
+# subscriber_by_uuid()
 
 Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740adpcm6ed").
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L542-L590)
 
 ``` python
 subscriber_by_uuid(
@@ -13,12 +13,9 @@ subscriber_by_uuid(
 )
 ```
 
-
 The UUID is matched against `subscribers.uuid` on the server and the first matching subscriber is returned. The value is sent as a quoted SQL literal, so a malformed UUID matches nothing rather than widening the filter.
 
-
 ## Parameters
-
 
 `subscriber_uuid: str`  
 UUID of the subscriber to look up (e.g. "c37786af-e6ab-4260-9b49-740adpcm6ed").
@@ -26,16 +23,12 @@ UUID of the subscriber to look up (e.g. "c37786af-e6ab-4260-9b49-740adpcm6ed").
 `timeout_config: Optional[httpx2.Timeout] = None`  
 Optional per-request timeout; defaults to 10 seconds.
 
-
 ## Returns
-
 
 `Optional[models.Subscriber]`  
 The matching models.Subscriber, or None if no subscriber has that UUID.
 
-
 ## Raises
-
 
 `OperationNotAllowedError`  
 If the base URL has not been set or you have not logged in.
@@ -45,7 +38,6 @@ If the server returns an empty body or invalid JSON.
 
 `httpx2.HTTPStatusError`  
 If the server responds with a 4xx or 5xx status.
-
 
 ## Examples
 

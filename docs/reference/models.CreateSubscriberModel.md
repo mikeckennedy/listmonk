@@ -1,21 +1,18 @@
-## models.CreateSubscriberModel
-
+# models.CreateSubscriberModel
 
 The payload used to create a new subscriber.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L154-L187)
 
 ``` python
 models.CreateSubscriberModel()
 ```
 
-
-This is the raw request body sent to Listmonk. The higher-level [create_subscriber](create_subscriber.md#listmonk.create_subscriber) helper populates it (always sending `status='enabled'`), and [update_subscriber](update_subscriber.md#listmonk.update_subscriber) reuses it as the full PUT body when updating an existing subscriber (with the caller-supplied status).
-
+This is the raw request body sent to Listmonk. The higher-level [create_subscriber](../reference/create_subscriber.md#listmonk.create_subscriber) helper populates it (always sending `status='enabled'`), and [update_subscriber](../reference/update_subscriber.md#listmonk.update_subscriber) reuses it as the full PUT body when updating an existing subscriber (with the caller-supplied status).
 
 ## Attributes
-
 
 `email: str`  
 The email address for the new subscriber (required).
@@ -24,7 +21,7 @@ The email address for the new subscriber (required).
 The subscriber's display name, if any.
 
 `status: str`  
-The initial global status (required), e.g. [enabled](models.SubscriberStatuses.md#listmonk.models.SubscriberStatuses.enabled), [disabled](models.SubscriberStatuses.md#listmonk.models.SubscriberStatuses.disabled), or [blocklisted](models.SubscriberStatuses.md#listmonk.models.SubscriberStatuses.blocklisted).
+The initial global status (required), e.g. `enabled`, `disabled`, or `blocklisted`.
 
 `lists: list[int]`  
 The IDs of the lists to subscribe this person to. Defaults to an empty list.
@@ -34,7 +31,6 @@ Required flag; when `True`, mark the new subscriptions as confirmed immediately 
 
 `attribs: dict[str, Any]`  
 Arbitrary custom attributes to store against the subscriber. Defaults to an empty dict.
-
 
 ## Examples
 

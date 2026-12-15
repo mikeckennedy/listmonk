@@ -20,7 +20,7 @@ compatibility: Requires Python >=3.10 and a reachable Listmonk instance with an 
 import listmonk
 
 listmonk.set_url_base('https://listmonk.your.domain')  # scheme required, no /api path; must come first
-if not listmonk.login('api_user', 'token'):            # False means rejected OR unreachable; it does not raise
+if not listmonk.login('api_user', 'token'):  # False means rejected OR unreachable; it does not raise
     raise SystemExit('Listmonk login failed')
 
 sub = listmonk.create_subscriber('user@example.com', 'Jane Doe', list_ids={1}, pre_confirm=True)
@@ -33,7 +33,7 @@ In a test suite, patch the module-level `httpx2.get`, `httpx2.post`, `httpx2.put
 
 - Call `set_url_base()` then `login()` before anything else. Every other call raises `OperationNotAllowedError` until a login has succeeded. A second `login()` re-validates the new credentials against the server; it does not short-circuit.
 - `login()`, `is_healthy()`, and `verify_login()` return `False` instead of raising when credentials are rejected or the server is unreachable. Check the bool.
-- Lookups return `None` when nothing matches: `subscriber_by_email/id/uuid()`, `campaign_by_id()`, `template_by_id()`, and `set_campaign_status()` plus its `start/pause/cancel_campaign()` wrappers for an unknown campaign ID. `delete_subscriber()`, `delete_campaign()`, `delete_template()`, and `test_campaign()` return `False` for an unknown target. `list_by_id()` is the exception: it raises for a missing ID.
+- Lookups return `None` when nothing matches: `subscriber_by_email/id/uuid()`, `campaign_by_id()`, `template_by_id()`, `template_by_name()`, and `set_campaign_status()` plus its `start/pause/cancel_campaign()` wrappers for an unknown campaign ID. `delete_subscriber()`, `delete_campaign()`, `delete_template()`, and `test_campaign()` return `False` for an unknown target. `list_by_id()` is the exception: it raises for a missing ID.
 - `confirm_optin()` and `add_subscribers_to_lists()` return `False` on a non-2xx response; they never raise for HTTP errors.
 - The HTTP library is `httpx2`, a fork of httpx. Catch `httpx2.HTTPStatusError` and build timeouts with `httpx2.Timeout(timeout=30)`, passed as `timeout_config=` to any call. The default is 10 seconds.
 - `subscribers(query_text=...)`, `subscriber_by_email()`, and `subscriber_by_uuid()` send a server-side SQL filter, so the API user's role needs the `subscribers:sql_query` permission or the server returns 403. `subscriber_by_id()` and `subscribers(list_id=...)` do not need it.
@@ -44,6 +44,8 @@ In a test suite, patch the module-level `httpx2.get`, `httpx2.post`, `httpx2.put
 - `update_campaign()` cannot change status; Listmonk ignores it on that endpoint. Use `set_campaign_status()` or `start/pause/cancel_campaign()`. A `send_at` already in the past is silently dropped on update, and Listmonk then moves a `scheduled` campaign back to `draft`.
 - Creating a campaign does not send it. The order is `campaign_preview_by_id()`, `test_campaign()`, then `start_campaign()`. Test addresses must already be subscribers: when none are known the server answers 400 "No known subscribers to test." and the client raises `httpx2.HTTPStatusError`.
 - Pass the `models.CampaignStatuses` enum to `set_campaign_status()`. An unknown string reaches Postgres and comes back as an opaque HTTP 500. Valid transitions are draft to scheduled or running, scheduled to draft, running to paused or cancelled, paused to running; anything else is a 400.
+- `campaigns(query=...)` is a server-side full-text and substring search over name and subject, not an exact match: `'pb509'` also finds `'pb5090'`. Filter for an exact name yourself; campaign names are not unique. `include_body=False` leaves `body`/`altbody` empty, so re-fetch with `campaign_by_id()` before passing a campaign to `update_campaign()`.
+- `template_by_name()` is an exact, case-sensitive match (argument stripped) and raises `ValidationError` listing the IDs when two templates share the name.
 - Custom email headers are a list of single-entry dicts, `[{'X-Priority': '1'}]`, never one dict.
 - `create_subscriber()` lowercases and strips the email and always creates the subscriber as `enabled`. `update_subscriber()` sends the whole record, recomputes list membership as existing minus `remove_from_lists` plus `add_to_lists`, preconfirms those subscriptions, and keeps the subscriber's current status unless you pass `status=`.
 - Auth is module-level global state: one Listmonk instance per process, and credential changes are not thread-safe.
@@ -63,6 +65,9 @@ In a test suite, patch the module-level `httpx2.get`, `httpx2.post`, `httpx2.put
 | One transactional email to several people | `send_transactional_email(['a@x.com', 'b@x.com'], tx_template_id)` |
 | Attach a file to a campaign | `upload_media(path)` then `create_campaign(..., media_ids=[media.id])` |
 | Schedule a campaign | `create_campaign(..., send_at=datetime.now() + timedelta(hours=1))` |
+| Find draft campaigns without downloading bodies | `campaigns(statuses=[CampaignStatuses.draft], include_body=False)` |
+| Find a campaign by exact name | `[c for c in campaigns(query=name, include_body=False) if c.name == name]` |
+| Link someone to a campaign in the admin | `campaign_admin_url(campaign_id)` (no login needed) |
 | Send a test copy to yourself | `test_campaign(campaign_id, ['you@example.com'])` |
 | Send a draft campaign | `start_campaign(campaign_id)` |
 | Stop a sending campaign | `pause_campaign(id)` to resume later, `cancel_campaign(id)` for good |
@@ -80,9 +85,9 @@ In a test suite, patch the module-level `httpx2.get`, `httpx2.post`, `httpx2.put
 - `add_subscribers_to_lists(subscriber_ids, list_ids, status='confirmed') -> bool`, `confirm_optin(subscriber_uuid, list_uuid) -> bool`, `delete_subscriber(email=None, overriding_subscriber_id=None) -> bool`.
 - `send_transactional_email(subscriber_email: str | list[str], template_id, from_email=None, template_data=None, messenger_channel='email', content_type='markdown', altbody=None, attachments=None, email_headers=None, subscriber_mode=None) -> bool`. Raises `ListmonkFileNotFoundError` for a missing attachment.
 - `upload_media(file: Path | bytes, filename=None) -> Media`. `filename` is required for bytes. A default server only accepts image extensions.
-- `campaigns() -> list[Campaign]`, `campaign_by_id(id) -> Campaign | None`, `campaign_preview_by_id(id) -> CampaignPreview`, `create_campaign(name, subject, list_ids={1}, from_email=None, campaign_type=None, content_type=None, body=None, alt_body=None, send_at=None, messenger=None, template_id=None, tags=None, headers=None, media_ids=None) -> Campaign`, `update_campaign(campaign, media_ids=None) -> Campaign | None`, `delete_campaign(id) -> bool`. `template_id=None` means the server's default template.
+- `campaigns(timeout_config=None, *, query=None, statuses=None, tags=None, include_body=True) -> list[Campaign]`, `campaign_by_id(id) -> Campaign | None`, `campaign_admin_url(campaign_id) -> str`, `campaign_preview_by_id(id) -> CampaignPreview`, `create_campaign(name, subject, list_ids={1}, from_email=None, campaign_type=None, content_type=None, body=None, alt_body=None, send_at=None, messenger=None, template_id=None, tags=None, headers=None, media_ids=None) -> Campaign`, `update_campaign(campaign, media_ids=None) -> Campaign | None`, `delete_campaign(id) -> bool`. `template_id=None` means the server's default template.
 - `test_campaign(campaign_id, emails) -> bool`, `set_campaign_status(campaign_id, status: CampaignStatuses) -> Campaign | None`, `start_campaign(id)`, `pause_campaign(id)`, `cancel_campaign(id)`.
-- `templates() -> list[Template]`, `template_by_id(id) -> Template | None`, `template_preview_by_id(id) -> TemplatePreview`, `create_template(name, body, type=None, is_default=None, subject=None) -> Template` (`type` is `'campaign'` or `'tx'`), `update_template(template) -> Template | None` (does not touch `is_default`), `set_default_template(id) -> bool`, `delete_template(id) -> bool`.
+- `templates() -> list[Template]`, `template_by_id(id) -> Template | None`, `template_by_name(name) -> Template | None`, `template_preview_by_id(id) -> TemplatePreview`, `create_template(name, body, type=None, is_default=None, subject=None) -> Template` (`type` is `'campaign'` or `'tx'`), `update_template(template) -> Template | None` (does not touch `is_default`), `set_default_template(id) -> bool`, `delete_template(id) -> bool`.
 - `models`: `MailingList`, `Subscriber`, `Campaign`, `Template`, `Media`, the enums `SubscriberStatuses` and `CampaignStatuses`, and the request payloads `CreateSubscriberModel`, `CreateCampaignModel`, `UpdateCampaignModel`, `CreateTemplateModel`. `errors`: `ValidationError`, `OperationNotAllowedError` (a `ValidationError` subclass), `ListmonkFileNotFoundError` (a `FileNotFoundError` subclass).
 
 ## Reading a failure

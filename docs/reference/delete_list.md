@@ -1,10 +1,10 @@
-## delete_list()
-
+# delete_list()
 
 Delete a mailing list by its ID.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2808-L2861)
 
 ``` python
 delete_list(
@@ -13,12 +13,9 @@ delete_list(
 )
 ```
 
-
 The list's existence is checked first via list_by_id, which raises if the list does not exist.
 
-
 ## Parameters
-
 
 `list_id: int`  
 The numeric ID of the list to delete. Must be a truthy value (0 or None is rejected).
@@ -26,18 +23,14 @@ The numeric ID of the list to delete. Must be a truthy value (0 or None is rejec
 `timeout_config: Optional[httpx2.Timeout] = None`  
 Optional per-request timeout; defaults to 10 seconds.
 
-
 ## Returns
-
 
 `bool`  
 True if the server reports the list was deleted, False if the server
 
 response does not confirm deletion.
 
-
 ## Raises
-
 
 `OperationNotAllowedError`  
 If the base URL is not set or you are not logged in.
@@ -50,7 +43,6 @@ If the server returns an empty or invalid JSON response.
 
 `httpx2.HTTPStatusError`  
 If the server responds with a 4xx or 5xx status, including when the existence check finds no list with the given ID.
-
 
 ## Examples
 

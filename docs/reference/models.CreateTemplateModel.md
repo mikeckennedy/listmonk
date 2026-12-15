@@ -1,18 +1,16 @@
-## models.CreateTemplateModel
-
+# models.CreateTemplateModel
 
 The payload used to create a new template.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L393-L415)
 
 ``` python
 models.CreateTemplateModel()
 ```
 
-
 ## Attributes
-
 
 `name: Optional[str]`  
 The template name.
@@ -28,7 +26,6 @@ The template type, e.g. `campaign` or `tx` (transactional).
 
 `is_default: Optional[bool]`  
 Whether the new template should become the default for its type. Defaults to `False`.
-
 
 ## Examples
 

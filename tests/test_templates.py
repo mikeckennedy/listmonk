@@ -5,6 +5,7 @@ from factories import template_json
 
 import listmonk
 from listmonk import models
+from listmonk.errors import ValidationError
 
 pytestmark = pytest.mark.usefixtures('logged_in')
 
@@ -33,6 +34,55 @@ def test_template_by_id_returns_the_template(fake_server):
 def test_template_by_id_returns_none_when_missing(fake_server):
     fake_server.respond('GET', '/api/templates/99', json={'data': {}})
     assert listmonk.template_by_id(99) is None
+
+
+def test_template_by_name_returns_the_exact_match(fake_server):
+    fake_server.respond(
+        'GET',
+        '/api/templates',
+        json={'data': [template_json(id=3, name='Welcome Email'), template_json(id=4, name='Welcome Email v2')]},
+    )
+
+    template = listmonk.template_by_name('  Welcome Email ')
+
+    assert template is not None
+    assert template.id == 3
+
+
+@pytest.mark.parametrize('name', ['welcome email', 'Welcome', 'Welcome Email v'])
+def test_template_by_name_is_exact_and_case_sensitive(fake_server, name):
+    fake_server.respond('GET', '/api/templates', json={'data': [template_json(name='Welcome Email')]})
+    assert listmonk.template_by_name(name) is None
+
+
+def test_template_by_name_does_not_strip_the_stored_name(fake_server):
+    # Only the argument is stripped; a stored name with stray spaces is a different name.
+    fake_server.respond('GET', '/api/templates', json={'data': [template_json(name='Welcome Email ')]})
+    assert listmonk.template_by_name('Welcome Email') is None
+
+
+def test_template_by_name_refuses_to_pick_between_duplicates(fake_server):
+    fake_server.respond(
+        'GET',
+        '/api/templates',
+        json={
+            'data': [
+                template_json(id=3, name='Dup'),
+                template_json(id=8, name='Other'),
+                template_json(id=9, name='Dup'),
+            ]
+        },
+    )
+
+    with pytest.raises(ValidationError, match='3, 9'):
+        listmonk.template_by_name('Dup')
+
+
+@pytest.mark.parametrize('name', ['', '   '])
+def test_template_by_name_requires_a_name(fake_server, name):
+    with pytest.raises(ValueError):
+        listmonk.template_by_name(name)
+    assert fake_server.requests == []
 
 
 def test_template_preview_returns_the_rendered_html(fake_server):

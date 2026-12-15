@@ -1,18 +1,16 @@
-## models.Subscriber
-
+# models.Subscriber
 
 A subscriber (contact) on the Listmonk instance.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L109-L151)
 
 ``` python
 models.Subscriber()
 ```
 
-
 ## Attributes
-
 
 `id: int`  
 The numeric subscriber ID assigned by Listmonk.
@@ -39,8 +37,7 @@ The lists this subscriber belongs to, each as a dict describing the membership (
 Arbitrary custom attributes stored against the subscriber.
 
 `status: Optional[str]`  
-The subscriber's global status, e.g. [enabled](models.SubscriberStatuses.md#listmonk.models.SubscriberStatuses.enabled), [disabled](models.SubscriberStatuses.md#listmonk.models.SubscriberStatuses.disabled), or [blocklisted](models.SubscriberStatuses.md#listmonk.models.SubscriberStatuses.blocklisted).
-
+The subscriber's global status, e.g. `enabled`, `disabled`, or `blocklisted`.
 
 ## Examples
 

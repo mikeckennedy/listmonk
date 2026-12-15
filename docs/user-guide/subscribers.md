@@ -2,8 +2,7 @@
 
 A subscriber is a person: an email address, an optional name, a global status, a bag of custom attributes, and the lists they are on. Almost everything your app does with Listmonk starts here.
 
-
-# Creating one
+## Creating one
 
 ``` python
 sub = listmonk.create_subscriber(
@@ -16,12 +15,11 @@ sub = listmonk.create_subscriber(
 print(sub.id, sub.uuid)
 ```
 
-[`create_subscriber()`](../reference/create_subscriber.md) lowercases and strips the email, strips the name, and always creates the person with a global status of [enabled](../reference/models.SubscriberStatuses.md#listmonk.models.SubscriberStatuses.enabled). The `list_ids` set is optional. `pre_confirm=True` tells Listmonk that your app already obtained consent, so it marks the subscriptions confirmed and sends no double opt-in email; leave it off for a double opt-in list and Listmonk will ask the person to confirm. `attribs` is any JSON-serialisable dict and is stored as-is.
+[`create_subscriber()`](../reference/create_subscriber.md) lowercases and strips the email, strips the name, and always creates the person with a global status of `enabled`. The `list_ids` set is optional. `pre_confirm=True` tells Listmonk that your app already obtained consent, so it marks the subscriptions confirmed and sends no double opt-in email; leave it off for a double opt-in list and Listmonk will ask the person to confirm. `attribs` is any JSON-serialisable dict and is stored as-is.
 
 If the email already exists, Listmonk answers 409 and the client raises `httpx2.HTTPStatusError`. Look the person up first when that is a possibility; the [signup recipe](recipes.md#handle-a-signup-form) does exactly that.
 
-
-# Finding one
+## Finding one
 
 ``` python
 by_email = listmonk.subscriber_by_email('jane@example.com')
@@ -33,8 +31,7 @@ All three return a [`Subscriber`](../reference/models.Subscriber.md) or `None`. 
 
 Two of them have a permission requirement worth knowing about. [`subscriber_by_email()`](../reference/subscriber_by_email.md) and [`subscriber_by_uuid()`](../reference/subscriber_by_uuid.md) send a server-side SQL filter, so the API user's role needs `subscribers:sql_query` or the server answers 403. [`subscriber_by_id()`](../reference/subscriber_by_id.md) uses Listmonk's direct per-subscriber endpoint and needs only ordinary read permission. The value you pass to the email and UUID lookups is sent as a quoted SQL literal with embedded quotes escaped, so user-supplied input cannot widen the match.
 
-
-# Finding many
+## Finding many
 
 ``` python
 on_the_list = listmonk.subscribers(list_id=7)
@@ -46,8 +43,7 @@ both = listmonk.subscribers(query_text="subscribers.status = 'enabled'", list_id
 
 Values you interpolate into `query_text` yourself are your responsibility. Quote them as SQL literals and never splice raw user input into the filter.
 
-
-# Changing one
+## Changing one
 
 Updates follow one pattern across the whole library: fetch the model, change what you like, pass it back. The client sends the whole record to the server and returns the server's fresh copy.
 
@@ -62,8 +58,7 @@ sub = listmonk.update_subscriber(sub, add_to_lists={4}, remove_from_lists={7})
 
 Because the whole record is sent, two callers updating the same subscriber at the same time will overwrite each other. Fetch, change, and update in one short sequence.
 
-
-# Pausing, unsubscribing, and deleting
+## Pausing, unsubscribing, and deleting
 
 People pause, people leave, and sometimes people ask to be forgotten. Those are three different operations.
 
@@ -81,7 +76,6 @@ listmonk.delete_subscriber(overriding_subscriber_id=201)  # gone, by ID, no look
 
 If you only want to take someone off one list while leaving the others alone, that is not a status change at all; use `update_subscriber(sub, remove_from_lists={list_id})`. The [unsubscribe recipe](recipes.md#handle-an-unsubscribe-link) shows both paths side by side.
 
-
-# Reading the model
+## Reading the model
 
 A [`Subscriber`](../reference/models.Subscriber.md) carries `id`, `uuid`, `email`, `name`, `status`, `attribs`, `created_at`, `updated_at`, and [lists](../reference/lists.md#listmonk.lists). The [lists](../reference/lists.md#listmonk.lists) field is a list of dicts straight from the server, each with the list `id`, `name`, and the `subscription_status` (`confirmed`, `unconfirmed`, or `unsubscribed`) for that membership. Calling `model_dump()` on a subscriber reduces [lists](../reference/lists.md#listmonk.lists) to plain IDs and formats the timestamps the way the API expects, which is what [update_subscriber()](../reference/update_subscriber.md#listmonk.update_subscriber) relies on.

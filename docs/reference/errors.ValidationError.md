@@ -1,18 +1,14 @@
-## errors.ValidationError
+# errors.ValidationError
 
-
-Raised when an argument fails client-side validation before a request is sent,
-
+Raised when an argument fails client-side validation before a request is sent, or when the server returns an empty or malformed JSON response.
 
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/errors/__init__.py#L1-L13)
 
 ``` python
 errors.ValidationError()
 ```
-
-
-or when the server returns an empty or malformed JSON response.
-
 
 ## Examples
 

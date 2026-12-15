@@ -1,22 +1,19 @@
-## models.CampaignPreview
-
+# models.CampaignPreview
 
 A rendered preview of a campaign.
 
-
 Usage
+
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L347-L360)
 
 ``` python
 models.CampaignPreview()
 ```
 
-
 ## Attributes
-
 
 `preview: Optional[str]`  
 The rendered HTML preview of the campaign body.
-
 
 ## Examples
 

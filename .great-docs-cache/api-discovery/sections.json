@@ -1,0 +1,120 @@
+{
+  "key": "b077b0832bb8a486ae2ced837bea49b28d3b09e66a5ba3bb6acfa14bd814e56b",
+  "sections": [
+    {
+      "title": "Configuration & Authentication",
+      "desc": "Point the client at your Listmonk instance and authenticate.",
+      "contents": [
+        "set_url_base",
+        "get_base_url",
+        "login",
+        "verify_login",
+        "is_healthy"
+      ]
+    },
+    {
+      "title": "Mailing Lists",
+      "desc": "Read and manage mailing lists.",
+      "contents": [
+        "lists",
+        "list_by_id",
+        "create_list",
+        "update_list",
+        "delete_list"
+      ]
+    },
+    {
+      "title": "Subscribers",
+      "desc": "Create, query, update, and manage the status of subscribers.",
+      "contents": [
+        "subscribers",
+        "subscriber_by_email",
+        "subscriber_by_id",
+        "subscriber_by_uuid",
+        "create_subscriber",
+        "update_subscriber",
+        "add_subscribers_to_lists",
+        "enable_subscriber",
+        "disable_subscriber",
+        "block_subscriber",
+        "confirm_optin",
+        "delete_subscriber"
+      ]
+    },
+    {
+      "title": "Campaigns",
+      "desc": "Create, preview, update, test, send, and delete email campaigns.",
+      "contents": [
+        "campaigns",
+        "campaign_by_id",
+        "campaign_admin_url",
+        "campaign_preview_by_id",
+        "create_campaign",
+        "update_campaign",
+        "test_campaign",
+        "set_campaign_status",
+        "start_campaign",
+        "pause_campaign",
+        "cancel_campaign",
+        "delete_campaign"
+      ]
+    },
+    {
+      "title": "Media",
+      "desc": "Upload files to the media library to attach to campaigns.",
+      "contents": [
+        "upload_media"
+      ]
+    },
+    {
+      "title": "Templates",
+      "desc": "Manage email templates and set the default.",
+      "contents": [
+        "templates",
+        "template_by_id",
+        "template_by_name",
+        "template_preview_by_id",
+        "create_template",
+        "update_template",
+        "set_default_template",
+        "delete_template"
+      ]
+    },
+    {
+      "title": "Transactional Email",
+      "desc": "Send one-off transactional messages.",
+      "contents": [
+        "send_transactional_email"
+      ]
+    },
+    {
+      "title": "Data Models",
+      "desc": "Pydantic models returned by and passed to the API functions.",
+      "contents": [
+        "models.MailingList",
+        "models.SubscriberStatus",
+        "models.SubscriberStatuses",
+        "models.Subscriber",
+        "models.CreateSubscriberModel",
+        "models.Campaign",
+        "models.CampaignStatuses",
+        "models.CreateCampaignModel",
+        "models.UpdateCampaignModel",
+        "models.CampaignPreview",
+        "models.Template",
+        "models.CreateTemplateModel",
+        "models.TemplatePreview",
+        "models.Media"
+      ]
+    },
+    {
+      "title": "Exceptions",
+      "desc": "Errors raised by the client.",
+      "contents": [
+        "errors.ValidationError",
+        "errors.OperationNotAllowedError",
+        "errors.ListmonkFileNotFoundError"
+      ]
+    }
+  ]
+}
