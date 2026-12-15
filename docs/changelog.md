@@ -2,6 +2,18 @@
 
 This changelog is generated automatically from [GitHub Releases](https://github.com/mikeckennedy/listmonk/releases).
 
+## v1.0.35
+
+*2026-12-15* · [GitHub](https://github.com/mikeckennedy/listmonk/releases/tag/v1.0.35)
+
+listmonk 1.0. The client now covers the Listmonk work most apps need (subscribers, lists, campaigns, templates, media, and transactional email), ships type information, and is tested end to end against an in-memory fake of the Listmonk API. This release makes no code changes from 0.8.34: it marks the public API as stable.
+
+#### Changed
+
+- The public API is stable: the functions exported from `listmonk`, the models in `listmonk.models`, and the exceptions in `listmonk.errors`. From here on, a breaking change bumps the major version, a new feature or behavior change bumps the minor version, and the last number keeps counting releases, so this one is 1.0.35 rather than 1.0.0
+
+**Full changelog:** [https://github.com/mikeckennedy/listmonk/compare/v0.8.34…v1.0.35](https://github.com/mikeckennedy/listmonk/compare/v0.8.34...v1.0.35)
+
 ## v0.8.34
 
 *2026-12-15* · [GitHub](https://github.com/mikeckennedy/listmonk/releases/tag/v0.8.34)
