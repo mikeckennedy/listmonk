@@ -8,14 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-* Async support: every function that makes a request has an awaitable twin with an `_async` suffix (`login_async()`, `subscribers_async()`, `send_transactional_email_async()`, and 39 more), with the same parameters, return values, and errors as its sync function, and full documentation of its own. The twins share the module-level login state, so one `login()` or `login_async()` serves both halves of the API. The three functions that make no request, `set_url_base()`, `get_base_url()`, and `campaign_admin_url()`, have no twin
-* Each async call opens its own short-lived `httpx2.AsyncClient`, the way each sync call goes through `httpx2.get()` and friends, so there is no pool to close and nothing tied to one event loop. To fake the server in tests, patch `get`, `post`, `put`, and `delete` on `httpx2.AsyncClient` alongside the module-level functions
-* A user guide page, "Async", covering the twins, logging in once for both, FastAPI, running calls side by side with `asyncio.gather()` and a semaphore, timeouts and errors, connections, and testing. The API reference lists each twin right after its sync function
-* A recipe, "Handle a signup form in an async app": the signup form recipe in FastAPI with the `_async` calls. The other recipes, the five task pages, and the tour each say in one line that their calls have async twins, and link to the Async page
 
 ### Changed
-* "In your web app" uses the async twins for FastAPI and async views instead of `asyncio.to_thread()`, which it still mentions for sync code of your own. The README, getting started, "I want to…", "How it works", errors, testing, and the agent skill describe the twins, and the README no longer says async is planned
-* Request building and response parsing moved out of the public functions into plain helpers in `listmonk.impl` that each sync function and its async twin both call, so the two cannot drift apart. None of the helpers are exported
 
 ### Deprecated
 
@@ -24,6 +18,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 ### Security
+
+## [1.1.38] - 2026-12-15
+
+### Added
+* Async support: every function that makes a request has an awaitable twin with an `_async` suffix (`login_async()`, `subscribers_async()`, `send_transactional_email_async()`, and 39 more), with the same parameters, return values, and errors as its sync function, and full documentation of its own. The twins share the module-level login state, so one `login()` or `login_async()` serves both halves of the API. The three functions that make no request, `set_url_base()`, `get_base_url()`, and `campaign_admin_url()`, have no twin
+* Each async call opens its own short-lived `httpx2.AsyncClient`, the way each sync call goes through `httpx2.get()` and friends, so there is no pool to close and nothing tied to one event loop. To fake the server in tests, patch `get`, `post`, `put`, and `delete` on `httpx2.AsyncClient` alongside the module-level functions
+* A user guide page, "Async", covering the twins, logging in once for both, FastAPI, running calls side by side with `asyncio.gather()` and a semaphore, timeouts and errors, connections, and testing. The API reference lists each twin right after its sync function
+* A recipe, "Handle a signup form in an async app": the signup form recipe in FastAPI with the `_async` calls. The other recipes, the five task pages, and the tour each say in one line that their calls have async twins, and link to the Async page
+
+### Changed
+* "In your web app" uses the async twins for FastAPI and async views instead of `asyncio.to_thread()`, which it still mentions for sync code of your own. The README, getting started, "I want to…", "How it works", errors, testing, and the agent skill describe the twins, and the README no longer says async is planned
+* Request building and response parsing moved out of the public functions into plain helpers in `listmonk.impl` that each sync function and its async twin both call, so the two cannot drift apart. None of the helpers are exported
 
 ## [1.0.37] - 2026-12-15
 
@@ -252,7 +258,8 @@ listmonk 1.0. The client now covers the Listmonk work most apps need (subscriber
 - Non-string to string types in `__all__` exports
 - Type inference error in code fragments
 
-[unreleased]: https://github.com/mikeckennedy/listmonk/compare/v1.0.37...HEAD
+[unreleased]: https://github.com/mikeckennedy/listmonk/compare/v1.1.38...HEAD
+[1.1.38]: https://github.com/mikeckennedy/listmonk/compare/v1.0.37...v1.1.38
 [1.0.37]: https://github.com/mikeckennedy/listmonk/compare/v1.0.36...v1.0.37
 [1.0.36]: https://github.com/mikeckennedy/listmonk/compare/v1.0.35...v1.0.36
 [1.0.35]: https://github.com/mikeckennedy/listmonk/compare/v0.8.34...v1.0.35
