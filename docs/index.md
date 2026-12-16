@@ -1,9 +1,5 @@
 ![Logo](assets/listmonk-banner.png)
 
-Listmonk
-
-Listmonk Email API Client for Python
-
 ![listmonk: The Python client for Listmonk](https://mkennedy-shared.nyc3.digitaloceanspaces.com/github/listmonk-banner.png)
 
 ## Listmonk Email API Client for Python

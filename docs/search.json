@@ -1392,13 +1392,6 @@
     "text": "[0.3.9] - 2026-01-05\n\nAdded\n\nAdd add_subscribers_to_lists function (thanks @MochaSteve256)\n\n\n\nChanged\n\nLoosen some of the types to allow more flexible usage (avoid type errors when DTOs/ViewModels/etc have VALUE|None typing but are known to be in a good state)\nRefactor client implementation to improve organization and maintainability"
   },
   {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Listmonk Email API Client for Python",
-    "section": "",
-    "text": "Listmonk\nListmonk Email API Client for Python"
-  },
-  {
     "objectID": "index.html#documentation",
     "href": "index.html#documentation",
     "title": "Listmonk Email API Client for Python",

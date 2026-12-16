@@ -12,10 +12,14 @@ logo:
   show_title: true
 favicon: assets/listmonk-logo.png
 
+# The banner already carries the name and tagline, so the hero shows only the banner.
 hero:
   enabled: true
   logo: assets/listmonk-banner.png
-  logo_height: 220px
+  logo_height: 420px
+  name: false
+  # Not `false`: great-docs turns that into None, which falls back to the pyproject description.
+  tagline: ''
 
 social_cards:
   # Absolute: with a relative path, great-docs points og:image at the site root, where the
@@ -60,9 +64,17 @@ mcp:
 include_in_header:
   - text: |
       <script async src="https://uma.mkennedy.codes/script.js" data-website-id="fc9b6770-3b44-4073-944e-4a4f0e79f66a"></script>
-  # The home page is built from README.md, whose banner <img> would repeat the hero banner.
+  # The home page is built from README.md. Hide its banner <img> and its H1 title there: the hero
+  # banner already shows both.
   - text: |
-      <style>img[src$="/github/listmonk-banner.png"] { display: none; }</style>
+      <style>
+        img[src$="/github/listmonk-banner.png"] { display: none; }
+        #listmonk-email-api-client-for-python > h1 { display: none; }
+        /* Let the banner span the column (great-docs caps hero logos at 80%) and close the gap
+           left by the hidden hero name and tagline. */
+        .gd-hero { padding-bottom: 0.5rem; }
+        .gd-hero-logo { max-width: 100%; margin-bottom: 0; border-radius: 6px; }
+      </style>
 
 # Hand-written Agent Skill (docs-source/skills/listmonk/SKILL.md). Great Docs publishes it verbatim as
 # skill.md, .well-known/agent-skills/listmonk/SKILL.md, .well-known/agent-skills/index.json
