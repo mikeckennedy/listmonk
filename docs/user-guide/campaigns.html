@@ -176,7 +176,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../user-guide/getting-started.html" aria-current="page"> 
+    <a class="nav-link active" href="../user-guide/i-want-to.html" aria-current="page"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -225,8 +225,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">I want to…</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Getting started</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/web-apps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">In your web app</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -364,7 +376,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    body<span class="op">=</span><span class="st">'# Big news</span><span class="ch">\n\n</span><span class="st">Hello there!'</span>,</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    alt_body<span class="op">=</span><span class="st">'Big news. Hello there!'</span>,</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    tags<span class="op">=</span>[<span class="st">'newsletter'</span>],</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    send_at<span class="op">=</span>datetime.now() <span class="op">+</span> timedelta(hours<span class="op">=</span><span class="dv">1</span>),   <span class="co"># optional: schedule it</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    send_at<span class="op">=</span>datetime.now() <span class="op">+</span> timedelta(hours<span class="op">=</span><span class="dv">1</span>),   <span class="co"># optional: when to start, once scheduled</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(campaign.<span class="bu">id</span>, campaign.status)  <span class="co"># 42 draft</span></span></code></pre></div>
 <p><a href="../reference/create_campaign.html"><code>create_campaign()</code></a> requires a name and a subject; everything else has a default. <code>list_ids</code> defaults to <code>{1}</code>, Listmonk’s default list, so set it. <code>content_type</code> is <code>richtext</code>, <code>html</code>, <code>markdown</code>, or <code>plain</code>. <code>template_id</code> left as <code>None</code> means the server’s default campaign template. <code>from_email</code> falls back to the instance setting and is sent exactly as you write it, so <code>Newsletter &lt;news@example.com&gt;</code> keeps its display name. Custom <code>headers</code> are a list of single-entry dicts.</p>
@@ -385,7 +397,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1>Changing a draft</h1>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>campaign <span class="op">=</span> listmonk.campaign_by_id(<span class="dv">42</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>campaign.subject <span class="op">=</span> <span class="st">'What shipped in June (and one thing that did not)'</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>campaign.lists <span class="op">=</span> [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">5</span>]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>campaign.lists <span class="op">=</span> [{<span class="st">'id'</span>: <span class="dv">1</span>}, {<span class="st">'id'</span>: <span class="dv">2</span>}, {<span class="st">'id'</span>: <span class="dv">5</span>}]  <span class="co"># target lists, by ID</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>campaign <span class="op">=</span> listmonk.update_campaign(campaign)</span></code></pre></div>
 <p><a href="../reference/update_campaign.html"><code>update_campaign()</code></a> sends the whole campaign back and returns the server’s fresh copy. Three things to know:</p>
 <ul>

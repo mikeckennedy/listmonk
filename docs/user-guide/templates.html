@@ -176,7 +176,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../user-guide/getting-started.html" aria-current="page"> 
+    <a class="nav-link active" href="../user-guide/i-want-to.html" aria-current="page"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -225,8 +225,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">I want to…</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Getting started</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/web-apps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">In your web app</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -345,7 +357,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>A template is the frame around every message: the header, the footer, the logo, the colours, the unsubscribe link. Campaigns are rendered inside a campaign template, transactional emails inside a <code>tx</code> template. You usually design them in Listmonk’s editor, but creating and maintaining them from code is useful when you deploy the same look to several instances or keep your templates in version control.</p>
 <section id="the-one-rule" class="level1">
 <h1>The one rule</h1>
-<p>A campaign template’s body must contain the placeholder <code>{ template "content" . }</code> exactly where the message goes. Listmonk renders the campaign body into that spot. <a href="../reference/create_template.html"><code>create_template()</code></a> checks for it, allowing any spacing inside the braces as the server does, and raises <code>ValueError</code> before sending anything if it is missing. A template created without a <code>type</code> is checked as a campaign template. Transactional (<code>tx</code>) templates have no such slot: the template is the whole message, filled in from the data sent with it, so the check does not apply to them.</p>
+<p>A campaign template’s body must contain the placeholder <code>{{ template "content" . }}</code> exactly where the message goes. Listmonk renders the campaign body into that spot. <a href="../reference/create_template.html"><code>create_template()</code></a> checks for it, allowing any spacing inside the braces as the server does, and raises <code>ValueError</code> before sending anything if it is missing. A template created without a <code>type</code> is checked as a campaign template. Transactional (<code>tx</code>) templates have no such slot: the template is the whole message, filled in from the data sent with it, so the check does not apply to them. Nor does it apply to <code>campaign_visual</code> templates, the ones Listmonk’s visual editor makes.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>body <span class="op">=</span> <span class="st">'''</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;html&gt;&lt;body&gt;</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="st">  &lt;header&gt;&lt;img src="https://example.com/logo.png" alt="Example"&gt;&lt;/header&gt;</span></span>
@@ -354,7 +366,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/body&gt;&lt;/html&gt;</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="st">'''</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.create_template(name<span class="op">=</span><span class="st">'Brand frame'</span>, body<span class="op">=</span>body, <span class="bu">type</span><span class="op">=</span><span class="st">'campaign'</span>)</span></code></pre></div>
-<p>Templates use Go’s template syntax, so it is <code>{ .Subscriber.FirstName }</code> and <code>{ template "content" . }</code>, not Jinja’s <code>{% %}</code> blocks. The <a href="https://listmonk.app/docs/templating/">Listmonk templating docs</a> list the functions and fields available.</p>
+<p>Templates use Go’s template syntax, so it is <code>{{ .Subscriber.FirstName }}</code> and <code>{{ template "content" . }}</code>, not Jinja’s <code>{% %}</code> blocks. The <a href="https://listmonk.app/docs/templating/">Listmonk templating docs</a> list the functions and fields available.</p>
 </section>
 <section id="campaign-templates-and-transactional-templates" class="level1">
 <h1>Campaign templates and transactional templates</h1>
@@ -382,7 +394,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.template_by_id(<span class="dv">3</span>)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>tmpl.body <span class="op">=</span> tmpl.body.replace(<span class="st">'2025'</span>, <span class="st">'2026'</span>)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.update_template(tmpl)</span></code></pre></div>
-<p><a href="../reference/update_template.html"><code>update_template()</code></a> sends the name, subject, body, and type and returns the re-fetched template. It does not change the default flag; that is a separate call. Note that the placeholder check runs on create only, so keep <code>{ template "content" . }</code> in a campaign template’s body when you edit it, or the server will reject the update.</p>
+<p><a href="../reference/update_template.html"><code>update_template()</code></a> sends the name, subject, body, and type and returns the re-fetched template. It does not change the default flag; that is a separate call. Note that the placeholder check runs on create only, so keep <code>{{ template "content" . }}</code> in a campaign template’s body when you edit it, or the server will reject the update.</p>
 </section>
 <section id="the-default-template" class="level1">
 <h1>The default template</h1>

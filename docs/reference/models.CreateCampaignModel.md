@@ -39,7 +39,7 @@ The campaign body in the configured content type.
 The optional plain-text alternative body for multipart HTML emails.
 
 `send_at: Optional[datetime.datetime]`  
-The scheduled send time, if the campaign should be scheduled. Serialized to an ISO-8601 string (or `None`) when sent.
+The time the campaign should start once it is scheduled; setting it does not schedule the campaign by itself. Serialized to an ISO-8601 string (or `None`) when sent.
 
 `messenger: Optional[str]`  
 The delivery channel, typically `email`.

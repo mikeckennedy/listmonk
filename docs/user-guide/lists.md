@@ -11,7 +11,7 @@ for lst in listmonk.lists():
 newsletter = listmonk.list_by_id(7)
 ```
 
-[`lists()`](../reference/lists.md) returns every list on the instance in one request. [`list_by_id()`](../reference/list_by_id.md) returns a [`MailingList`](../reference/models.MailingList.md) and, unlike the subscriber lookups, raises rather than returning `None` when the ID is unknown. Each model carries the list's `uuid`, which you will need for opt-in confirmation below, and a `subscriber_statuses` breakdown with the count still awaiting confirmation.
+[`lists()`](../reference/lists.md) returns every list on the instance in one request. [`list_by_id()`](../reference/list_by_id.md) returns a [`MailingList`](../reference/models.MailingList.md) and, unlike the subscriber lookups, raises rather than returning `None` when the ID is unknown: [listmonk.errors.ValidationError](../reference/errors.ValidationError.md#listmonk.errors.ValidationError), or `httpx2.HTTPStatusError` if the server answers with an error status. Each model carries the list's `uuid`, which you will need for opt-in confirmation below, and a `subscriber_statuses` breakdown with the count still awaiting confirmation.
 
 ## Creating and changing lists
 
@@ -24,7 +24,7 @@ listmonk.update_list(beta.id, status='archived')
 listmonk.delete_list(beta.id)
 ```
 
-[`create_list()`](../reference/create_list.md) needs a name; `list_type` is `public` or `private` (public lists appear on Listmonk's public subscription form) and `optin` is `single` or `double`. Both are validated before the request goes out. [`update_list()`](../reference/update_list.md) sends only the fields you pass, so an update that mentions just `description` leaves everything else alone; `status` can move a list between `active` and `archived`. [`delete_list()`](../reference/delete_list.md) checks that the list exists first and raises if it does not.
+[`create_list()`](../reference/create_list.md) needs a name; `list_type` is `public` or `private` (public lists appear on Listmonk's public subscription form) and `optin` is `single` or `double`. Both are validated before the request goes out. [`update_list()`](../reference/update_list.md) sends only the fields you pass, so an update that mentions just `description` leaves everything else alone; `status` can move a list between `active` and `archived`. [`delete_list()`](../reference/delete_list.md) checks that the list exists first, with [list_by_id()](../reference/list_by_id.md#listmonk.list_by_id), and raises the same way if it does not.
 
 ## Membership
 

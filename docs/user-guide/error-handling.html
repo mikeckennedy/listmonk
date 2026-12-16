@@ -76,7 +76,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
 <link href="../user-guide/subscribers.html" rel="next">
-<link href="../user-guide/getting-started.html" rel="prev">
+<link href="../user-guide/web-apps.html" rel="prev">
 <link href="../favicon.ico" rel="icon">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -176,7 +176,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../user-guide/getting-started.html" aria-current="page"> 
+    <a class="nav-link active" href="../user-guide/i-want-to.html" aria-current="page"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -225,8 +225,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">I want to…</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Getting started</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/web-apps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">In your web app</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -350,7 +362,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="calls-that-raise" class="level1">
 <h1>Calls that raise</h1>
 <p>Every data call checks the client state first and raises <a href="../reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">listmonk.errors.OperationNotAllowedError</a> if <a href="../reference/set_url_base.html"><code>set_url_base()</code></a> or a successful <a href="../reference/login.html"><code>login()</code></a> has not happened yet.</p>
-<p>Bad arguments raise <code>ValueError</code> before any request is sent: an empty email in <a href="../reference/create_subscriber.html#listmonk.create_subscriber" class="gdls-link gdls-code">create_subscriber()</a>, a campaign template body without the <code>{ template "content" . }</code> placeholder, a list type that is not <code>public</code> or <code>private</code>, a campaign with no name or subject.</p>
+<p>Bad arguments raise <code>ValueError</code> before any request is sent: an empty email in <a href="../reference/create_subscriber.html#listmonk.create_subscriber" class="gdls-link gdls-code">create_subscriber()</a>, a campaign template body without the <code>{{ template "content" . }}</code> placeholder, a list type that is not <code>public</code> or <code>private</code>, a campaign with no name or subject. The two configuration calls are the exception: <a href="../reference/set_url_base.html#listmonk.set_url_base" class="gdls-link gdls-code">set_url_base()</a> raises <a href="../reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">listmonk.errors.ValidationError</a> for an empty URL or one without an <code>http://</code> or <code>https://</code> scheme, and <a href="../reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> raises it for an empty username or password.</p>
 <p>A 4xx or 5xx response from the server raises <code>httpx2.HTTPStatusError</code>. The exception carries the response, so <code>e.response.status_code</code> and <code>e.response.text</code> tell you what Listmonk said. Note the module name: this library uses <a href="https://github.com/pydantic/httpx2">httpx2</a>, the Pydantic-maintained fork of httpx, so catch <code>httpx2.HTTPStatusError</code>. An <code>httpx.HTTPStatusError</code> handler will not match.</p>
 <p>An empty response body, or one that is not JSON (a proxy’s HTML error page, say), raises <a href="../reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">listmonk.errors.ValidationError</a>. <a href="../reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">OperationNotAllowedError</a> is a subclass of it, so one <code>except ValidationError</code> clause catches both.</p>
 <p>A missing attachment path in <a href="../reference/send_transactional_email.html#listmonk.send_transactional_email" class="gdls-link gdls-code">send_transactional_email()</a> or <a href="../reference/upload_media.html#listmonk.upload_media" class="gdls-link gdls-code">upload_media()</a> raises <a href="../reference/errors.ListmonkFileNotFoundError.html#listmonk.errors.ListmonkFileNotFoundError" class="gdls-link gdls-code">listmonk.errors.ListmonkFileNotFoundError</a>, a subclass of the built-in <code>FileNotFoundError</code>.</p>
@@ -398,7 +410,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>The odd one out is <a href="../reference/list_by_id.html"><code>list_by_id()</code></a>, which returns a <a href="../reference/models.MailingList.html#listmonk.models.MailingList" class="gdls-link gdls-code">MailingList</a> rather than an optional and raises if the list is missing.</p>
+<p>The odd one out is <a href="../reference/list_by_id.html"><code>list_by_id()</code></a>, which returns a <a href="../reference/models.MailingList.html#listmonk.models.MailingList" class="gdls-link gdls-code">MailingList</a> rather than an optional and raises if the list is missing: <a href="../reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">ValidationError</a>, or <code>httpx2.HTTPStatusError</code> if the server answers with an error status. <a href="../reference/delete_list.html#listmonk.delete_list" class="gdls-link gdls-code">delete_list()</a> checks with <a href="../reference/list_by_id.html#listmonk.list_by_id" class="gdls-link gdls-code">list_by_id()</a> first, so it raises the same way.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> httpx2</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> listmonk.errors <span class="im">import</span> OperationNotAllowedError, ValidationError</span>
@@ -878,8 +890,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../user-guide/getting-started.html" class="pagination-link" aria-label="Getting started">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Getting started</span>
+      <a href="../user-guide/web-apps.html" class="pagination-link" aria-label="In your web app">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">In your web app</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

@@ -14,7 +14,7 @@ It is a flat module, not a client class. You configure it once, then call functi
 pip install listmonk
 ```
 
-Or `uv add listmonk`. It needs Python 3.10 or newer and pulls in [httpx2](https://github.com/pydantic/httpx2) for HTTP, [Pydantic](https://pydantic.dev) for the models, and `strenum` for the status enums. The package ships `py.typed`, so mypy and pyright see the real signatures.
+Or `uv add listmonk`. It needs Python 3.10 or newer and pulls in [httpx2](https://github.com/pydantic/httpx2) for HTTP, [Pydantic](https://pydantic.dev) for the models, and `strenum` for the status enums. The package ships `py.typed`, so ty, mypy, and pyright see the real signatures.
 
 ## Create an API user
 
@@ -60,6 +60,9 @@ That is the shape of most work with this library: look something up, get a Pydan
 
 ## Where to go next
 
+Looking for one specific job? [I want to…](i-want-to.qmd) maps everyday goals to the call that does them. Or read by topic:
+
+- [In your web app](web-apps.qmd): where the calls go in Flask, FastAPI, and Django, and how to use the sync client from async views.
 - [Subscribers](subscribers.qmd): create, find, update, pause, unsubscribe, and delete people, and query them by custom attributes.
 - [Lists and segmentation](lists.qmd): create and reshape lists, bulk membership, and opt-in confirmation.
 - [Transactional email](transactional-email.qmd): password resets, receipts, and invites, including to people who are not subscribers.

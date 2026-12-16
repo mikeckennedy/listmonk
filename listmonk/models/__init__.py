@@ -269,8 +269,8 @@ class CreateCampaignModel(BaseModel):
         content_type: The body format, e.g. ``richtext``, ``html``, ``markdown``, or ``plain``.
         body: The campaign body in the configured content type.
         altbody: The optional plain-text alternative body for multipart HTML emails.
-        send_at: The scheduled send time, if the campaign should be scheduled. Serialized to
-            an ISO-8601 string (or ``None``) when sent.
+        send_at: The time the campaign should start once it is scheduled; setting it does not
+            schedule the campaign by itself. Serialized to an ISO-8601 string (or ``None``) when sent.
         messenger: The delivery channel, typically ``email``.
         template_id: The ID of the template used to render the campaign. Required field that
             may be ``None`` (it has no default and must be supplied explicitly).

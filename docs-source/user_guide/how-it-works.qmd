@@ -12,7 +12,7 @@ Two consequences follow. A process talks to one Listmonk instance at a time; to 
 
 ## Every call is a fresh request
 
-The client uses httpx2's module-level functions (`httpx2.get()`, `httpx2.post()`, and so on) rather than a long-lived `Client`. Each call opens its own connection, sends HTTP Basic auth built from the stored credentials, follows redirects, identifies itself with a `User-Agent` of the form `Listmonk-Client v0.7.33 / Python 3.14.0 / Darwin`, and times out after 10 seconds unless you pass `timeout_config`. There is no connection pooling and no session state, which is why a fake server for tests only needs to patch those four functions.
+The client uses httpx2's module-level functions (`httpx2.get()`, `httpx2.post()`, and so on) rather than a long-lived `Client`. Each call opens its own connection, sends HTTP Basic auth built from the stored credentials, follows redirects, identifies itself with a `User-Agent` of the form `Listmonk-Client v1.0.36 / Python 3.14.0 / Darwin` (the package version, Python version, and OS), and times out after 10 seconds unless you pass `timeout_config`. There is no connection pooling and no session state, which is why a fake server for tests only needs to patch those four functions.
 
 The trade-off is a little more latency per call. For a handful of calls per request in a web app it is unnoticeable; for a loop over tens of thousands of subscribers, batch where the API allows it (`add_subscribers_to_lists()` takes many IDs at once) and pull data in bulk with `subscribers()` rather than one lookup at a time.
 
@@ -38,7 +38,7 @@ Every JSON call runs the response through one helper: raise `httpx2.HTTPStatusEr
 
 Listmonk's API is larger than this client. Not wrapped, as of this version: campaign analytics, campaign archives, bounces, bulk subscriber deletion and blocklisting by query, listing and deleting media, importing subscribers from files, settings, and user management. Transactional sends by subscriber ID (rather than email) are also not exposed. For any of those, call the [Listmonk API](https://listmonk.app/docs/apis/apis/) directly with httpx2 and the same Basic auth; the base URL and credentials you gave the client are available as `listmonk.get_base_url()` and the `username` and `password` attributes of `listmonk.impl`.
 
-An async variant is planned but not yet implemented. With httpx2 underneath, the shape of it is clear; it is a matter of doing the work.
+An async variant is planned but not yet implemented. With httpx2 underneath, the shape of it is clear; it is a matter of doing the work. Until then, [In your web app](web-apps.qmd#call-it-from-async-views) shows how to call the sync client from async views without blocking the event loop.
 
 ## Version and user agent
 

@@ -21,7 +21,7 @@ campaign = listmonk.create_campaign(
     body='# Big news\n\nHello there!',
     alt_body='Big news. Hello there!',
     tags=['newsletter'],
-    send_at=datetime.now() + timedelta(hours=1),   # optional: schedule it
+    send_at=datetime.now() + timedelta(hours=1),   # optional: when to start, once scheduled
 )
 print(campaign.id, campaign.status)  # 42 draft
 ```
@@ -50,7 +50,7 @@ campaign = listmonk.create_campaign('June', 'Our June numbers', media_ids=[media
 ```python
 campaign = listmonk.campaign_by_id(42)
 campaign.subject = 'What shipped in June (and one thing that did not)'
-campaign.lists = [1, 2, 5]
+campaign.lists = [{'id': 1}, {'id': 2}, {'id': 5}]  # target lists, by ID
 campaign = listmonk.update_campaign(campaign)
 ```
 

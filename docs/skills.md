@@ -41,7 +41,7 @@ compatibility: Requires Python >=3.10 and a reachable Listmonk instance with an 
 
 # listmonk
 
-`listmonk` wraps the subset of the Listmonk REST API that web apps need: subscribe and unsubscribe people, segment them into lists, send transactional email, and create, test, and send campaigns. It is a flat module with module-level auth state, not a client object. Failures come back three ways: `listmonk.errors.OperationNotAllowedError` when the client is not configured, `httpx2.HTTPStatusError` for any 4xx or 5xx response, and `listmonk.errors.ValidationError` for bad arguments or a non-JSON body. Several calls report failure by returning `False` or `None` instead of raising (see Rules).
+`listmonk` wraps the subset of the Listmonk REST API that web apps need: subscribe and unsubscribe people, segment them into lists, send transactional email, and create, test, and send campaigns. It is a flat module with module-level auth state, not a client object. Failures come back five ways: `listmonk.errors.OperationNotAllowedError` when the client is not configured, `ValueError` for bad arguments (before any request is sent), `listmonk.errors.ListmonkFileNotFoundError` for a missing attachment file, `httpx2.HTTPStatusError` for any 4xx or 5xx response, and `listmonk.errors.ValidationError` for an empty or non-JSON body (and for a bad URL or empty credentials in `set_url_base()` and `login()`). Several calls report failure by returning `False` or `None` instead of raising (see Rules).
 
 ## Install
 
@@ -66,11 +66,11 @@ In a test suite, patch the module-level `httpx2.get`, `httpx2.post`, `httpx2.put
 
 - Call `set_url_base()` then `login()` before anything else. Every other call raises `OperationNotAllowedError` until a login has succeeded. A second `login()` re-validates the new credentials against the server; it does not short-circuit.
 - `login()`, `is_healthy()`, and `verify_login()` return `False` instead of raising when credentials are rejected or the server is unreachable. Check the bool.
-- Lookups return `None` when nothing matches: `subscriber_by_email/id/uuid()`, `campaign_by_id()`, `template_by_id()`, `template_by_name()`, and `set_campaign_status()` plus its `start/pause/cancel_campaign()` wrappers for an unknown campaign ID. `delete_subscriber()`, `delete_campaign()`, `delete_template()`, and `test_campaign()` return `False` for an unknown target. `list_by_id()` is the exception: it raises for a missing ID.
+- Lookups return `None` when nothing matches: `subscriber_by_email/id/uuid()`, `campaign_by_id()`, `template_by_id()`, `template_by_name()`, and `set_campaign_status()` plus its `start/pause/cancel_campaign()` wrappers for an unknown campaign ID. `delete_subscriber()`, `delete_campaign()`, `delete_template()`, and `test_campaign()` return `False` for an unknown target. `list_by_id()` is the exception: it raises for a missing ID (`ValidationError`, or `httpx2.HTTPStatusError` if the server answers with an error status).
 - `confirm_optin()` and `add_subscribers_to_lists()` return `False` on a non-2xx response; they never raise for HTTP errors.
 - The HTTP library is `httpx2`, a fork of httpx. Catch `httpx2.HTTPStatusError` and build timeouts with `httpx2.Timeout(timeout=30)`, passed as `timeout_config=` to any call. The default is 10 seconds.
 - `subscribers(query_text=...)`, `subscriber_by_email()`, and `subscriber_by_uuid()` send a server-side SQL filter, so the API user's role needs the `subscribers:sql_query` permission or the server returns 403. `subscriber_by_id()` and `subscribers(list_id=...)` do not need it.
-- Templates use Go template syntax (`{ .Subscriber.Email }`, `{ .Tx.Data.key }`), not Jinja. A campaign template body (`type='campaign'`, or no type) must contain `{ template "content" . }`, any spacing inside the braces, or `create_template()` raises `ValueError`; `tx` and `campaign_visual` templates are not checked, and a `tx` template needs no placeholder before sending anything. `update_template()` does not validate the placeholder.
+- Templates use Go template syntax (`{ .Subscriber.Email }`, `{ .Tx.Data.key }`), not Jinja. A campaign template body (`type='campaign'`, or no type) must contain `{ template "content" . }`, any spacing inside the braces, or `create_template()` raises `ValueError`; the check runs before anything is sent. `tx` and `campaign_visual` templates are not checked, since a `tx` template is the whole message and has no content slot. `update_template()` does not validate the placeholder.
 - `send_transactional_email()` needs a `tx` template ID, not a campaign template. By default the recipient must already be a subscriber. `subscriber_mode='external'` sends to anyone without a lookup; `'fallback'` looks up first and sends anyway if not found. In both modes only `{ .Subscriber.Email }` is populated, so pass everything else through `template_data`. Omit `subscriber_mode` and the field is left off the request, which keeps older servers working.
 - A single address is sent as `subscriber_email` and a list as `subscriber_emails`. The server rejects a request that carries both, which the one-parameter design makes impossible to express.
 - Campaign attachments are two steps: `upload_media()` then `media_ids=[media.id]`. Transactional attachments are inline `Path` objects. `update_campaign()` re-sends the campaign's current media when `media_ids=None`, clears them with `media_ids=[]`, and replaces them with a new list.
@@ -81,6 +81,7 @@ In a test suite, patch the module-level `httpx2.get`, `httpx2.post`, `httpx2.put
 - `template_by_name()` is an exact, case-sensitive match (argument stripped) and raises `ValidationError` listing the IDs when two templates share the name.
 - Custom email headers are a list of single-entry dicts, `[{'X-Priority': '1'}]`, never one dict.
 - `create_subscriber()` lowercases and strips the email and always creates the subscriber as `enabled`. `update_subscriber()` sends the whole record, recomputes list membership as existing minus `remove_from_lists` plus `add_to_lists`, preconfirms those subscriptions, and keeps the subscriber's current status unless you pass `status=`.
+- Every call is synchronous and blocks until Listmonk answers or a timeout trips (10-second timeouts by default). In an `async def` view, never call `listmonk.*` directly: use `await asyncio.to_thread(listmonk.fn, *args)`, a plain `def` route in FastAPI (run in its threadpool), or FastAPI `BackgroundTasks` for fire-and-forget email.
 - Auth is module-level global state: one Listmonk instance per process, and credential changes are not thread-safe.
 
 ## Decision table
@@ -97,7 +98,7 @@ In a test suite, patch the module-level `httpx2.get`, `httpx2.post`, `httpx2.put
 | Email someone who is not a subscriber | `send_transactional_email(email, tx_template_id, subscriber_mode='external', template_data={...})` |
 | One transactional email to several people | `send_transactional_email(['a@x.com', 'b@x.com'], tx_template_id)` |
 | Attach a file to a campaign | `upload_media(path)` then `create_campaign(..., media_ids=[media.id])` |
-| Schedule a campaign | `create_campaign(..., send_at=datetime.now() + timedelta(hours=1))` |
+| Schedule a campaign | `create_campaign(..., send_at=datetime.now() + timedelta(hours=1))`, then `set_campaign_status(id, CampaignStatuses.scheduled)`; `send_at` alone leaves it a draft |
 | Find draft campaigns without downloading bodies | `campaigns(statuses=[CampaignStatuses.draft], include_body=False)` |
 | Find a campaign by exact name | `[c for c in campaigns(query=name, include_body=False) if c.name == name]` |
 | Link someone to a campaign in the admin | `campaign_admin_url(campaign_id)` (no login needed) |
@@ -135,7 +136,9 @@ The `query=` in the URL means a SQL-filtered lookup, so the 403 is the missing `
 
 - Documentation: <https://mkennedy.codes/docs/listmonk/>
 - API reference: <https://mkennedy.codes/docs/listmonk/reference/> (append `.md` instead of `.html` to any page for plain Markdown)
-- User guide: <https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html> (getting started, subscribers, lists, transactional email, campaigns, templates, recipes, testing, how it works)
+- User guide: <https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html> (I want to… goal index, getting started, web apps, subscribers, lists, transactional email, campaigns, templates, recipes, testing, how it works)
+- In your web app (Flask, FastAPI, Django, async views): <https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html>
+- I want to… (goals mapped to calls): <https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html>
 - Errors and troubleshooting: <https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html>
 - Recipes (signup form, unsubscribe link, receipt with PDF, user sync, newsletter): <https://mkennedy.codes/docs/listmonk/user-guide/recipes.html>
 - llms.txt: <https://mkennedy.codes/docs/listmonk/llms.txt>

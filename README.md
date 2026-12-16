@@ -10,13 +10,15 @@ Somewhere in your app, a person just clicked "Sign up". A welcome email has to l
 
 It does not cover every endpoint yet. Campaign analytics and bulk subscriber deletion, for example, are not implemented. If you need one of those, open an issue first and then send a PR; they are welcome.
 
-🔀 Async is planned but not yet implemented. With httpx2 underneath, it should be a small step when the time comes.
+🔀 Async is planned but not yet implemented. With httpx2 underneath, it should be a small step when the time comes. Until then, the [web app guide](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html) shows how to call it from async views without blocking the event loop.
 
 ## Documentation
 
 📚 Full documentation lives at **[mkennedy.codes/docs/listmonk](https://mkennedy.codes/docs/listmonk/)**, including the complete [API Reference](https://mkennedy.codes/docs/listmonk/reference/) for every function, model, and exception in the library.
 
-📖 The [User Guide](https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html) goes deeper than the tour below, one topic per page: [subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html), [lists](https://mkennedy.codes/docs/listmonk/user-guide/lists.html), [transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html), [campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html), [templates](https://mkennedy.codes/docs/listmonk/user-guide/templates.html), [recipes](https://mkennedy.codes/docs/listmonk/user-guide/recipes.html) for common jobs, [errors and troubleshooting](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html), [testing your integration](https://mkennedy.codes/docs/listmonk/user-guide/testing.html), and [how it works](https://mkennedy.codes/docs/listmonk/user-guide/how-it-works.html).
+🎯 Know what you want to do? [I want to…](https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html) maps everyday goals (unsubscribe someone, email a non-subscriber, schedule a newsletter) to the call that does it.
+
+📖 The [User Guide](https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html) goes deeper than the tour below, one topic per page: [using it in your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html), [subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html), [lists](https://mkennedy.codes/docs/listmonk/user-guide/lists.html), [transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html), [campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html), [templates](https://mkennedy.codes/docs/listmonk/user-guide/templates.html), [recipes](https://mkennedy.codes/docs/listmonk/user-guide/recipes.html) for common jobs, [errors and troubleshooting](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html), [testing your integration](https://mkennedy.codes/docs/listmonk/user-guide/testing.html), and [how it works](https://mkennedy.codes/docs/listmonk/user-guide/how-it-works.html).
 
 🤖 Using a coding agent? Point it at the [Agent Skill](https://mkennedy.codes/docs/listmonk/skills.html) (a cheat sheet of the rules of this package) or at [llms-full.txt](https://mkennedy.codes/docs/listmonk/llms-full.txt), which holds every signature and docstring in one file.
 
@@ -56,7 +58,9 @@ from listmonk.models import MailingList, Subscriber
 
 listmonk.set_url_base('https://yourlistmonkurl.com')
 
-listmonk.login('sammy_z', '1234')
+if not listmonk.login('sammy_z', '1234'):
+    raise SystemExit('Listmonk rejected the credentials or is unreachable.')
+
 valid: bool = listmonk.verify_login()
 
 # Is it alive and working?
@@ -92,7 +96,7 @@ subscriber: Subscriber | None = listmonk.subscriber_by_uuid('f6668cf0-1c...')
 
 # Create a new subscriber
 new_subscriber = listmonk.create_subscriber(
-    'testuser@some.domain', 'Jane Doe', {1, 7, 9}, pre_confirm=True, attribs={...}
+    'testuser@some.domain', 'Jane Doe', {1, 7, 9}, pre_confirm=True, attribs={'rating': 5}
 )
 ```
 
@@ -133,7 +137,7 @@ listmonk.delete_subscriber(subscriber.email)
 
 ### Scene 5: The password reset that cannot wait
 
-Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a reset code, a receipt, an invite. You write a `tx` template in Listmonk once, then send it with the data that fills in the blanks. Listmonk templates are Go templates, so the merge data shows up in the template as `{{ .Tx.Data.reset_code }}`, not Jinja.
+Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a reset code, a receipt, an invite. You write a `tx` template in Listmonk once, then send it with the data that fills in the blanks. Listmonk templates are Go templates, so the merge data shows up in the template as <code>{{ .Tx.Data.reset_code }}</code>, not Jinja.
 
 ```python
 # Send an individual, transactional email (e.g. password reset)
@@ -170,7 +174,7 @@ status: bool = listmonk.send_transactional_email(
 )
 ```
 
-Here is the twist. By default Listmonk will only send a transactional email to someone who is already a subscriber. That is fine for Jane, but what about the colleague she just invited, who has no account yet? Pass `subscriber_mode='external'` and Listmonk skips the lookup and sends to anyone. The price is that only `{{ .Subscriber.Email }}` is available inside the template, so anything else it needs has to ride along in `template_data`.
+Here is the twist. By default Listmonk will only send a transactional email to someone who is already a subscriber. That is fine for Jane, but what about the colleague she just invited, who has no account yet? Pass `subscriber_mode='external'` and Listmonk skips the lookup and sends to anyone. The price is that only <code>{{ .Subscriber.Email }}</code> is available inside the template, so anything else it needs has to ride along in `template_data`.
 
 ```python
 # By default the recipient must already be a subscriber. To email anyone at all
@@ -222,7 +226,7 @@ listmonk.create_campaign(
     subject="You won't believe this!",
     body='<p>Some Insane HTML!</p>',  # Optional
     alt_body='Some Insane TXT!',  # Optional
-    send_at=datetime.now() + timedelta(hours=1),  # Optional
+    send_at=datetime.now() + timedelta(hours=1),  # Optional; still a draft until scheduled (below)
     template_id=5,  # Optional; defaults to None (server uses its default template)
     list_ids={1, 2},  # Optional; defaults to {1}
     tags=['good', 'better', 'best'],  # Optional
@@ -254,6 +258,8 @@ The send itself goes through Listmonk's dedicated status endpoint, which is why 
 # change the status; these calls use Listmonk's dedicated status endpoint.
 listmonk.test_campaign(15, ['you@your.domain'])
 listmonk.start_campaign(15)  # draft -> running; the same as set_campaign_status(15, CampaignStatuses.running)
+# ...or, instead of starting it now, schedule it: it starts itself at its send_at time.
+# listmonk.set_campaign_status(15, CampaignStatuses.scheduled)
 listmonk.pause_campaign(15)  # running -> paused; resume with start_campaign()
 listmonk.cancel_campaign(15)  # stop for good
 
@@ -263,7 +269,7 @@ listmonk.delete_campaign(15)
 
 ### Scene 7: Dressing it up
 
-Templates are the frame around every message: the header, the footer, the brand colours. There are two kinds, `campaign` and `tx`. A campaign template has one hard rule: the body must contain `{{ template "content" . }}` exactly where the campaign body goes, or the client refuses to create it before a single byte reaches the server. A `tx` template has no such slot, because it is the whole message, filled in from the data you send with it.
+Templates are the frame around every message: the header, the footer, the brand colours. There are two kinds, `campaign` and `tx`. A campaign template has one hard rule: the body must contain <code>{{ template &quot;content&quot; . }}</code> exactly where the campaign body goes, or the client refuses to create it before a single byte reaches the server. A `tx` template has no such slot, because it is the whole message, filled in from the data you send with it.
 
 ```python
 # Access existing Templates
@@ -312,7 +318,7 @@ The short version lives here; the guide's [Errors and troubleshooting](https://m
 
 Bad news arrives in two shapes in this library, and it pays to know which shape a call uses before you wrap it in `try/except`. Some calls raise. Others hand you a `False` or a `None` and expect you to look.
 
-**Calls that raise.** Every data call first checks the client state and raises `listmonk.errors.OperationNotAllowedError` if `set_url_base()` or a successful `login()` has not happened yet. Bad arguments (an empty email, a campaign template body without the `{{ template "content" . }}` placeholder, an unknown list type) raise `ValueError` before any request is sent. A 4xx or 5xx response raises `httpx2.HTTPStatusError`, and an empty or non-JSON response body raises `listmonk.errors.ValidationError`. Note the module name: this library uses [httpx2](https://github.com/pydantic/httpx2), so catch `httpx2.HTTPStatusError`, not `httpx.HTTPStatusError`.
+**Calls that raise.** Every data call first checks the client state and raises `listmonk.errors.OperationNotAllowedError` if `set_url_base()` or a successful `login()` has not happened yet. Bad arguments (an empty email, a campaign template body without the <code>{{ template &quot;content&quot; . }}</code> placeholder, an unknown list type) raise `ValueError` before any request is sent. A 4xx or 5xx response raises `httpx2.HTTPStatusError`, and an empty or non-JSON response body raises `listmonk.errors.ValidationError`. Note the module name: this library uses [httpx2](https://github.com/pydantic/httpx2), so catch `httpx2.HTTPStatusError`, not `httpx.HTTPStatusError`.
 
 **Calls that return a value instead.** `login()`, `is_healthy()`, and `verify_login()` return `False` when the credentials are rejected or the server cannot be reached; they never raise for those cases. `confirm_optin()` and `add_subscribers_to_lists()` return `False` on a non-2xx response. The single-item lookups (`subscriber_by_email()`, `subscriber_by_id()`, `subscriber_by_uuid()`, `campaign_by_id()`, `template_by_id()`, `template_by_name()`) return `None` when nothing matches, as do `set_campaign_status()` and its `start`/`pause`/`cancel` wrappers for an unknown campaign ID, and the subscriber status calls (`enable_subscriber()`, `disable_subscriber()`, `block_subscriber()`, `unblock_subscriber()`) when the subscriber can no longer be found. `template_by_name()` raises `ValidationError` if two templates share the name. `delete_subscriber()`, `delete_campaign()`, `delete_template()`, and `test_campaign()` return `False` when the target does not exist.
 

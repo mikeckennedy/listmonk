@@ -140,7 +140,7 @@ ul.task-list li input[type="checkbox"] {
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../user-guide/getting-started.html" aria-current="page"> 
+    <a class="nav-link active" href="../user-guide/i-want-to.html" aria-current="page"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -189,8 +189,20 @@ ul.task-list li input[type="checkbox"] {
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">I want to…</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Getting started</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/web-apps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">In your web app</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -316,7 +328,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="every-call-is-a-fresh-request" class="level1">
 <h1>Every call is a fresh request</h1>
-<p>The client uses httpx2’s module-level functions (<code>httpx2.get()</code>, <code>httpx2.post()</code>, and so on) rather than a long-lived <code>Client</code>. Each call opens its own connection, sends HTTP Basic auth built from the stored credentials, follows redirects, identifies itself with a <code>User-Agent</code> of the form <code>Listmonk-Client v0.7.33 / Python 3.14.0 / Darwin</code>, and times out after 10 seconds unless you pass <code>timeout_config</code>. There is no connection pooling and no session state, which is why a fake server for tests only needs to patch those four functions.</p>
+<p>The client uses httpx2’s module-level functions (<code>httpx2.get()</code>, <code>httpx2.post()</code>, and so on) rather than a long-lived <code>Client</code>. Each call opens its own connection, sends HTTP Basic auth built from the stored credentials, follows redirects, identifies itself with a <code>User-Agent</code> of the form <code>Listmonk-Client v1.0.36 / Python 3.14.0 / Darwin</code> (the package version, Python version, and OS), and times out after 10 seconds unless you pass <code>timeout_config</code>. There is no connection pooling and no session state, which is why a fake server for tests only needs to patch those four functions.</p>
 <p>The trade-off is a little more latency per call. For a handful of calls per request in a web app it is unnoticeable; for a loop over tens of thousands of subscribers, batch where the API allows it (<a href="../reference/add_subscribers_to_lists.html#listmonk.add_subscribers_to_lists" class="gdls-link gdls-code">add_subscribers_to_lists()</a> takes many IDs at once) and pull data in bulk with <a href="../reference/subscribers.html#listmonk.subscribers" class="gdls-link gdls-code">subscribers()</a> rather than one lookup at a time.</p>
 </section>
 <section id="pagination" class="level1">
@@ -339,7 +351,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="what-the-client-does-not-cover" class="level1">
 <h1>What the client does not cover</h1>
 <p>Listmonk’s API is larger than this client. Not wrapped, as of this version: campaign analytics, campaign archives, bounces, bulk subscriber deletion and blocklisting by query, listing and deleting media, importing subscribers from files, settings, and user management. Transactional sends by subscriber ID (rather than email) are also not exposed. For any of those, call the <a href="https://listmonk.app/docs/apis/apis/">Listmonk API</a> directly with httpx2 and the same Basic auth; the base URL and credentials you gave the client are available as <a href="../reference/get_base_url.html#listmonk.get_base_url" class="gdls-link gdls-code">listmonk.get_base_url()</a> and the <code>username</code> and <code>password</code> attributes of <code>listmonk.impl</code>.</p>
-<p>An async variant is planned but not yet implemented. With httpx2 underneath, the shape of it is clear; it is a matter of doing the work.</p>
+<p>An async variant is planned but not yet implemented. With httpx2 underneath, the shape of it is clear; it is a matter of doing the work. Until then, <a href="../user-guide/web-apps.html#call-it-from-async-views">In your web app</a> shows how to call the sync client from async views without blocking the event loop.</p>
 </section>
 <section id="version-and-user-agent" class="level1">
 <h1>Version and user agent</h1>

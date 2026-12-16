@@ -4,7 +4,7 @@ Render and return a preview of a template.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2168-L2195)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2170-L2197)
 
 ``` python
 template_preview_by_id(

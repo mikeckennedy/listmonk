@@ -6,7 +6,7 @@ Bad news arrives in two shapes in this library. Some calls raise. Others hand yo
 
 Every data call checks the client state first and raises [listmonk.errors.OperationNotAllowedError](../reference/errors.OperationNotAllowedError.md#listmonk.errors.OperationNotAllowedError) if [`set_url_base()`](../reference/set_url_base.md) or a successful [`login()`](../reference/login.md) has not happened yet.
 
-Bad arguments raise `ValueError` before any request is sent: an empty email in [create_subscriber()](../reference/create_subscriber.md#listmonk.create_subscriber), a campaign template body without the `{ template "content" . }` placeholder, a list type that is not `public` or `private`, a campaign with no name or subject.
+Bad arguments raise `ValueError` before any request is sent: an empty email in [create_subscriber()](../reference/create_subscriber.md#listmonk.create_subscriber), a campaign template body without the `{{ template "content" . }}` placeholder, a list type that is not `public` or `private`, a campaign with no name or subject. The two configuration calls are the exception: [set_url_base()](../reference/set_url_base.md#listmonk.set_url_base) raises [listmonk.errors.ValidationError](../reference/errors.ValidationError.md#listmonk.errors.ValidationError) for an empty URL or one without an `http://` or `https://` scheme, and [login()](../reference/login.md#listmonk.login) raises it for an empty username or password.
 
 A 4xx or 5xx response from the server raises `httpx2.HTTPStatusError`. The exception carries the response, so `e.response.status_code` and `e.response.text` tell you what Listmonk said. Note the module name: this library uses [httpx2](https://github.com/pydantic/httpx2), the Pydantic-maintained fork of httpx, so catch `httpx2.HTTPStatusError`. An `httpx.HTTPStatusError` handler will not match.
 
@@ -25,7 +25,7 @@ A missing attachment path in [send_transactional_email()](../reference/send_tran
 | [delete_subscriber()](../reference/delete_subscriber.md#listmonk.delete_subscriber), [delete_campaign()](../reference/delete_campaign.md#listmonk.delete_campaign), [delete_template()](../reference/delete_template.md#listmonk.delete_template), [test_campaign()](../reference/test_campaign.md#listmonk.test_campaign) | `False` | The target does not exist. |
 | [update_subscriber()](../reference/update_subscriber.md#listmonk.update_subscriber), [update_campaign()](../reference/update_campaign.md#listmonk.update_campaign), [update_template()](../reference/update_template.md#listmonk.update_template) | `None` | The follow-up fetch after a successful update finds nothing. Rare. |
 
-The odd one out is [`list_by_id()`](../reference/list_by_id.md), which returns a [MailingList](../reference/models.MailingList.md#listmonk.models.MailingList) rather than an optional and raises if the list is missing.
+The odd one out is [`list_by_id()`](../reference/list_by_id.md), which returns a [MailingList](../reference/models.MailingList.md#listmonk.models.MailingList) rather than an optional and raises if the list is missing: [ValidationError](../reference/errors.ValidationError.md#listmonk.errors.ValidationError), or `httpx2.HTTPStatusError` if the server answers with an error status. [delete_list()](../reference/delete_list.md#listmonk.delete_list) checks with [list_by_id()](../reference/list_by_id.md#listmonk.list_by_id) first, so it raises the same way.
 
 ``` python
 import httpx2

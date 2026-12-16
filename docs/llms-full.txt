@@ -1709,7 +1709,9 @@ falls back to the instance settings when omitted).
 
 <code>[send_at]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[datetime.datetime]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
 
-:   Optional timestamp at which to schedule the campaign.
+:   Optional time for the campaign to start. Setting it does not schedule the
+    campaign: it stays a draft until you move it to
+    ``CampaignStatuses.scheduled`` with ``set_campaign_status()``.
 
 <code>[messenger]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
 
@@ -3367,8 +3369,8 @@ defaults the target list to ``{1}`` before populating this model.
 
 <code>[send_at]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[datetime.datetime]]{.doc-parameter-annotation}</code>
 
-:   The scheduled send time, if the campaign should be scheduled. Serialized to
-    an ISO-8601 string (or ``None``) when sent.
+:   The time the campaign should start once it is scheduled; setting it does not
+    schedule the campaign by itself. Serialized to an ISO-8601 string (or ``None``) when sent.
 
 <code>[messenger]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation}</code>
 
@@ -3671,6 +3673,68 @@ This is the User Guide documentation for the package.
 
 ## Get started
 
+### I want to…
+
+Find the thing you are trying to do, and the table gives you the call that does it and the page that explains it. Calls are written without the `listmonk.` prefix to keep the rows short, and every one assumes your app has already [connected at startup](web-apps.qmd#give-listmonk-one-home-in-your-app).
+
+## People
+
+| I want to… | Call | Read more |
+| ---------- | ---- | --------- |
+| Add someone who just signed up | `create_subscriber(email, name, list_ids={7}, pre_confirm=True)` | [Subscribers](subscribers.qmd#creating-one) |
+| Sign someone up who might already be in Listmonk | `subscriber_by_email()`, then `create_subscriber()` or `update_subscriber()` | [Recipe](recipes.qmd#handle-a-signup-form) |
+| Look someone up by their email | `subscriber_by_email(email)`, which returns `None` if there's no match | [Subscribers](subscribers.qmd#finding-one) |
+| Store my app's data on a person (plan, signup source) | `attribs={...}` on create, or change `sub.attribs` and call `update_subscriber(sub)` | [Subscribers](subscribers.qmd#changing-one) |
+| Find everyone on the pro plan, or in Portland | `subscribers(query_text="subscribers.attribs->>'plan' = 'pro'")` | [Subscribers](subscribers.qmd#finding-many) |
+| Stop emailing someone who clicked unsubscribe | `block_subscriber(sub)` | [Subscribers](subscribers.qmd#pausing-unsubscribing-and-deleting) |
+| Pause someone's email without unsubscribing them | `disable_subscriber(sub)`, and `enable_subscriber(sub)` to resume | [Subscribers](subscribers.qmd#pausing-unsubscribing-and-deleting) |
+| Take someone back after they unsubscribed | `unblock_subscriber(sub)`; `enable_subscriber()` alone leaves them on no lists | [Subscribers](subscribers.qmd#pausing-unsubscribing-and-deleting) |
+| Erase someone completely (a "forget me" request) | `delete_subscriber(email)` | [Recipe](recipes.qmd#handle-an-unsubscribe-link) |
+
+## Lists
+
+| I want to… | Call | Read more |
+| ---------- | ---- | --------- |
+| Create a list from code | `create_list('Beta testers', optin='single')` | [Lists](lists.qmd#creating-and-changing-lists) |
+| Put many existing people on a list | `add_subscribers_to_lists(subscriber_ids, [list_id])` | [Lists](lists.qmd#membership) |
+| Keep a list in step with my user table | `subscriber_by_email()` per user, then `add_subscribers_to_lists()` in batches | [Recipe](recipes.qmd#sync-your-user-table-into-a-list) |
+| Take someone off one list but leave the others | `update_subscriber(sub, remove_from_lists={list_id})` | [Recipe](recipes.qmd#handle-an-unsubscribe-link) |
+| Confirm a double opt-in from my own confirmation page | `confirm_optin(sub.uuid, the_list.uuid)` | [Lists](lists.qmd#single-and-double-opt-in) |
+| Skip the confirmation email because my form already asked | `create_subscriber(..., pre_confirm=True)` | [Lists](lists.qmd#single-and-double-opt-in) |
+
+## Email
+
+| I want to… | Call | Read more |
+| ---------- | ---- | --------- |
+| Send a password reset | `send_transactional_email(email, tx_template_id, subscriber_mode='fallback', template_data={...})` | [Recipe](recipes.qmd#send-a-password-reset) |
+| Email someone who isn't a subscriber (an invite, a guest's receipt) | `send_transactional_email(..., subscriber_mode='external')` | [Transactional email](transactional-email.qmd#people-who-are-not-subscribers) |
+| Put my data in the email (a name, a reset link) | `template_data={'reset_url': url}`, read in the template as `{{{ .Tx.Data.reset_url }}}` | [Transactional email](transactional-email.qmd#where-the-data-goes) |
+| Attach a PDF to a receipt | `send_transactional_email(..., attachments=[Path('receipt.pdf')])` | [Recipe](recipes.qmd#send-a-receipt-with-a-pdf) |
+| Send one email to several people | Pass a list of addresses instead of one string | [Transactional email](transactional-email.qmd#several-recipients-in-one-call) |
+| Send a newsletter to a list | `create_campaign()`, then `test_campaign()`, then `start_campaign()` | [Recipe](recipes.qmd#send-a-newsletter-from-code) |
+| Read the newsletter in my own inbox before it goes out | `test_campaign(campaign_id, ['you@example.com'])` | [Campaigns](campaigns.qmd#test-before-you-send) |
+| Send a newsletter later | `create_campaign(..., send_at=when)`, then `set_campaign_status(id, CampaignStatuses.scheduled)` | [Campaigns](campaigns.qmd#send-pause-cancel) |
+| Stop a newsletter that is sending | `pause_campaign(id)` to resume later, `cancel_campaign(id)` for good | [Campaigns](campaigns.qmd#send-pause-cancel) |
+| Add an image or file to a newsletter | `upload_media(path)`, then `create_campaign(..., media_ids=[media.id])` | [Campaigns](campaigns.qmd#attachments) |
+| Change the look of every newsletter | `set_default_template(template_id)` | [Templates](templates.qmd#the-default-template) |
+| Send my team a link to review a draft | `campaign_admin_url(campaign_id)` | [Campaigns](campaigns.qmd#linking-to-the-admin) |
+
+## Running it
+
+| I want to… | Call | Read more |
+| ---------- | ---- | --------- |
+| Connect when my app starts | `set_url_base(url)`, then `login(user, token)`, and check that it returned `True` | [In your web app](web-apps.qmd#give-listmonk-one-home-in-your-app) |
+| Use it from an async view (FastAPI, Quart) | `await asyncio.to_thread(listmonk.subscriber_by_email, email)` | [In your web app](web-apps.qmd#call-it-from-async-views) |
+| Send email without making the visitor wait | FastAPI's `background.add_task(...)`, or a task queue | [In your web app](web-apps.qmd#fastapi) |
+| Check Listmonk is up from my `/health` endpoint | `is_healthy(timeout_config=httpx2.Timeout(timeout=3))` | [In your web app](web-apps.qmd#a-health-check) |
+| Give a slow server more time | `timeout_config=httpx2.Timeout(timeout=60)` on any call | [Errors](error-handling.qmd#timeouts) |
+| Test my app without a real Listmonk | Patch `httpx2.get`, `post`, `put`, and `delete` with a fake | [Testing](testing.qmd#a-fake-server-in-forty-lines) |
+| Know which calls raise and which return `None` or `False` | See the table | [Errors](error-handling.qmd#calls-that-return-a-value-instead) |
+| Fix a 403 Forbidden when looking people up by email | Give the API user's role `subscribers:sql_query` | [Errors](error-handling.qmd#forbidden-403) |
+| Fix an SSL certificate error (a corporate CA) | Install the CA, or set `SSL_CERT_FILE=/path/ca.pem` | [Errors](error-handling.qmd#ssl-certificate-verification-failed) |
+| Call a Listmonk endpoint this client doesn't cover | httpx2 with the same Basic auth, starting from `get_base_url()` | [How it works](how-it-works.qmd#what-the-client-does-not-cover) |
+
+
 ## What you are connecting to
 
 [Listmonk](https://listmonk.app) is a self-hosted mail platform: subscribers, mailing lists, campaigns, templates, and a transactional endpoint for the one-off emails your app sends when something happens. It has a thorough [REST API](https://listmonk.app/docs/apis/apis/). This package wraps the part of that API most applications reach for every day, so your Python code can say "subscribe this person", "send them this", and "start that campaign" without hand-building requests.
@@ -3683,7 +3747,7 @@ It is a flat module, not a client class. You configure it once, then call functi
 pip install listmonk
 ```
 
-Or `uv add listmonk`. It needs Python 3.10 or newer and pulls in [httpx2](https://github.com/pydantic/httpx2) for HTTP, [Pydantic](https://pydantic.dev) for the models, and `strenum` for the status enums. The package ships `py.typed`, so mypy and pyright see the real signatures.
+Or `uv add listmonk`. It needs Python 3.10 or newer and pulls in [httpx2](https://github.com/pydantic/httpx2) for HTTP, [Pydantic](https://pydantic.dev) for the models, and `strenum` for the status enums. The package ships `py.typed`, so ty, mypy, and pyright see the real signatures.
 
 ## Create an API user
 
@@ -3729,6 +3793,9 @@ That is the shape of most work with this library: look something up, get a Pydan
 
 ## Where to go next
 
+Looking for one specific job? [I want to…](i-want-to.qmd) maps everyday goals to the call that does them. Or read by topic:
+
+- [In your web app](web-apps.qmd): where the calls go in Flask, FastAPI, and Django, and how to use the sync client from async views.
 - [Subscribers](subscribers.qmd): create, find, update, pause, unsubscribe, and delete people, and query them by custom attributes.
 - [Lists and segmentation](lists.qmd): create and reshape lists, bulk membership, and opt-in confirmation.
 - [Transactional email](transactional-email.qmd): password resets, receipts, and invites, including to people who are not subscribers.
@@ -3740,6 +3807,236 @@ That is the shape of most work with this library: look something up, get a Pydan
 - [How it works](how-it-works.qmd): module-level state, httpx2, the models, and what the client does not cover.
 
 
+### In your web app
+
+This page shows where the Listmonk calls go in a Flask, FastAPI, or Django app: logging in once at startup, sending email from a view without making the visitor wait on it, and keeping a slow or unreachable mail server from taking your app down with it.
+
+The one thing to know before you start: every function in `listmonk` is synchronous. Each call blocks until Listmonk answers or a timeout trips, and the timeouts default to 10 seconds. In a Flask or Django view that is ordinary. In an `async def` view it stalls every other request on that worker, so async apps need one extra step, covered [below](#call-it-from-async-views).
+
+## Give Listmonk one home in your app
+
+Put the Listmonk wiring in one module of your own. Views then call `mail.send_welcome(...)` rather than reaching for `listmonk.*` directly, and there is one place to decide what happens when the mail server is down.
+
+```python
+# mail.py: the one place the app talks to Listmonk
+import logging
+import os
+
+import httpx2
+import listmonk
+from listmonk.errors import OperationNotAllowedError, ValidationError
+
+log = logging.getLogger(__name__)
+
+NEWSLETTER = 7
+WELCOME_TEMPLATE = 3  # a 'tx' template
+
+
+def connect() -> bool:
+    listmonk.set_url_base(os.environ['LISTMONK_URL'])
+    ok = listmonk.login(os.environ['LISTMONK_USER'], os.environ['LISTMONK_TOKEN'])
+    if not ok:
+        log.warning('Listmonk rejected the credentials or is unreachable; email is off until connect() succeeds.')
+    return ok
+
+
+def send_welcome(email: str, name: str) -> bool:
+    try:
+        return listmonk.send_transactional_email(
+            email,
+            WELCOME_TEMPLATE,
+            subscriber_mode='external',
+            template_data={'name': name},
+            content_type='html',
+            timeout_config=httpx2.Timeout(timeout=5),
+        )
+    except OperationNotAllowedError:
+        log.warning('Listmonk is not connected; welcome email not sent.')
+    except (httpx2.HTTPError, ValidationError):
+        log.exception('Welcome email failed.')
+    return False
+```
+
+A few choices in there are worth copying.
+
+**Credentials come from the environment.** Use the API user's token from [Getting started](getting-started.qmd#create-an-api-user), never your own admin password, and keep it out of source control.
+
+**A failed login is logged, not raised.** `login()` returns `False` when Listmonk is down or rejects the credentials. Raising there would stop your whole app from booting because the mail server is having a bad morning. Whether that is right depends on the app: if email is the product, fail fast instead. Either way, check the bool. Configuration mistakes still raise, and should: a missing environment variable is a `KeyError`, and an empty or scheme-less URL or an empty username or token is a `ValidationError`, so a broken deploy fails at startup rather than quietly sending nothing.
+
+**Email failures don't fail the request.** `httpx2.HTTPError` covers both an error status from the server and a timeout or refused connection. Catching it in `send_welcome()` means a signup still succeeds when the welcome email cannot go out. The `OperationNotAllowedError` branch is what you hit if the startup `connect()` failed: the client stays unconfigured until `connect()` is called again and succeeds. Restarting the app does that. If you would rather retry from the running app, do it from one place, such as a single scheduled job, since login state is shared by every thread, and note that a retry made while Listmonk is still down leaves email off until the next one succeeds.
+
+**Timeouts are short in the request path.** The default is 10 seconds. A visitor waiting on a signup page should not wait that long for a welcome email, so pass a shorter `timeout_config` on calls a request depends on.
+
+## Flask
+
+Flask views are synchronous, so call the client directly. Connect once where you build the app:
+
+```python
+from flask import Flask, request
+
+import mail
+
+
+def create_app() -> Flask:
+    app = Flask(__name__)
+    mail.connect()
+
+    @app.post('/signup')
+    def signup():
+        email, name = request.form['email'], request.form['name']
+        save_user(email, name)
+        mail.send_welcome(email, name)
+        return {'ok': True}
+
+    return app
+```
+
+The welcome email adds one round trip to Listmonk to the signup request. That is usually fine. If it is not, hand the call to a task queue and let the request return straight away.
+
+## FastAPI
+
+Connect in the lifespan handler, which runs once per worker before the first request. `connect()` is a blocking call, so run it in a thread:
+
+```python
+import asyncio
+from contextlib import asynccontextmanager
+
+from fastapi import BackgroundTasks, FastAPI
+from pydantic import BaseModel
+
+import mail
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await asyncio.to_thread(mail.connect)
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
+
+class Signup(BaseModel):
+    email: str
+    name: str
+
+
+@app.post('/signup')
+async def signup(form: Signup, background: BackgroundTasks):
+    await save_user(form.email, form.name)
+    background.add_task(mail.send_welcome, form.email, form.name)
+    return {'ok': True}
+```
+
+`BackgroundTasks` suits email well: the response goes out first, then FastAPI runs `send_welcome()`, and because it is a plain function, FastAPI runs it in its threadpool rather than on the event loop. The visitor never waits on Listmonk at all.
+
+## Call it from async views
+
+When an async view needs the answer from Listmonk, not just to fire off an email, wrap the call in `asyncio.to_thread()`. It runs the blocking call on a worker thread and lets the event loop keep serving other requests meanwhile:
+
+```python
+import asyncio
+
+import listmonk
+
+
+@app.get('/account/newsletter')
+async def newsletter_status(email: str):
+    sub = await asyncio.to_thread(listmonk.subscriber_by_email, email)
+    on_list = (
+        sub is not None
+        and sub.status == 'enabled'
+        and any(
+            lst['id'] == mail.NEWSLETTER and lst.get('subscription_status') != 'unsubscribed'
+            for lst in sub.lists
+        )
+    )
+    return {'subscribed': on_list}
+```
+
+Someone who unsubscribed keeps their row in `sub.lists`, marked `unsubscribed`, and a blocked subscriber is no longer `enabled`, which is why the check looks at both.
+
+`asyncio.to_thread()` is in the standard library and works in any async framework: FastAPI, Starlette, Quart, Litestar, or an async Django view. Pass the function and its arguments separately, as above, rather than calling it.
+
+FastAPI has a shortcut. Declare the route with plain `def` instead of `async def` and FastAPI runs the whole view in its threadpool, so you can call `listmonk.*` directly inside it:
+
+```python
+import httpx2
+
+
+@app.get('/health/mail')
+def mail_health():
+    return {'listmonk': listmonk.is_healthy(timeout_config=httpx2.Timeout(timeout=3))}
+```
+
+::: {.callout-warning}
+## Never call listmonk directly in an `async def` view
+
+It works, which is what makes it easy to miss. Each call blocks the event loop, so every other request on that worker waits until Listmonk answers. With Listmonk unreachable, that can be the full 10-second timeout or more per call, per worker. Use `asyncio.to_thread()`, a `def` route, or a background task.
+:::
+
+An async version of the client is planned. Until then, these are the ways to use it from async code.
+
+## Django
+
+Connect in your app's `AppConfig.ready()`, which Django calls once per process after the app registry loads:
+
+```python
+# myapp/apps.py
+from django.apps import AppConfig
+
+
+class MyAppConfig(AppConfig):
+    name = 'myapp'
+
+    def ready(self):
+        from myapp import mail
+
+        mail.connect()
+```
+
+Two things to know about `ready()`. It runs for every `manage.py` command, including `migrate` and `shell`, so those make one call to Listmonk too; because `connect()` logs a failed login rather than raising, a down mail server will not block a migration. A missing `LISTMONK_URL` will, since `connect()` raises `KeyError` for it; use `os.environ.get()` there if your management commands run without the mail settings. And under `runserver` the autoreloader runs it in two processes, which is harmless.
+
+Ordinary Django views are synchronous, so call `mail.send_welcome(...)` or `listmonk.*` directly, as in Flask. In an `async def` Django view, use `asyncio.to_thread()` (or Django's own `sync_to_async`) exactly as in the [async section](#call-it-from-async-views).
+
+## Several workers, several threads
+
+The client's state lives in module-level variables, one copy per process. Gunicorn, uvicorn, and the other servers start several worker processes, and each one imports your app and runs its own startup, so each logs in on its own. Nothing extra to do, as long as `connect()` runs at app creation rather than in some one-off script.
+
+With Gunicorn's `--preload`, the app is built once in the parent process and then forked, and the workers inherit the logged-in state. That is safe too: the client keeps no open connections to carry across a fork, since [every call is a fresh request](how-it-works.qmd#every-call-is-a-fresh-request).
+
+Threads share that one copy. Configure before the server starts its threads and leave it alone afterwards; reading it from many threads at once is fine, changing it from several at once is not. See [How it works](how-it-works.qmd#one-module-one-instance).
+
+## A health check
+
+A readiness probe should answer fast and never raise. `is_healthy()` returns `False` for an unreachable server, rejected credentials, or a client that never connected, so it is safe to call as-is, with a short timeout:
+
+```python
+def listmonk_ok() -> bool:
+    return listmonk.is_healthy(timeout_config=httpx2.Timeout(timeout=3))
+```
+
+Decide whether Listmonk being down should fail your app's readiness. If email is a side feature, report it on a separate endpoint (like `/health/mail` above) so a mail outage does not take your site out of the load balancer.
+
+## Testing the app
+
+Your app's tests should not send email. The fake server on [Testing your integration](testing.qmd) patches the four httpx2 functions the client uses, so it works for your views too. One catch: building the app runs `mail.connect()`, which reads the environment and calls `login()` against the fake. With no response registered for the health endpoint that login fails and switches the fixture's logged-in state back off. Skip `connect()` in tests, since the fixture has already put the client in its logged-in state:
+
+```python
+def test_signup_sends_welcome(fake_listmonk, monkeypatch):
+    monkeypatch.setattr(mail, 'connect', lambda: True)
+    fake_listmonk.respond('POST', '/api/tx', json={'data': True})
+
+    client = create_app().test_client()
+    client.post('/signup', data={'email': 'jane@example.com', 'name': 'Jane'})
+
+    sent = next(r for r in fake_listmonk.requests if r['path'] == '/api/tx')
+    assert sent['json']['subscriber_email'] == 'jane@example.com'
+```
+
+The same applies to FastAPI: patch `mail.connect` before entering `with TestClient(app)`, which runs the lifespan handler.
+
+
 ### Errors and troubleshooting
 
 Bad news arrives in two shapes in this library. Some calls raise. Others hand you a `False` or a `None` and expect you to look. Knowing which shape a call uses is the difference between a `try/except` that works and one that never fires.
@@ -3748,7 +4045,7 @@ Bad news arrives in two shapes in this library. Some calls raise. Others hand yo
 
 Every data call checks the client state first and raises `listmonk.errors.OperationNotAllowedError` if [`set_url_base()`](../reference/set_url_base.qmd) or a successful [`login()`](../reference/login.qmd) has not happened yet.
 
-Bad arguments raise `ValueError` before any request is sent: an empty email in `create_subscriber()`, a campaign template body without the `{{ template "content" . }}` placeholder, a list type that is not `public` or `private`, a campaign with no name or subject.
+Bad arguments raise `ValueError` before any request is sent: an empty email in `create_subscriber()`, a campaign template body without the `{{{ template "content" . }}}` placeholder, a list type that is not `public` or `private`, a campaign with no name or subject. The two configuration calls are the exception: `set_url_base()` raises `listmonk.errors.ValidationError` for an empty URL or one without an `http://` or `https://` scheme, and `login()` raises it for an empty username or password.
 
 A 4xx or 5xx response from the server raises `httpx2.HTTPStatusError`. The exception carries the response, so `e.response.status_code` and `e.response.text` tell you what Listmonk said. Note the module name: this library uses [httpx2](https://github.com/pydantic/httpx2), the Pydantic-maintained fork of httpx, so catch `httpx2.HTTPStatusError`. An `httpx.HTTPStatusError` handler will not match.
 
@@ -3767,7 +4064,7 @@ A missing attachment path in `send_transactional_email()` or `upload_media()` ra
 | `delete_subscriber()`, `delete_campaign()`, `delete_template()`, `test_campaign()` | `False` | The target does not exist. |
 | `update_subscriber()`, `update_campaign()`, `update_template()` | `None` | The follow-up fetch after a successful update finds nothing. Rare. |
 
-The odd one out is [`list_by_id()`](../reference/list_by_id.qmd), which returns a `MailingList` rather than an optional and raises if the list is missing.
+The odd one out is [`list_by_id()`](../reference/list_by_id.qmd), which returns a `MailingList` rather than an optional and raises if the list is missing: `ValidationError`, or `httpx2.HTTPStatusError` if the server answers with an error status. `delete_list()` checks with `list_by_id()` first, so it raises the same way.
 
 ```python
 import httpx2
@@ -3950,7 +4247,7 @@ for lst in listmonk.lists():
 newsletter = listmonk.list_by_id(7)
 ```
 
-[`lists()`](../reference/lists.qmd) returns every list on the instance in one request. [`list_by_id()`](../reference/list_by_id.qmd) returns a [`MailingList`](../reference/models.MailingList.qmd) and, unlike the subscriber lookups, raises rather than returning `None` when the ID is unknown. Each model carries the list's `uuid`, which you will need for opt-in confirmation below, and a `subscriber_statuses` breakdown with the count still awaiting confirmation.
+[`lists()`](../reference/lists.qmd) returns every list on the instance in one request. [`list_by_id()`](../reference/list_by_id.qmd) returns a [`MailingList`](../reference/models.MailingList.qmd) and, unlike the subscriber lookups, raises rather than returning `None` when the ID is unknown: `listmonk.errors.ValidationError`, or `httpx2.HTTPStatusError` if the server answers with an error status. Each model carries the list's `uuid`, which you will need for opt-in confirmation below, and a `subscriber_statuses` breakdown with the count still awaiting confirmation.
 
 ## Creating and changing lists
 
@@ -3963,7 +4260,7 @@ listmonk.update_list(beta.id, status='archived')
 listmonk.delete_list(beta.id)
 ```
 
-[`create_list()`](../reference/create_list.qmd) needs a name; `list_type` is `public` or `private` (public lists appear on Listmonk's public subscription form) and `optin` is `single` or `double`. Both are validated before the request goes out. [`update_list()`](../reference/update_list.qmd) sends only the fields you pass, so an update that mentions just `description` leaves everything else alone; `status` can move a list between `active` and `archived`. [`delete_list()`](../reference/delete_list.qmd) checks that the list exists first and raises if it does not.
+[`create_list()`](../reference/create_list.qmd) needs a name; `list_type` is `public` or `private` (public lists appear on Listmonk's public subscription form) and `optin` is `single` or `double`. Both are validated before the request goes out. [`update_list()`](../reference/update_list.qmd) sends only the fields you pass, so an update that mentions just `description` leaves everything else alone; `status` can move a list between `active` and `archived`. [`delete_list()`](../reference/delete_list.qmd) checks that the list exists first, with `list_by_id()`, and raises the same way if it does not.
 
 ## Membership
 
@@ -4067,7 +4364,7 @@ listmonk.send_transactional_email(
 listmonk.send_transactional_email('maybe@example.com', template_id=3, subscriber_mode='fallback')
 ```
 
-The catch with both modes: only `{{ .Subscriber.Email }}` is populated in the template, because there may be no subscriber record to read from. Anything else the template needs, including the person's name, has to travel in `template_data` and be read as `{{ .Tx.Data.<key> }}`. Templates meant for external sends should be written that way from the start.
+The catch with both modes: only `{{{ .Subscriber.Email }}}` is populated in the template, because there may be no subscriber record to read from. Anything else the template needs, including the person's name, has to travel in `template_data` and be read as `{{ .Tx.Data.<key> }}`. Templates meant for external sends should be written that way from the start.
 
 Leave `subscriber_mode` out and the field is omitted from the request entirely, so the server keeps its default behaviour. That also means the call works against older Listmonk versions that predate the option.
 
@@ -4111,7 +4408,7 @@ campaign = listmonk.create_campaign(
     body='# Big news\n\nHello there!',
     alt_body='Big news. Hello there!',
     tags=['newsletter'],
-    send_at=datetime.now() + timedelta(hours=1),   # optional: schedule it
+    send_at=datetime.now() + timedelta(hours=1),   # optional: when to start, once scheduled
 )
 print(campaign.id, campaign.status)  # 42 draft
 ```
@@ -4140,7 +4437,7 @@ campaign = listmonk.create_campaign('June', 'Our June numbers', media_ids=[media
 ```python
 campaign = listmonk.campaign_by_id(42)
 campaign.subject = 'What shipped in June (and one thing that did not)'
-campaign.lists = [1, 2, 5]
+campaign.lists = [{'id': 1}, {'id': 2}, {'id': 5}]  # target lists, by ID
 campaign = listmonk.update_campaign(campaign)
 ```
 
@@ -4229,7 +4526,7 @@ A template is the frame around every message: the header, the footer, the logo, 
 
 ## The one rule
 
-A campaign template's body must contain the placeholder `{{ template "content" . }}` exactly where the message goes. Listmonk renders the campaign body into that spot. [`create_template()`](../reference/create_template.qmd) checks for it, allowing any spacing inside the braces as the server does, and raises `ValueError` before sending anything if it is missing. A template created without a `type` is checked as a campaign template. Transactional (`tx`) templates have no such slot: the template is the whole message, filled in from the data sent with it, so the check does not apply to them.
+A campaign template's body must contain the placeholder `{{{ template "content" . }}}` exactly where the message goes. Listmonk renders the campaign body into that spot. [`create_template()`](../reference/create_template.qmd) checks for it, allowing any spacing inside the braces as the server does, and raises `ValueError` before sending anything if it is missing. A template created without a `type` is checked as a campaign template. Transactional (`tx`) templates have no such slot: the template is the whole message, filled in from the data sent with it, so the check does not apply to them. Nor does it apply to `campaign_visual` templates, the ones Listmonk's visual editor makes.
 
 ```python
 body = '''
@@ -4242,7 +4539,7 @@ body = '''
 tmpl = listmonk.create_template(name='Brand frame', body=body, type='campaign')
 ```
 
-Templates use Go's template syntax, so it is `{{ .Subscriber.FirstName }}` and `{{ template "content" . }}`, not Jinja's `{% %}` blocks. The [Listmonk templating docs](https://listmonk.app/docs/templating/) list the functions and fields available.
+Templates use Go's template syntax, so it is `{{{ .Subscriber.FirstName }}}` and `{{{ template "content" . }}}`, not Jinja's `{% %}` blocks. The [Listmonk templating docs](https://listmonk.app/docs/templating/) list the functions and fields available.
 
 ## Campaign templates and transactional templates
 
@@ -4280,7 +4577,7 @@ tmpl.body = tmpl.body.replace('2025', '2026')
 tmpl = listmonk.update_template(tmpl)
 ```
 
-[`update_template()`](../reference/update_template.qmd) sends the name, subject, body, and type and returns the re-fetched template. It does not change the default flag; that is a separate call. Note that the placeholder check runs on create only, so keep `{{ template "content" . }}` in a campaign template's body when you edit it, or the server will reject the update.
+[`update_template()`](../reference/update_template.qmd) sends the name, subject, body, and type and returns the re-fetched template. It does not change the default flag; that is a separate call. Note that the placeholder check runs on create only, so keep `{{{ template "content" . }}}` in a campaign template's body when you edit it, or the server will reject the update.
 
 ## The default template
 
@@ -4370,7 +4667,7 @@ def send_receipt(email: str, order_id: int, total: str, pdf_path: Path) -> bool:
     )
 ```
 
-In external mode only `{{ .Subscriber.Email }}` is available, so the template reads the order number as `{{ .Tx.Data.order_id }}`. See [Transactional email](transactional-email.qmd#people-who-are-not-subscribers).
+In external mode only `{{{ .Subscriber.Email }}}` is available, so the template reads the order number as `{{{ .Tx.Data.order_id }}}`. See [Transactional email](transactional-email.qmd#people-who-are-not-subscribers).
 
 ## Send a password reset
 
@@ -4390,7 +4687,7 @@ def send_password_reset(email: str, reset_url: str) -> bool:
     )
 ```
 
-Remember that in `fallback` mode the subscriber fields other than the email are empty when the lookup fails, so write the template to work with `{{ .Tx.Data.reset_url }}` and a generic greeting.
+Remember that in `fallback` mode the subscriber fields other than the email are empty when the lookup fails, so write the template to work with `{{{ .Tx.Data.reset_url }}}` and a generic greeting.
 
 ## Sync your user table into a list
 
@@ -4558,7 +4855,7 @@ Two consequences follow. A process talks to one Listmonk instance at a time; to 
 
 ## Every call is a fresh request
 
-The client uses httpx2's module-level functions (`httpx2.get()`, `httpx2.post()`, and so on) rather than a long-lived `Client`. Each call opens its own connection, sends HTTP Basic auth built from the stored credentials, follows redirects, identifies itself with a `User-Agent` of the form `Listmonk-Client v0.7.33 / Python 3.14.0 / Darwin`, and times out after 10 seconds unless you pass `timeout_config`. There is no connection pooling and no session state, which is why a fake server for tests only needs to patch those four functions.
+The client uses httpx2's module-level functions (`httpx2.get()`, `httpx2.post()`, and so on) rather than a long-lived `Client`. Each call opens its own connection, sends HTTP Basic auth built from the stored credentials, follows redirects, identifies itself with a `User-Agent` of the form `Listmonk-Client v1.0.36 / Python 3.14.0 / Darwin` (the package version, Python version, and OS), and times out after 10 seconds unless you pass `timeout_config`. There is no connection pooling and no session state, which is why a fake server for tests only needs to patch those four functions.
 
 The trade-off is a little more latency per call. For a handful of calls per request in a web app it is unnoticeable; for a loop over tens of thousands of subscribers, batch where the API allows it (`add_subscribers_to_lists()` takes many IDs at once) and pull data in bulk with `subscribers()` rather than one lookup at a time.
 
@@ -4584,7 +4881,7 @@ Every JSON call runs the response through one helper: raise `httpx2.HTTPStatusEr
 
 Listmonk's API is larger than this client. Not wrapped, as of this version: campaign analytics, campaign archives, bounces, bulk subscriber deletion and blocklisting by query, listing and deleting media, importing subscribers from files, settings, and user management. Transactional sends by subscriber ID (rather than email) are also not exposed. For any of those, call the [Listmonk API](https://listmonk.app/docs/apis/apis/) directly with httpx2 and the same Basic auth; the base URL and credentials you gave the client are available as `listmonk.get_base_url()` and the `username` and `password` attributes of `listmonk.impl`.
 
-An async variant is planned but not yet implemented. With httpx2 underneath, the shape of it is clear; it is a matter of doing the work.
+An async variant is planned but not yet implemented. With httpx2 underneath, the shape of it is clear; it is a matter of doing the work. Until then, [In your web app](web-apps.qmd#call-it-from-async-views) shows how to call the sync client from async views without blocking the event loop.
 
 ## Version and user agent
 

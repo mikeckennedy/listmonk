@@ -87,7 +87,9 @@ skill:
 user_guide:
   - section: Get started
     contents:
+      - i-want-to.qmd
       - getting-started.qmd
+      - web-apps.qmd
       - error-handling.qmd
   - section: Working with Listmonk
     contents:

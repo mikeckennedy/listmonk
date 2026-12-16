@@ -69,7 +69,7 @@ def send_receipt(email: str, order_id: int, total: str, pdf_path: Path) -> bool:
     )
 ```
 
-In external mode only `{ .Subscriber.Email }` is available, so the template reads the order number as `{ .Tx.Data.order_id }`. See [Transactional email](transactional-email.md#people-who-are-not-subscribers).
+In external mode only `{{ .Subscriber.Email }}` is available, so the template reads the order number as `{{ .Tx.Data.order_id }}`. See [Transactional email](transactional-email.md#people-who-are-not-subscribers).
 
 ## Send a password reset
 
@@ -89,7 +89,7 @@ def send_password_reset(email: str, reset_url: str) -> bool:
     )
 ```
 
-Remember that in `fallback` mode the subscriber fields other than the email are empty when the lookup fails, so write the template to work with `{ .Tx.Data.reset_url }` and a generic greeting.
+Remember that in `fallback` mode the subscriber fields other than the email are empty when the lookup fails, so write the template to work with `{{ .Tx.Data.reset_url }}` and a generic greeting.
 
 ## Sync your user table into a list
 

@@ -176,7 +176,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../user-guide/getting-started.html" aria-current="page"> 
+    <a class="nav-link active" href="../user-guide/i-want-to.html" aria-current="page"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -225,8 +225,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">I want to…</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Getting started</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/web-apps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">In your web app</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -399,7 +411,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        content_type<span class="op">=</span><span class="st">'html'</span>,</span>
 <span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        altbody<span class="op">=</span><span class="ss">f'Thanks for order </span><span class="sc">{</span>order_id<span class="sc">}</span><span class="ss">. Your receipt is attached.'</span>,</span>
 <span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div>
-<p>In external mode only <code>{ .Subscriber.Email }</code> is available, so the template reads the order number as <code>{ .Tx.Data.order_id }</code>. See <a href="../user-guide/transactional-email.html#people-who-are-not-subscribers">Transactional email</a>.</p>
+<p>In external mode only <code>{{ .Subscriber.Email }}</code> is available, so the template reads the order number as <code>{{ .Tx.Data.order_id }}</code>. See <a href="../user-guide/transactional-email.html#people-who-are-not-subscribers">Transactional email</a>.</p>
 </section>
 <section id="send-a-password-reset" class="level1">
 <h1>Send a password reset</h1>
@@ -415,7 +427,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        template_data<span class="op">=</span>{<span class="st">'reset_url'</span>: reset_url},</span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        content_type<span class="op">=</span><span class="st">'html'</span>,</span>
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div>
-<p>Remember that in <code>fallback</code> mode the subscriber fields other than the email are empty when the lookup fails, so write the template to work with <code>{ .Tx.Data.reset_url }</code> and a generic greeting.</p>
+<p>Remember that in <code>fallback</code> mode the subscriber fields other than the email are empty when the lookup fails, so write the template to work with <code>{{ .Tx.Data.reset_url }}</code> and a generic greeting.</p>
 </section>
 <section id="sync-your-user-table-into-a-list" class="level1">
 <h1>Sync your user table into a list</h1>

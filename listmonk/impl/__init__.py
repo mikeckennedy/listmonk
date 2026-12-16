@@ -1517,7 +1517,9 @@ def create_campaign(
         content_type: The body format: 'richtext', 'html', 'markdown', or 'plain'.
         body: The campaign body in the configured content type.
         alt_body: The optional plain-text alternative body for multipart HTML emails.
-        send_at: Optional timestamp at which to schedule the campaign.
+        send_at: Optional time for the campaign to start. Setting it does not schedule the
+            campaign: it stays a draft until you move it to
+            ``CampaignStatuses.scheduled`` with ``set_campaign_status()``.
         messenger: The delivery channel, usually 'email'.
         template_id: The ID of the template used to render the campaign.
         tags: A list of tags to attach to the campaign.

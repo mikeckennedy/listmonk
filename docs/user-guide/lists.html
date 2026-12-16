@@ -176,7 +176,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../user-guide/getting-started.html" aria-current="page"> 
+    <a class="nav-link active" href="../user-guide/i-want-to.html" aria-current="page"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -225,8 +225,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">I want to…</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Getting started</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/web-apps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">In your web app</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -348,7 +360,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(lst.<span class="bu">id</span>, lst.name, lst.<span class="bu">type</span>, lst.optin, lst.subscriber_count)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>newsletter <span class="op">=</span> listmonk.list_by_id(<span class="dv">7</span>)</span></code></pre></div>
-<p><a href="../reference/lists.html"><code>lists()</code></a> returns every list on the instance in one request. <a href="../reference/list_by_id.html"><code>list_by_id()</code></a> returns a <a href="../reference/models.MailingList.html"><code>MailingList</code></a> and, unlike the subscriber lookups, raises rather than returning <code>None</code> when the ID is unknown. Each model carries the list’s <code>uuid</code>, which you will need for opt-in confirmation below, and a <code>subscriber_statuses</code> breakdown with the count still awaiting confirmation.</p>
+<p><a href="../reference/lists.html"><code>lists()</code></a> returns every list on the instance in one request. <a href="../reference/list_by_id.html"><code>list_by_id()</code></a> returns a <a href="../reference/models.MailingList.html"><code>MailingList</code></a> and, unlike the subscriber lookups, raises rather than returning <code>None</code> when the ID is unknown: <a href="../reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">listmonk.errors.ValidationError</a>, or <code>httpx2.HTTPStatusError</code> if the server answers with an error status. Each model carries the list’s <code>uuid</code>, which you will need for opt-in confirmation below, and a <code>subscriber_statuses</code> breakdown with the count still awaiting confirmation.</p>
 </section>
 <section id="creating-and-changing-lists" class="level1">
 <h1>Creating and changing lists</h1>
@@ -358,7 +370,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>listmonk.update_list(beta.<span class="bu">id</span>, status<span class="op">=</span><span class="st">'archived'</span>)</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>listmonk.delete_list(beta.<span class="bu">id</span>)</span></code></pre></div>
-<p><a href="../reference/create_list.html"><code>create_list()</code></a> needs a name; <code>list_type</code> is <code>public</code> or <code>private</code> (public lists appear on Listmonk’s public subscription form) and <code>optin</code> is <code>single</code> or <code>double</code>. Both are validated before the request goes out. <a href="../reference/update_list.html"><code>update_list()</code></a> sends only the fields you pass, so an update that mentions just <code>description</code> leaves everything else alone; <code>status</code> can move a list between <code>active</code> and <code>archived</code>. <a href="../reference/delete_list.html"><code>delete_list()</code></a> checks that the list exists first and raises if it does not.</p>
+<p><a href="../reference/create_list.html"><code>create_list()</code></a> needs a name; <code>list_type</code> is <code>public</code> or <code>private</code> (public lists appear on Listmonk’s public subscription form) and <code>optin</code> is <code>single</code> or <code>double</code>. Both are validated before the request goes out. <a href="../reference/update_list.html"><code>update_list()</code></a> sends only the fields you pass, so an update that mentions just <code>description</code> leaves everything else alone; <code>status</code> can move a list between <code>active</code> and <code>archived</code>. <a href="../reference/delete_list.html"><code>delete_list()</code></a> checks that the list exists first, with <a href="../reference/list_by_id.html#listmonk.list_by_id" class="gdls-link gdls-code">list_by_id()</a>, and raises the same way if it does not.</p>
 </section>
 <section id="membership" class="level1">
 <h1>Membership</h1>

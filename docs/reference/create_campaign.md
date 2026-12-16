@@ -4,7 +4,7 @@ Create a new campaign with the given parameters.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1485-L1584)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1485-L1586)
 
 ``` python
 create_campaign(
@@ -55,7 +55,7 @@ The campaign body in the configured content type.
 The optional plain-text alternative body for multipart HTML emails.
 
 `send_at: Optional[datetime.datetime] = None`  
-Optional timestamp at which to schedule the campaign.
+Optional time for the campaign to start. Setting it does not schedule the campaign: it stays a draft until you move it to `CampaignStatuses.scheduled` with [set_campaign_status()](../reference/set_campaign_status.md#listmonk.set_campaign_status).
 
 `messenger: Optional[str] = None`  
 The delivery channel, usually 'email'.
