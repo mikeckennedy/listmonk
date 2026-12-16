@@ -251,6 +251,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">In your web app</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/async.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Async</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -372,6 +378,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a password reset, a receipt, an invitation, a “your export is ready”. You write a <code>tx</code> template in Listmonk once, then send it from code with the data that fills in the blanks.</p>
+<p>Every call on this page has an awaitable <code>_async</code> twin, such as <code>await listmonk.send_transactional_email_async(...)</code>, for async code. See <a href="../user-guide/async.html">Async</a>.</p>
 <section id="sending-one" class="level1">
 <h1>Sending one</h1>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>ok <span class="op">=</span> listmonk.send_transactional_email(</span>

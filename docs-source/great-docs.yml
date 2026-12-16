@@ -94,6 +94,7 @@ user_guide:
       - i-want-to.qmd
       - tour.qmd
       - web-apps.qmd
+      - async.qmd
   - section: Everyday jobs
     contents:
       - subscribers.qmd
@@ -133,7 +134,7 @@ jupyter: python3
 # errors.<Name>.
 reference:
   title: "API Reference"
-  desc: "The full listmonk client API: configuration, list/subscriber/campaign/template management, and transactional email."
+  desc: "The full listmonk client API: configuration, list/subscriber/campaign/template management, and transactional email. Every call that makes a request has an awaitable _async twin, listed right after it."
   sections:
     - title: Configuration & Authentication
       desc: "Point the client at your Listmonk instance and authenticate."
@@ -141,72 +142,114 @@ reference:
         - set_url_base
         - get_base_url
         - login
+        - login_async
         - verify_login
+        - verify_login_async
         - is_healthy
+        - is_healthy_async
 
     - title: Mailing Lists
       desc: "Read and manage mailing lists."
       contents:
         - lists
+        - lists_async
         - list_by_id
+        - list_by_id_async
         - create_list
+        - create_list_async
         - update_list
+        - update_list_async
         - delete_list
+        - delete_list_async
 
     - title: Subscribers
       desc: "Create, query, update, and manage the status of subscribers."
       contents:
         - subscribers
+        - subscribers_async
         - subscriber_by_email
+        - subscriber_by_email_async
         - subscriber_by_id
+        - subscriber_by_id_async
         - subscriber_by_uuid
+        - subscriber_by_uuid_async
         - create_subscriber
+        - create_subscriber_async
         - update_subscriber
+        - update_subscriber_async
         - add_subscribers_to_lists
+        - add_subscribers_to_lists_async
         - enable_subscriber
+        - enable_subscriber_async
         - disable_subscriber
+        - disable_subscriber_async
         - block_subscriber
+        - block_subscriber_async
         - unblock_subscriber
+        - unblock_subscriber_async
         - confirm_optin
+        - confirm_optin_async
         - delete_subscriber
+        - delete_subscriber_async
 
     - title: Campaigns
       desc: "Create, preview, update, test, send, and delete email campaigns."
       contents:
         - campaigns
+        - campaigns_async
         - campaign_by_id
+        - campaign_by_id_async
         - campaign_admin_url
         - campaign_preview_by_id
+        - campaign_preview_by_id_async
         - create_campaign
+        - create_campaign_async
         - update_campaign
+        - update_campaign_async
         - test_campaign
+        - test_campaign_async
         - set_campaign_status
+        - set_campaign_status_async
         - start_campaign
+        - start_campaign_async
         - pause_campaign
+        - pause_campaign_async
         - cancel_campaign
+        - cancel_campaign_async
         - delete_campaign
+        - delete_campaign_async
 
     - title: Media
       desc: "Upload files to the media library to attach to campaigns."
       contents:
         - upload_media
+        - upload_media_async
 
     - title: Templates
       desc: "Manage email templates and set the default."
       contents:
         - templates
+        - templates_async
         - template_by_id
+        - template_by_id_async
         - template_by_name
+        - template_by_name_async
         - template_preview_by_id
+        - template_preview_by_id_async
         - create_template
+        - create_template_async
         - update_template
+        - update_template_async
         - set_default_template
+        - set_default_template_async
         - delete_template
+        - delete_template_async
 
     - title: Transactional Email
       desc: "Send one-off transactional messages."
       contents:
         - send_transactional_email
+        - send_transactional_email_async
 
     - title: Data Models
       desc: "Pydantic models returned by and passed to the API functions."

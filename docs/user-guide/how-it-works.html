@@ -215,6 +215,12 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">In your web app</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/async.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Async</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -306,6 +312,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#models" id="toc-models" class="nav-link" data-scroll-target="#models">Models</a></li>
   <li><a href="#response-validation" id="toc-response-validation" class="nav-link" data-scroll-target="#response-validation">Response validation</a></li>
   <li><a href="#what-the-client-does-not-cover" id="toc-what-the-client-does-not-cover" class="nav-link" data-scroll-target="#what-the-client-does-not-cover">What the client does not cover</a></li>
+  <li><a href="#sync-and-async" id="toc-sync-and-async" class="nav-link" data-scroll-target="#sync-and-async">Sync and async</a></li>
   <li><a href="#version-and-user-agent" id="toc-version-and-user-agent" class="nav-link" data-scroll-target="#version-and-user-agent">Version and user agent</a></li>
   </ul>
 </nav>
@@ -340,12 +347,13 @@ ul.task-list li input[type="checkbox"] {
 <p>Knowing what the client does on your behalf explains most of its behaviour, including the parts that look surprising at first.</p>
 <section id="one-module-one-instance" class="level1">
 <h1>One module, one instance</h1>
-<p><code>listmonk</code> keeps its configuration in four module-level variables: the base URL, the username, the password, and a logged-in flag. <a href="../reference/set_url_base.html"><code>set_url_base()</code></a> sets the first, <a href="../reference/login.html"><code>login()</code></a> sets the rest after validating the credentials against the health endpoint, and the other functions check the flag before doing anything and raise <a href="../reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">OperationNotAllowedError</a> if it is not set. The exceptions are <a href="../reference/is_healthy.html#listmonk.is_healthy" class="gdls-link gdls-code">is_healthy()</a> and <a href="../reference/verify_login.html#listmonk.verify_login" class="gdls-link gdls-code">verify_login()</a>, which return <code>False</code>, and <a href="../reference/get_base_url.html#listmonk.get_base_url" class="gdls-link gdls-code">get_base_url()</a> and <a href="../reference/campaign_admin_url.html#listmonk.campaign_admin_url" class="gdls-link gdls-code">campaign_admin_url()</a>, which only need the URL.</p>
+<p><code>listmonk</code> keeps its configuration in four module-level variables: the base URL, the username, the password, and a logged-in flag. <a href="../reference/set_url_base.html"><code>set_url_base()</code></a> sets the first, <a href="../reference/login.html"><code>login()</code></a> sets the rest after validating the credentials against the health endpoint, and the other functions check the flag before doing anything and raise <a href="../reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">OperationNotAllowedError</a> if it is not set. The exceptions are <a href="../reference/is_healthy.html#listmonk.is_healthy" class="gdls-link gdls-code">is_healthy()</a> and <a href="../reference/verify_login.html#listmonk.verify_login" class="gdls-link gdls-code">verify_login()</a>, which return <code>False</code>, and <a href="../reference/get_base_url.html#listmonk.get_base_url" class="gdls-link gdls-code">get_base_url()</a> and <a href="../reference/campaign_admin_url.html#listmonk.campaign_admin_url" class="gdls-link gdls-code">campaign_admin_url()</a>, which only need the URL. The <a href="../user-guide/async.html">async twins</a> read and write the same four variables, so a login through <a href="../reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> or <a href="../reference/login_async.html#listmonk.login_async" class="gdls-link gdls-code">login_async()</a> serves both.</p>
 <p>Two consequences follow. A process talks to one Listmonk instance at a time; to switch, call <a href="../reference/set_url_base.html#listmonk.set_url_base" class="gdls-link gdls-code">set_url_base()</a> and <a href="../reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> again, and the new credentials are re-validated rather than trusted. And changing credentials is not thread-safe: do the configuration once at startup, before worker threads start, and leave it alone. Reads from worker threads are fine, since the variables never change after that.</p>
 </section>
 <section id="every-call-is-a-fresh-request" class="level1">
 <h1>Every call is a fresh request</h1>
 <p>The client uses httpx2’s module-level functions (<code>httpx2.get()</code>, <code>httpx2.post()</code>, and so on) rather than a long-lived <code>Client</code>. Each call opens its own connection, sends HTTP Basic auth built from the stored credentials, follows redirects, identifies itself with a <code>User-Agent</code> of the form <code>Listmonk-Client v&lt;version&gt; / Python &lt;version&gt; / &lt;OS&gt;</code> (for example <code>Listmonk-Client v1.2.3 / Python 3.13.1 / Linux</code>), and times out after 10 seconds unless you pass <code>timeout_config</code>. There is no connection pooling and no session state, which is why a fake server for tests only needs to patch those four functions.</p>
+<p>The <code>_async</code> twins do the same thing the async way: each call opens its own <code>httpx2.AsyncClient</code>, sends one request through its <code>get()</code>, <code>post()</code>, <code>put()</code>, or <code>delete()</code> method with the same auth, headers, redirects, and timeout, and closes it. With no long-lived client there is nothing bound to one event loop and nothing to close at shutdown. A test fake patches those four methods on <code>httpx2.AsyncClient</code>.</p>
 <p>The trade-off is a little more latency per call. For a handful of calls per request in a web app it is unnoticeable; for a loop over tens of thousands of subscribers, batch where the API allows it (<a href="../reference/add_subscribers_to_lists.html#listmonk.add_subscribers_to_lists" class="gdls-link gdls-code">add_subscribers_to_lists()</a> takes many IDs at once) and pull data in bulk with <a href="../reference/subscribers.html#listmonk.subscribers" class="gdls-link gdls-code">subscribers()</a> rather than one lookup at a time.</p>
 </section>
 <section id="pagination" class="level1">
@@ -368,7 +376,10 @@ ul.task-list li input[type="checkbox"] {
 <section id="what-the-client-does-not-cover" class="level1">
 <h1>What the client does not cover</h1>
 <p>Listmonk’s API is larger than this client. Not wrapped, as of this version: campaign analytics, campaign archives, bounces, bulk subscriber deletion and blocklisting by query, listing and deleting media, importing subscribers from files, settings, and user management. Transactional sends by subscriber ID (rather than email) are also not exposed. For any of those, call the <a href="https://listmonk.app/docs/apis/apis/">Listmonk API</a> directly with httpx2 and the same Basic auth; the base URL and credentials you gave the client are available as <a href="../reference/get_base_url.html#listmonk.get_base_url" class="gdls-link gdls-code">listmonk.get_base_url()</a> and the <code>username</code> and <code>password</code> attributes of <code>listmonk.impl</code>.</p>
-<p>An async variant is planned but not yet implemented. With httpx2 underneath, the shape of it is clear; it is a matter of doing the work. Until then, <a href="../user-guide/web-apps.html#call-it-from-async-views">In your web app</a> shows how to call the sync client from async views without blocking the event loop.</p>
+</section>
+<section id="sync-and-async" class="level1">
+<h1>Sync and async</h1>
+<p>Every function that makes a request exists twice: <a href="../reference/subscribers.html#listmonk.subscribers" class="gdls-link gdls-code">subscribers()</a> and <a href="../reference/subscribers_async.html#listmonk.subscribers_async" class="gdls-link gdls-code">subscribers_async()</a>, <a href="../reference/create_campaign.html#listmonk.create_campaign" class="gdls-link gdls-code">create_campaign()</a> and <a href="../reference/create_campaign_async.html#listmonk.create_campaign_async" class="gdls-link gdls-code">create_campaign_async()</a>, and so on. The pair share one implementation of everything except the request itself: validation, the request body, and the parsing of the response are plain functions both of them call, so a twin cannot quietly drift from its sync function. The library’s test suite runs every behavior test against both. See <a href="../user-guide/async.html">Async</a> for how to use them.</p>
 </section>
 <section id="version-and-user-agent" class="level1">
 <h1>Version and user agent</h1>

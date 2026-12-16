@@ -1,6 +1,6 @@
 # I want to…
 
-Find the thing you are trying to do, and the table gives you the call that does it and the page that explains it. Calls are written without the `listmonk.` prefix to keep the rows short, and every one assumes your app has already [connected at startup](web-apps.md#give-listmonk-one-home-in-your-app).
+Find the thing you are trying to do, and the table gives you the call that does it and the page that explains it. Calls are written without the `listmonk.` prefix to keep the rows short, and every one assumes your app has already [connected at startup](web-apps.md#give-listmonk-one-home-in-your-app). In async code, use the `_async` twin of each call, awaited: `await block_subscriber_async(sub)`.
 
 ## People
 
@@ -52,11 +52,12 @@ Find the thing you are trying to do, and the table gives you the call that does 
 | I want to… | Call | Read more |
 |----|----|----|
 | Connect when my app starts | `set_url_base(url)`, then `login(user, token)`, and check that it returned `True` | [In your web app](web-apps.md#give-listmonk-one-home-in-your-app) |
-| Use it from an async view (FastAPI, Quart) | `await asyncio.to_thread(listmonk.subscriber_by_email, email)` | [In your web app](web-apps.md#call-it-from-async-views) |
+| Use it from an async view (FastAPI, Quart) | The `_async` twin of any call: `await subscriber_by_email_async(email)` | [Async](async.md) |
+| Run several calls at once | `await asyncio.gather(lists_async(), templates_async())` | [Async](async.md#running-calls-side-by-side) |
 | Send email without making the visitor wait | FastAPI's `background.add_task(...)`, or a task queue | [In your web app](web-apps.md#fastapi) |
 | Check Listmonk is up from my `/health` endpoint | `is_healthy(timeout_config=httpx2.Timeout(timeout=3))` | [In your web app](web-apps.md#a-health-check) |
 | Give a slow server more time | `timeout_config=httpx2.Timeout(timeout=60)` on any call | [Errors](error-handling.md#timeouts) |
-| Test my app without a real Listmonk | Patch `httpx2.get`, `post`, `put`, and `delete` with a fake | [Testing](testing.md#a-fake-server-in-forty-lines) |
+| Test my app without a real Listmonk | Patch `httpx2.get`, `post`, `put`, and `delete` with a fake (and the same methods on `httpx2.AsyncClient` for async code) | [Testing](testing.md#a-fake-server-in-forty-lines) |
 | Know which calls raise and which return `None` or `False` | See the table | [Errors](error-handling.md#calls-that-return-a-value-instead) |
 | Fix a 403 Forbidden when looking people up by email | Give the API user's role `subscribers:sql_query` | [Errors](error-handling.md#forbidden-403) |
 | Fix an SSL certificate error (a corporate CA) | Install the CA, or set `SSL_CERT_FILE=/path/ca.pem` | [Errors](error-handling.md#ssl-certificate-verification-failed) |

@@ -2,6 +2,8 @@
 
 Bad news arrives in two shapes in this library. Some calls raise. Others hand you a `False` or a `None` and expect you to look. Knowing which shape a call uses is the difference between a `try/except` that works and one that never fires.
 
+Everything on this page holds for the [async twins](async.md) too: [subscriber_by_email_async()](../reference/subscriber_by_email_async.md#listmonk.subscriber_by_email_async) raises and returns exactly what [subscriber_by_email()](../reference/subscriber_by_email.md#listmonk.subscriber_by_email) does.
+
 ## Calls that raise
 
 Every data call checks the client state first and raises [listmonk.errors.OperationNotAllowedError](../reference/errors.OperationNotAllowedError.md#listmonk.errors.OperationNotAllowedError) if [`set_url_base()`](../reference/set_url_base.md) or a successful [`login()`](../reference/login.md) has not happened yet.

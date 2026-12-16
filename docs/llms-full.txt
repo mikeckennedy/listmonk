@@ -139,6 +139,71 @@ this once. set_url_base() must be called first.
 True
 ```
 
+login_async(user_name: str, pw: str, timeout_config: Optional[httpx2.Timeout] = None) -> bool
+
+Log into Listmonk and cache the credentials for the life of your app.
+
+::: {.doc-text}
+
+The async twin of login(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+The username and password are validated against the server's health
+endpoint using HTTP Basic auth. On success they are stored in module-level
+state and reused by every subsequent API call, so you only need to call
+this once. set_url_base() must be called first.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[user_name]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   Your Listmonk username.
+
+<code>[pw]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   Your Listmonk password.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   True if the credentials were accepted by the server. Returns False if
+
+    the server rejected them or could not be reached (no HTTP error is
+
+    raised in that case).
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set via
+    set_url_base().
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If user_name or pw is empty.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> listmonk.set_url_base('https://listmonk.somedomain.tech')
+>>> await listmonk.login_async('admin', 'super-secret')
+True
+```
+
 verify_login(timeout_config: Optional[httpx2.Timeout] = None) -> bool
 
 Verify that the stored login credentials are still valid at the server.
@@ -172,6 +237,45 @@ False rather than raised.
 ```python
 >>> import listmonk
 >>> listmonk.verify_login()
+True
+```
+
+verify_login_async(timeout_config: Optional[httpx2.Timeout] = None) -> bool
+
+Verify that the stored login credentials are still valid at the server.
+
+::: {.doc-text}
+
+The async twin of verify_login(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+This is a thin alias for is_healthy_async(): it issues an authenticated request
+to the server's health endpoint using the cached credentials. Any error
+(not logged in, network failure, rejected credentials) is reported as
+False rather than raised.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   True if the stored credentials are still valid, False otherwise.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> await listmonk.verify_login_async()
 True
 ```
 
@@ -211,6 +315,48 @@ never raises.
 ```python
 >>> import listmonk
 >>> listmonk.is_healthy()
+True
+```
+
+is_healthy_async(timeout_config: Optional[httpx2.Timeout] = None) -> bool
+
+Check whether the server is reachable and the stored credentials are valid.
+
+::: {.doc-text}
+
+The async twin of is_healthy(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+Issues an authenticated GET to the Listmonk health endpoint using the
+cached username and password. This call is defensive: any failure—the URL
+base not being set, not being logged in, a network error, a non-2xx
+response, or an unparseable body—is caught and reported as False, so it
+never raises.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   True if the server responded healthy with valid credentials, False
+
+    otherwise.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> await listmonk.is_healthy_async()
 True
 ```
 
@@ -273,6 +419,62 @@ so no manual pagination is required.
 1 Main Newsletter 1250
 ```
 
+lists_async(timeout_config: Optional[httpx2.Timeout] = None) -> list[models.MailingList]
+
+Get all mailing lists on the server.
+
+::: {.doc-text}
+
+The async twin of lists(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+Retrieves every mailing list in a single request (paged at one large page),
+so no manual pagination is required.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [list[models.MailingList]]{.doc-parameter-annotation}</code>
+
+:   A list of MailingList objects with the full details of each list. Returns
+
+    an empty list if the server has no mailing lists.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you are not logged in.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty or invalid JSON response.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> for lst in await listmonk.lists_async():
+...     print(lst.id, lst.name, lst.subscriber_count)
+1 Main Newsletter 1250
+```
+
 list_by_id(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> models.MailingList
 
 Get the full details of a single mailing list by its ID.
@@ -320,6 +522,63 @@ Get the full details of a single mailing list by its ID.
 ```python
 >>> import listmonk
 >>> lst = listmonk.list_by_id(7)
+>>> lst.name, lst.optin
+('Course Announcements', 'double')
+```
+
+list_by_id_async(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> models.MailingList
+
+Get the full details of a single mailing list by its ID.
+
+::: {.doc-text}
+
+The async twin of list_by_id(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[list_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the list to retrieve, e.g. 7.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [models.MailingList]{.doc-parameter-annotation}</code>
+
+:   A MailingList object with the full details of the requested list.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you are not logged in.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty or invalid JSON response, no list,
+    a different list, a list it cannot parse, or a result set that does not contain
+    the requested list_id (a workaround for a known Listmonk server quirk).
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> lst = await listmonk.list_by_id_async(7)
 >>> lst.name, lst.optin
 ('Course Announcements', 'double')
 ```
@@ -399,6 +658,88 @@ The list name is stripped of surrounding whitespace before submission.
 ```python
 >>> import listmonk
 >>> new_list = listmonk.create_list('Newsletter', list_type='public', optin='double')
+>>> new_list.id
+7
+```
+
+create_list_async(list_name: str, list_type: str = 'public', optin: str = 'single', tags: Optional[list[str]] = None, description: Optional[str] = None, timeout_config: Optional[httpx2.Timeout] = None) -> models.MailingList
+
+Create a new mailing list on the server.
+
+::: {.doc-text}
+
+The async twin of create_list(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+The list name is stripped of surrounding whitespace before submission.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[list_name]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   Name of the new list. Required and must be non-empty after
+    whitespace is stripped.
+
+<code>[list_type]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[&quot;public&quot;]{.st}]{.doc-parameter-default}</code>
+
+:   Visibility of the list. One of 'public' or 'private'.
+    Defaults to 'public'.
+
+<code>[optin]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[&quot;single&quot;]{.st}]{.doc-parameter-default}</code>
+
+:   Opt-in mode. One of 'single' or 'double'. Defaults to 'single'.
+
+<code>[tags]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[list[str]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional list of tag strings to associate with the list.
+
+<code>[description]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional free-text description for the new list.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [models.MailingList]{.doc-parameter-annotation}</code>
+
+:   The MailingList object that was created on the server, including its
+
+    assigned id and uuid.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you are not logged in.
+
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If list_name is empty, or if list_type or optin is not one of
+    its accepted values.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty or invalid JSON response.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> new_list = await listmonk.create_list_async('Newsletter', list_type='public', optin='double')
 >>> new_list.id
 7
 ```
@@ -489,6 +830,95 @@ sent back, which costs one extra request.
 ('Course News', 'double')
 ```
 
+update_list_async(list_id: int, list_name: Optional[str] = None, list_type: Optional[str] = None, status: Optional[str] = None, optin: Optional[str] = None, tags: Optional[list[str]] = None, description: Optional[str] = None, timeout_config: Optional[httpx2.Timeout] = None) -> models.MailingList
+
+Update an existing mailing list on the server.
+
+::: {.doc-text}
+
+The async twin of update_list(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+Only the parameters you pass (that are not None) are included in the update
+payload, so omitted fields are left unchanged. Listmonk overwrites a list's tags on
+every update, so when ``tags`` is omitted the list's current tags are fetched and
+sent back, which costs one extra request.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[list_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the list to update. Required.
+
+<code>[list_name]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional new name for the list (stripped of surrounding whitespace).
+
+<code>[list_type]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional new visibility. One of 'public' or 'private'.
+
+<code>[status]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional new status. One of 'active' or 'archived'.
+
+<code>[optin]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional new opt-in mode. One of 'single' or 'double'.
+
+<code>[tags]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[list[str]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional new list of tag strings for the list.
+
+<code>[description]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional new description for the list.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [models.MailingList]{.doc-parameter-annotation}</code>
+
+:   The updated MailingList object as returned by the server.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you are not logged in.
+
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If list_id is missing, or if list_type, status, or optin is not
+    one of its accepted values.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty or invalid JSON response.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> lst = await listmonk.update_list_async(7, list_name='Course News', optin='double')
+>>> lst.name, lst.optin
+('Course News', 'double')
+```
+
 delete_list(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> bool
 
 Delete a mailing list by its ID.
@@ -549,6 +979,72 @@ list does not exist.
 ```python
 >>> import listmonk
 >>> listmonk.delete_list(7)
+True
+```
+
+delete_list_async(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> bool
+
+Delete a mailing list by its ID.
+
+::: {.doc-text}
+
+The async twin of delete_list(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+The list's existence is checked first via list_by_id_async, which raises if the
+list does not exist.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[list_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the list to delete. Must be a truthy value
+    (0 or None is rejected).
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   True if the server reports the list was deleted, False if the server
+
+    response does not confirm deletion.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you are not logged in.
+
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If list_id is missing or falsy.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty or invalid JSON response, or the
+    existence check finds no list with the given ID.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status, which is
+    how some Listmonk versions answer the existence check for a missing list.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> await listmonk.delete_list_async(7)
 True
 ```
 
@@ -623,6 +1119,74 @@ several HTTP requests and return a large list. Subscribers are ordered by ``upda
 (1250, 42)
 ```
 
+subscribers_async(query_text: Optional[str] = None, list_id: Optional[int] = None, timeout_config: Optional[httpx2.Timeout] = None) -> list[models.Subscriber]
+
+Get the list of subscribers matching the given criteria, or all subscribers if no criteria are given.
+
+::: {.doc-text}
+
+The async twin of subscribers(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+Results are fetched page by page (500 per page) and combined, so a broad query may issue
+several HTTP requests and return a large list. Subscribers are ordered by ``updated_at`` descending.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[query_text]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional SQL-like filter applied server-side, e.g.
+    ``"subscribers.attribs->>'city' = 'Portland'"``. See
+    https://listmonk.app/docs/querying-and-segmentation/ for the syntax. Defaults to None (no filter).
+
+<code>[list_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[int]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional list ID; when given, only subscribers belonging to that list
+    (and matching ``query_text``, if any) are returned. Defaults to None.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [list[models.Subscriber]]{.doc-parameter-annotation}</code>
+
+:   A list of models.Subscriber objects matching the criteria. Returns an empty list
+
+    (never None) if nothing matches.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set or you have not logged in.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> on_list = await listmonk.subscribers_async(list_id=3)
+>>> in_portland = await listmonk.subscribers_async(query_text="subscribers.attribs->>'city' = 'Portland'")
+>>> len(on_list), len(in_portland)
+(1250, 42)
+```
+
 subscriber_by_email(email: str, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]
 
 Retrieve a single subscriber by their email address (e.g. "some_user@talkpython.fm").
@@ -676,6 +1240,66 @@ URL-encoded), so untrusted input cannot widen the match.
 ```python
 >>> import listmonk
 >>> sub = listmonk.subscriber_by_email('some_user@talkpython.fm')
+>>> sub.id if sub else None
+201
+```
+
+subscriber_by_email_async(email: str, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]
+
+Retrieve a single subscriber by their email address (e.g. "some_user@talkpython.fm").
+
+::: {.doc-text}
+
+The async twin of subscriber_by_email(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+The email is matched case-insensitively and without surrounding whitespace, the same
+way Listmonk enforces email uniqueness, and the first matching subscriber is returned.
+The address is sent as a quoted SQL literal (embedded quotes escaped, the whole filter
+URL-encoded), so untrusted input cannot widen the match.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[email]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   Email address of the subscriber to look up (e.g. "some_user@talkpython.fm").
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Subscriber]]{.doc-parameter-annotation}</code>
+
+:   The matching models.Subscriber, or None if no subscriber has that email.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set or you have not logged in.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> sub = await listmonk.subscriber_by_email_async('some_user@talkpython.fm')
 >>> sub.id if sub else None
 201
 ```
@@ -739,6 +1363,68 @@ which is reported here as None rather than raised.
 'some_user@talkpython.fm'
 ```
 
+subscriber_by_id_async(subscriber_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]
+
+Retrieve a single subscriber by their numeric Listmonk ID (e.g. 201).
+
+::: {.doc-text}
+
+The async twin of subscriber_by_id(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+This uses Listmonk's direct ``GET /api/subscribers/{id}`` endpoint, so unlike
+subscriber_by_email_async() and subscriber_by_uuid_async() it does not need the
+``subscribers:sql_query`` permission. Listmonk answers an unknown ID with HTTP 400,
+which is reported here as None rather than raised.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[subscriber_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   Numeric ID of the subscriber to look up (e.g. 201).
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Subscriber]]{.doc-parameter-annotation}</code>
+
+:   The matching models.Subscriber, or None if no subscriber has that ID.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set or you have not logged in.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status other than
+    the 400 it uses for an unknown ID (for example a 403 when the API user may not
+    read that subscriber's lists).
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> sub = await listmonk.subscriber_by_id_async(201)
+>>> sub.email if sub else None
+'some_user@talkpython.fm'
+```
+
 subscriber_by_uuid(subscriber_uuid: str, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]
 
 Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740a8cd6a7ed").
@@ -791,6 +1477,65 @@ matches nothing rather than widening the filter.
 ```python
 >>> import listmonk
 >>> sub = listmonk.subscriber_by_uuid('c37786af-e6ab-4260-9b49-740a8cd6a7ed')
+>>> sub.email if sub else None
+'some_user@talkpython.fm'
+```
+
+subscriber_by_uuid_async(subscriber_uuid: str, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]
+
+Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740a8cd6a7ed").
+
+::: {.doc-text}
+
+The async twin of subscriber_by_uuid(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+The UUID is matched against ``subscribers.uuid`` on the server and the first matching
+subscriber is returned. The value is sent as a quoted SQL literal, so a malformed UUID
+matches nothing rather than widening the filter.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[subscriber_uuid]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   UUID of the subscriber to look up (e.g. "c37786af-e6ab-4260-9b49-740a8cd6a7ed").
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Subscriber]]{.doc-parameter-annotation}</code>
+
+:   The matching models.Subscriber, or None if no subscriber has that UUID.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set or you have not logged in.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> sub = await listmonk.subscriber_by_uuid_async('c37786af-e6ab-4260-9b49-740a8cd6a7ed')
 >>> sub.email if sub else None
 'some_user@talkpython.fm'
 ```
@@ -869,6 +1614,93 @@ The subscriber is always created with a global status of ``enabled``.
 ```python
 >>> import listmonk
 >>> sub = listmonk.create_subscriber(
+...     email='some_user@talkpython.fm',
+...     name='Some User',
+...     list_ids={1, 4},
+...     pre_confirm=True,
+...     attribs={'city': 'Portland'},
+... )
+>>> sub.id
+201
+```
+
+create_subscriber_async(email: str, name: Optional[str] = None, list_ids: Optional[set[int]] = None, pre_confirm: bool = False, attribs: Optional[dict[str, Any]] = None, timeout_config: Optional[httpx2.Timeout] = None) -> models.Subscriber
+
+Create a new subscriber on the Listmonk server.
+
+::: {.doc-text}
+
+The async twin of create_subscriber(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+The email is lowercased and stripped and the name is stripped before the request is sent.
+The subscriber is always created with a global status of ``enabled``.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[email]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   Email address of the subscriber. Required and must be non-empty after stripping.
+
+<code>[name]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Full name (e.g. "first last") of the subscriber. Defaults to None (stored as an empty string).
+
+<code>[list_ids]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[set[int]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Set of list IDs to subscribe this person to. Defaults to None (no lists).
+
+<code>[pre_confirm]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [bool]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[False]{.va}]{.doc-parameter-default}</code>
+
+:   When True, mark the new subscriptions as confirmed immediately so no
+    double opt-in confirmation email is sent. Defaults to False.
+
+<code>[attribs]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[dict[str, Any]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Custom attributes to store on the subscriber record (queryable in the
+    subscriber UI). Defaults to None (stored as an empty dict).
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [models.Subscriber]{.doc-parameter-annotation}</code>
+
+:   The newly created models.Subscriber, populated by the server with its ID, UUID, and more.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If email is empty.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set or you have not logged in.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server rejects the request (e.g. a 4xx for a duplicate
+    email) or returns a 5xx status.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> sub = await listmonk.create_subscriber_async(
 ...     email='some_user@talkpython.fm',
 ...     name='Some User',
 ...     list_ids={1, 4},
@@ -969,6 +1801,99 @@ The update is sent with Listmonk's ``preconfirm_subscriptions`` set, which has t
 7
 ```
 
+update_subscriber_async(subscriber: models.Subscriber, add_to_lists: Optional[set[int]] = None, remove_from_lists: Optional[set[int]] = None, status: Optional[SubscriberStatuses] = None, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]
+
+Update many aspects of a subscriber: email and name, custom attribute data, list membership, and status.
+
+::: {.doc-text}
+
+The async twin of update_subscriber(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+Final list membership is computed from the subscriber's existing lists minus ``remove_from_lists`` plus
+``add_to_lists``. The subscriber keeps whatever global status they already have unless you pass ``status``;
+a disabled or blocklisted subscriber stays that way after a name or attribute change. You can enable,
+disable, or block a subscriber here, but if that is all you want to do there are dedicated, simpler
+functions (enable_subscriber_async, disable_subscriber_async, block_subscriber_async, unblock_subscriber_async).
+
+The update is sent with Listmonk's ``preconfirm_subscriptions`` set, which has two effects worth knowing:
+
+- Every ``unconfirmed`` subscription the subscriber has becomes ``confirmed``, even on an update that only
+  changes a name or an attribute. A pending double opt-in is confirmed without the subscriber clicking
+  the link.
+- ``unsubscribed`` subscriptions stay unsubscribed, including on lists passed in ``add_to_lists`` that the
+  subscriber had left. To resubscribe someone, use add_subscribers_to_lists_async() with
+  ``status='confirmed'``, or unblock_subscriber_async() after a block.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[subscriber]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [models.Subscriber]{.doc-parameter-annotation}</code>
+
+:   The full subscriber object to update, with the changed fields already set. Must have a valid id.
+
+<code>[add_to_lists]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[set[int]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   List IDs to add this subscriber to. Defaults to None (treated as an empty set).
+
+<code>[remove_from_lists]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[set[int]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   List IDs to remove this subscriber from. Defaults to None (treated as an empty set).
+
+<code>[status]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[SubscriberStatuses]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The subscriber's new status, one of SubscriberStatuses.enabled, .disabled, or .blocklisted.
+    Defaults to None, which keeps the status already on ``subscriber`` (or ``enabled`` if the
+    object carries no status at all).
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Subscriber]]{.doc-parameter-annotation}</code>
+
+:   The refreshed subscriber object fetched from the server after the update, or None if the subscriber
+
+    can no longer be found.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If subscriber is None or has no id.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you are not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the follow-up fetch returns an empty or invalid JSON response.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> sub = await listmonk.subscriber_by_email_async('some_user@talkpython.fm')
+>>> sub.name = 'Some User'
+>>> sub.attribs['rating'] = 7
+>>> sub = await listmonk.update_subscriber_async(sub, add_to_lists={4}, remove_from_lists={5})
+>>> sub.attribs['rating']
+7
+```
+
 add_subscribers_to_lists(subscriber_ids: typing.Iterable[int], list_ids: typing.Iterable[int], timeout_config: Optional[httpx2.Timeout] = None, status: str = 'confirmed') -> bool
 
 Add a number of subscribers to a number of lists in a single bulk operation.
@@ -1023,6 +1948,66 @@ that are ``unsubscribed``. So ``status='confirmed'`` resubscribes someone who ha
 ```python
 >>> import listmonk
 >>> listmonk.add_subscribers_to_lists([201, 202], [4, 6])
+True
+```
+
+add_subscribers_to_lists_async(subscriber_ids: typing.Iterable[int], list_ids: typing.Iterable[int], timeout_config: Optional[httpx2.Timeout] = None, status: str = 'confirmed') -> bool
+
+Add a number of subscribers to a number of lists in a single bulk operation.
+
+::: {.doc-text}
+
+The async twin of add_subscribers_to_lists(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+Subscribers already on a target list have that subscription set to ``status`` as well, including ones
+that are ``unsubscribed``. So ``status='confirmed'`` resubscribes someone who had left a list.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[subscriber_ids]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [typing.Iterable[int]]{.doc-parameter-annotation}</code>
+
+:   An iterable of subscriber IDs to add. Duplicates are de-duplicated.
+
+<code>[list_ids]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [typing.Iterable[int]]{.doc-parameter-annotation}</code>
+
+:   An iterable of target list IDs to subscribe them to. Duplicates are de-duplicated.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+
+<code>[status]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[&quot;confirmed&quot;]{.st}]{.doc-parameter-default}</code>
+
+:   The subscription status to assign on the target lists, e.g. 'confirmed' or 'unconfirmed'.
+    Defaults to 'confirmed'.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   True on success. False if either ID set is empty or contains only 0, or if the server responds with an
+
+    error status.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you are not logged in.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> await listmonk.add_subscribers_to_lists_async([201, 202], [4, 6])
 True
 ```
 
@@ -1087,6 +2072,70 @@ unblock_subscriber() to enable the subscriber and confirm their lists in one cal
 'enabled'
 ```
 
+enable_subscriber_async(subscriber: models.Subscriber, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]
+
+Set a subscriber's global status to enabled.
+
+::: {.doc-text}
+
+The async twin of enable_subscriber(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+This is a convenience wrapper around update_subscriber_async that changes only the status. It does not
+resubscribe anyone: each list subscription keeps its own state. After block_subscriber_async() every subscription
+is ``unsubscribed``, so an enabled subscriber still receives nothing from those lists. Use
+unblock_subscriber_async() to enable the subscriber and confirm their lists in one call.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[subscriber]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [models.Subscriber]{.doc-parameter-annotation}</code>
+
+:   The subscriber to enable. Must have a valid id.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Subscriber]]{.doc-parameter-annotation}</code>
+
+:   The refreshed subscriber object from the server, or None if the subscriber can no longer be found.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If subscriber is None or has no id.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you are not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the follow-up fetch returns an empty or invalid JSON response.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> sub = await listmonk.subscriber_by_email_async('some_user@talkpython.fm')
+>>> (await listmonk.enable_subscriber_async(sub)).status
+'enabled'
+```
+
 disable_subscriber(subscriber: models.Subscriber, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]
 
 Set a subscriber's status to disabled, pausing their subscription so they will not receive campaigns.
@@ -1142,6 +2191,67 @@ This is a convenience wrapper around update_subscriber that changes only the sta
 >>> import listmonk
 >>> sub = listmonk.subscriber_by_email('some_user@talkpython.fm')
 >>> listmonk.disable_subscriber(sub).status
+'disabled'
+```
+
+disable_subscriber_async(subscriber: models.Subscriber, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]
+
+Set a subscriber's status to disabled, pausing their subscription so they will not receive campaigns.
+
+::: {.doc-text}
+
+The async twin of disable_subscriber(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+This is a convenience wrapper around update_subscriber_async that changes only the status.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[subscriber]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [models.Subscriber]{.doc-parameter-annotation}</code>
+
+:   The subscriber to disable. Must have a valid id.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Subscriber]]{.doc-parameter-annotation}</code>
+
+:   The refreshed subscriber object from the server, or None if the subscriber can no longer be found.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If subscriber is None or has no id.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you are not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the follow-up fetch returns an empty or invalid JSON response.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> sub = await listmonk.subscriber_by_email_async('some_user@talkpython.fm')
+>>> (await listmonk.disable_subscriber_async(sub)).status
 'disabled'
 ```
 
@@ -1203,6 +2313,71 @@ remove the subscriber record entirely.
 >>> import listmonk
 >>> sub = listmonk.subscriber_by_email('some_user@talkpython.fm')
 >>> listmonk.block_subscriber(sub).status
+'blocklisted'
+```
+
+block_subscriber_async(subscriber: models.Subscriber, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]
+
+Add a subscriber to the blocklist, effectively unsubscribing them so they will not receive any mail.
+
+::: {.doc-text}
+
+The async twin of block_subscriber(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+This is a convenience wrapper around update_subscriber_async that sets the status to
+SubscriberStatuses.blocklisted. Listmonk also marks every one of the subscriber's list subscriptions
+``unsubscribed``, so reversing a block takes more than enable_subscriber_async(); use
+unblock_subscriber_async(). Use delete_subscriber_async instead if you want to remove the subscriber
+record entirely.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[subscriber]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [models.Subscriber]{.doc-parameter-annotation}</code>
+
+:   The subscriber to block/unsubscribe. Must have a valid id.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Subscriber]]{.doc-parameter-annotation}</code>
+
+:   The refreshed subscriber object from the server, or None if the subscriber can no longer be found.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If subscriber is None or has no id.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you are not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the follow-up fetch returns an empty or invalid JSON response.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> sub = await listmonk.subscriber_by_email_async('some_user@talkpython.fm')
+>>> (await listmonk.block_subscriber_async(sub)).status
 'blocklisted'
 ```
 
@@ -1277,6 +2452,80 @@ resubscribes them on lists they had left and subscribes them to any they were no
 ('enabled', {'confirmed'})
 ```
 
+unblock_subscriber_async(subscriber: models.Subscriber, list_ids: Optional[typing.Iterable[int]] = None, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]
+
+Reverse block_subscriber_async(): enable the subscriber and confirm their list subscriptions.
+
+::: {.doc-text}
+
+The async twin of unblock_subscriber(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+Blocking a subscriber marks every one of their subscriptions ``unsubscribed``, and enable_subscriber_async() alone
+leaves them that way, so the subscriber would be enabled but receive nothing. This sets the status to
+enabled and then confirms the subscriber on ``list_ids`` with add_subscribers_to_lists_async(), which
+resubscribes them on lists they had left and subscribes them to any they were not on.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[subscriber]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [models.Subscriber]{.doc-parameter-annotation}</code>
+
+:   The subscriber to unblock. Must have a valid id.
+
+<code>[list_ids]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[typing.Iterable[int]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The list IDs to confirm the subscriber on. Defaults to None, which means every list on
+    ``subscriber.lists``; pass an empty iterable to only change the status.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Subscriber]]{.doc-parameter-annotation}</code>
+
+:   The refreshed subscriber object from the server, or None if the subscriber can no longer be found.
+
+    Check each entry's ``subscription_status`` in ``lists`` to confirm the result: if the list update is
+
+    refused, the subscriber is still enabled but those subscriptions are unchanged.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If subscriber is None or has no id.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you are not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the status update is refused with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the follow-up fetch returns an empty or invalid JSON response.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> sub = await listmonk.subscriber_by_id_async(201)
+>>> sub = await listmonk.unblock_subscriber_async(sub)
+>>> sub.status, {lst['subscription_status'] for lst in sub.lists}
+('enabled', {'confirmed'})
+```
+
 confirm_optin(subscriber_uuid: str, list_uuid: str, timeout_config: Optional[httpx2.Timeout] = None) -> bool
 
 Confirm a subscriber's opt-in to a list via the API.
@@ -1332,6 +2581,67 @@ False return value rather than raised.
 >>> sub = listmonk.subscriber_by_email('some_user@talkpython.fm')
 >>> lst = listmonk.list_by_id(7)
 >>> listmonk.confirm_optin(sub.uuid, lst.uuid)
+True
+```
+
+confirm_optin_async(subscriber_uuid: str, list_uuid: str, timeout_config: Optional[httpx2.Timeout] = None) -> bool
+
+Confirm a subscriber's opt-in to a list via the API.
+
+::: {.doc-text}
+
+The async twin of confirm_optin(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+For opt-in lists, subscribers are added as unconfirmed first. Call this to opt them in, but only when they are
+genuinely opting in (for example, from your own opt-in form handled in your code). This submits the public
+opt-in form on the subscription endpoint rather than calling a JSON API, so HTTP errors are reported as a
+False return value rather than raised.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[subscriber_uuid]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   The Subscriber.uuid value for the subscriber. Must be non-empty.
+
+<code>[list_uuid]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   The MailingList.uuid value for the list. Must be non-empty.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   True if the opt-in succeeded, False if the server responded with a non-success status.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If subscriber_uuid or list_uuid is empty.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you are not logged in.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> sub = await listmonk.subscriber_by_email_async('some_user@talkpython.fm')
+>>> lst = await listmonk.list_by_id_async(7)
+>>> await listmonk.confirm_optin_async(sub.uuid, lst.uuid)
 True
 ```
 
@@ -1399,6 +2709,76 @@ takes precedence.
 >>> listmonk.delete_subscriber('some_user@talkpython.fm')
 True
 >>> listmonk.delete_subscriber(overriding_subscriber_id=201)
+True
+```
+
+delete_subscriber_async(email: Optional[str] = None, overriding_subscriber_id: Optional[int] = None, timeout_config: Optional[httpx2.Timeout] = None) -> bool
+
+Completely delete a subscriber from your system (as if they were never there).
+
+::: {.doc-text}
+
+The async twin of delete_subscriber(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+If your goal is to unsubscribe them rather than erase them, use block_subscriber_async instead. The email is
+normalized (lowercased and stripped) before lookup. When both arguments are given, overriding_subscriber_id
+takes precedence.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[email]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Email of the subscriber to delete. Required unless overriding_subscriber_id is provided.
+
+<code>[overriding_subscriber_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[int]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional ID of the subscriber to delete; takes precedence over email.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   True if the subscriber was successfully deleted. False if no subscriber matched the given email
+
+    (when no overriding id was provided) or if the server reported the delete as unsuccessful.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If neither email nor overriding_subscriber_id is provided.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you are not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty or invalid JSON response.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> await listmonk.delete_subscriber_async('some_user@talkpython.fm')
+True
+>>> await listmonk.delete_subscriber_async(overriding_subscriber_id=201)
 True
 ```
 
@@ -1514,6 +2894,115 @@ or several matches.
 [7]
 ```
 
+campaigns_async(timeout_config: Optional[httpx2.Timeout] = None, *, query: Optional[str] = None, statuses: Optional[typing.Iterable[models.CampaignStatuses]] = None, tags: Optional[typing.Iterable[str]] = None, include_body: bool = True) -> list[models.Campaign]
+
+Get the campaigns on the server, optionally filtered on the server side.
+
+::: {.doc-text}
+
+The async twin of campaigns(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+Fetches every matching campaign in a single request (the server is asked
+for up to one million results per page), so no pagination is required.
+With no filters this returns every campaign, bodies included.
+
+The filters run on the Listmonk server, so on an instance with many
+campaigns they shrink the download to just what you asked for. Different
+filters combine with AND; the values inside ``statuses`` or ``tags``
+combine with OR.
+
+``query`` is a **search, not an exact match**: Listmonk does a full-text
+and substring search over campaign names and subjects, so ``'pb509'`` also
+finds ``'pb5090'`` and any campaign whose subject contains ``pb509``. To
+find a campaign by its exact name, filter the results yourself (see
+Examples). Campaign names are not unique in Listmonk, so expect zero, one,
+or several matches.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+
+<code>[query]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional search text matched against campaign names and subjects
+    (full-text and substring, not exact). Defaults to None (no search).
+
+<code>[statuses]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[typing.Iterable[models.CampaignStatuses]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional campaign statuses to keep, e.g.
+    ``[CampaignStatuses.draft, CampaignStatuses.scheduled]``. A campaign
+    in any of them is returned. Defaults to None (any status).
+
+<code>[tags]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[typing.Iterable[str]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional tags to keep, e.g. ``['newsletter']``. Defaults to None
+    (any tags).
+
+<code>[include_body]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [bool]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[True]{.va}]{.doc-parameter-default}</code>
+
+:   When False, the server leaves the campaign bodies out of
+    the response, which makes the download much smaller. ``body`` and
+    ``altbody`` on the returned campaigns are then empty (``None`` or
+    ``''``), so don't pass such a campaign to update_campaign_async(), which
+    would save the empty body; fetch it with campaign_by_id_async() first.
+    Defaults to True.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [list[models.Campaign]]{.doc-parameter-annotation}</code>
+
+:   A list of Campaign objects matching every filter given. Returns an
+
+    empty list if nothing matches or the instance has no campaigns.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [TypeError]{.doc-parameter-annotation}</code>
+
+:   If ``statuses`` or ``tags`` is a single string rather than
+    a collection of them.
+
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If a value in ``statuses`` is not a valid campaign status.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> from listmonk.models import CampaignStatuses
+>>> for campaign in await listmonk.campaigns_async():
+...     print(campaign.id, campaign.status, campaign.subject)
+7 draft Our June Update
+>>> drafts = await listmonk.campaigns_async(statuses=[CampaignStatuses.draft], include_body=False)
+>>> found = await listmonk.campaigns_async(query='June Newsletter', include_body=False)
+>>> matches = [c for c in found if c.name == 'June Newsletter']
+>>> [c.id for c in matches]
+[7]
+```
+
 campaign_by_id(campaign_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Campaign]
 
 Get the full details of a campaign with the given ID.
@@ -1562,6 +3051,64 @@ Get the full details of a campaign with the given ID.
 ```python
 >>> import listmonk
 >>> campaign = listmonk.campaign_by_id(7)
+>>> campaign.status if campaign else None
+'draft'
+```
+
+campaign_by_id_async(campaign_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Campaign]
+
+Get the full details of a campaign with the given ID.
+
+::: {.doc-text}
+
+The async twin of campaign_by_id(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[campaign_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the campaign to fetch, e.g. 7.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Campaign]]{.doc-parameter-annotation}</code>
+
+:   A Campaign object with the full details of the campaign, or None if no
+
+    campaign has that ID (Listmonk answers an unknown ID with HTTP 400).
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status other
+    than the 400 it uses for an unknown ID.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> campaign = await listmonk.campaign_by_id_async(7)
 >>> campaign.status if campaign else None
 'draft'
 ```
@@ -1657,6 +3204,58 @@ Get the rendered preview of a campaign with the given ID.
 ```python
 >>> import listmonk
 >>> listmonk.campaign_preview_by_id(7).preview[:15]
+'<!doctype html>'
+```
+
+campaign_preview_by_id_async(campaign_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> models.CampaignPreview
+
+Get the rendered preview of a campaign with the given ID.
+
+::: {.doc-text}
+
+The async twin of campaign_preview_by_id(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[campaign_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the campaign to preview, e.g. 7.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [models.CampaignPreview]{.doc-parameter-annotation}</code>
+
+:   A CampaignPreview object whose ``preview`` attribute holds the rendered
+
+    HTML body returned by the server.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> (await listmonk.campaign_preview_by_id_async(7)).preview[:15]
 '<!doctype html>'
 ```
 
@@ -1783,6 +3382,132 @@ falls back to the instance settings when omitted).
 7
 ```
 
+create_campaign_async(name: str, subject: str, list_ids: Optional[set[int]] = None, from_email: Optional[str] = None, campaign_type: Optional[str] = None, content_type: Optional[str] = None, body: Optional[str] = None, alt_body: Optional[str] = None, send_at: Optional[datetime.datetime] = None, messenger: Optional[str] = None, template_id: Optional[int] = None, tags: Optional[list[str]] = None, headers: Optional[list[dict[str, Optional[str]]]] = None, media_ids: Optional[list[int]] = None, timeout_config: Optional[httpx2.Timeout] = None) -> models.Campaign
+
+Create a new campaign with the given parameters.
+
+::: {.doc-text}
+
+The async twin of create_campaign(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+Name and subject are required; all other fields fall back to defaults
+(for example, ``list_ids`` defaults to the single list {1} and ``from_email``
+falls back to the instance settings when omitted).
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[name]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   The internal name of the campaign. Required.
+
+<code>[subject]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   The email subject line. Required.
+
+<code>[list_ids]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[set[int]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   A set of list IDs to send the campaign to. Defaults to {1}.
+
+<code>[from_email]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The 'From' address for campaign emails, either a bare address
+    or the ``Name <address>`` form; sent as written apart from surrounding
+    whitespace. Defaults to the instance setting when not provided.
+
+<code>[campaign_type]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The campaign type, 'regular' or 'optin'.
+
+<code>[content_type]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The body format: 'richtext', 'html', 'markdown', or 'plain'.
+
+<code>[body]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The campaign body in the configured content type.
+
+<code>[alt_body]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The optional plain-text alternative body for multipart HTML emails.
+
+<code>[send_at]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[datetime.datetime]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional time for the campaign to start. Setting it does not schedule the
+    campaign: it stays a draft until you move it to
+    ``CampaignStatuses.scheduled`` with ``set_campaign_status_async()``.
+
+<code>[messenger]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The delivery channel, usually 'email'.
+
+<code>[template_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[int]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The ID of the template used to render the campaign.
+
+<code>[tags]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[list[str]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   A list of tags to attach to the campaign.
+
+<code>[headers]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[list[dict[str, Optional[str]]]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   A list of custom email headers, each a single-entry dict.
+
+<code>[media_ids]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[list[int]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The IDs of uploaded media files (from ``upload_media_async()``) to
+    attach to the campaign.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [models.Campaign]{.doc-parameter-annotation}</code>
+
+:   A Campaign object with the full details of the newly created campaign.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If ``name`` or ``subject`` is empty after stripping.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> campaign = await listmonk.create_campaign_async(
+...     name='June Newsletter',
+...     subject='Our June Update',
+...     list_ids={1, 2},
+...     content_type='html',
+...     body='<h1>Hello</h1>',
+... )
+>>> campaign.id
+7
+```
+
 update_campaign(campaign: models.Campaign, media_ids: Optional[list[int]] = None, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Campaign]
 
 Update an existing campaign with the provided campaign information.
@@ -1856,6 +3581,82 @@ is re-fetched from the server and returned.
 'An even better subject'
 ```
 
+update_campaign_async(campaign: models.Campaign, media_ids: Optional[list[int]] = None, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Campaign]
+
+Update an existing campaign with the provided campaign information.
+
+::: {.doc-text}
+
+The async twin of update_campaign(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+The campaign's target lists are normalized to their IDs before sending, and
+a ``send_at`` value already in the past is dropped so the update does not
+fail on a stale scheduled time (Listmonk then moves a ``scheduled`` campaign
+back to ``draft``). This call cannot otherwise change the campaign's status;
+use set_campaign_status_async() for that. After the update succeeds, the campaign
+is re-fetched from the server and returned.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[campaign]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [models.Campaign]{.doc-parameter-annotation}</code>
+
+:   The Campaign object containing the updated information. Must
+    have a valid ``id``.
+
+<code>[media_ids]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[list[int]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The IDs of uploaded media files (from ``upload_media_async()``) to
+    attach to the campaign. When omitted (None), the campaign's existing
+    attachments are kept; pass an empty list to remove all attachments.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Campaign]]{.doc-parameter-annotation}</code>
+
+:   The updated Campaign object as freshly fetched from the server, or None
+
+    if the campaign can no longer be found after the update.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If ``campaign`` is None or has no ``id``.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the follow-up fetch returns an empty or invalid JSON response.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> campaign = await listmonk.campaign_by_id_async(7)
+>>> campaign.subject = 'An even better subject'
+>>> (await listmonk.update_campaign_async(campaign)).subject
+'An even better subject'
+```
+
 test_campaign(campaign_id: int, emails: list[str], timeout_config: Optional[httpx2.Timeout] = None) -> bool
 
 Send a one-off test copy of a campaign to specific addresses.
@@ -1923,6 +3724,79 @@ surfaces here as httpx2.HTTPStatusError.
 ```python
 >>> import listmonk
 >>> listmonk.test_campaign(42, ['you@example.com'])
+True
+```
+
+test_campaign_async(campaign_id: int, emails: list[str], timeout_config: Optional[httpx2.Timeout] = None) -> bool
+
+Send a one-off test copy of a campaign to specific addresses.
+
+::: {.doc-text}
+
+The async twin of test_campaign(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+The campaign is left untouched -- it stays a draft and its stats are unaffected. The
+test copy carries the campaign's subject, body, alternate body, custom headers,
+template, and From address as saved on the server; attachments stay as stored.
+Each address must already exist as a subscriber on the instance. Listmonk does not
+create them: unknown addresses are skipped, and when none of the addresses are known
+the server rejects the request with HTTP 400 ("No known subscribers to test."), which
+surfaces here as httpx2.HTTPStatusError.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[campaign_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the campaign to test.
+
+<code>[emails]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [list[str]]{.doc-parameter-annotation}</code>
+
+:   The subscriber email addresses to send the test to. Required.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   True if the server accepted the test send; False if no campaign with the
+
+    given ID exists.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If ``campaign_id`` is falsy or ``emails`` is empty.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status, including
+    a 400 when none of ``emails`` belong to an existing subscriber.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> await listmonk.test_campaign_async(42, ['you@example.com'])
 True
 ```
 
@@ -1994,6 +3868,77 @@ the server exposes status changes on a separate endpoint.
 >>> listmonk.set_campaign_status(42, CampaignStatuses.running)
 ```
 
+set_campaign_status_async(campaign_id: int, status: models.CampaignStatuses, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Campaign]
+
+Move a campaign to a new lifecycle status.
+
+::: {.doc-text}
+
+The async twin of set_campaign_status(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+This is how a campaign is actually sent: a draft only begins delivering once its
+status becomes ``running``. Setting ``paused`` halts an in-flight send and
+``cancelled`` stops it for good. Note that ``update_campaign_async()`` cannot do this;
+the server exposes status changes on a separate endpoint.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[campaign_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the campaign to transition.
+
+<code>[status]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [models.CampaignStatuses]{.doc-parameter-annotation}</code>
+
+:   The new status. Use the CampaignStatuses enum.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Campaign]]{.doc-parameter-annotation}</code>
+
+:   The updated Campaign as returned by the server, or None if no campaign with
+
+    the given ID exists.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If ``campaign_id`` is falsy (e.g. 0), or ``status`` is a string that is not a
+    CampaignStatuses value.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server rejects the transition (for example
+    starting a campaign that has already finished).
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> from listmonk.models import CampaignStatuses
+>>> await listmonk.set_campaign_status_async(42, CampaignStatuses.running)
+```
+
 start_campaign(campaign_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Campaign]
 
 Start sending a campaign.
@@ -2054,6 +3999,69 @@ CampaignStatuses.running.
 >>> listmonk.start_campaign(42)
 ```
 
+start_campaign_async(campaign_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Campaign]
+
+Start sending a campaign.
+
+::: {.doc-text}
+
+The async twin of start_campaign(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+This is a convenience wrapper around set_campaign_status_async that sets the status to
+CampaignStatuses.running.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[campaign_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the campaign to start.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Campaign]]{.doc-parameter-annotation}</code>
+
+:   The updated Campaign as returned by the server, or None if no campaign with
+
+    the given ID exists.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If ``campaign_id`` is falsy (e.g. 0).
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server rejects the transition (for example
+    starting a campaign that has already finished).
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> await listmonk.start_campaign_async(42)
+```
+
 pause_campaign(campaign_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Campaign]
 
 Pause a campaign that is currently sending.
@@ -2112,6 +4120,69 @@ CampaignStatuses.paused. A paused campaign can be resumed with start_campaign().
 ```python
 >>> import listmonk
 >>> listmonk.pause_campaign(42)
+```
+
+pause_campaign_async(campaign_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Campaign]
+
+Pause a campaign that is currently sending.
+
+::: {.doc-text}
+
+The async twin of pause_campaign(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+This is a convenience wrapper around set_campaign_status_async that sets the status to
+CampaignStatuses.paused. A paused campaign can be resumed with start_campaign_async().
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[campaign_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the campaign to pause.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Campaign]]{.doc-parameter-annotation}</code>
+
+:   The updated Campaign as returned by the server, or None if no campaign with
+
+    the given ID exists.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If ``campaign_id`` is falsy (e.g. 0).
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server rejects the transition (for example
+    pausing a campaign that is not running).
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> await listmonk.pause_campaign_async(42)
 ```
 
 cancel_campaign(campaign_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Campaign]
@@ -2175,6 +4246,70 @@ be resumed.
 >>> listmonk.cancel_campaign(42)
 ```
 
+cancel_campaign_async(campaign_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Campaign]
+
+Stop a campaign for good.
+
+::: {.doc-text}
+
+The async twin of cancel_campaign(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+This is a convenience wrapper around set_campaign_status_async that sets the status to
+CampaignStatuses.cancelled. Unlike pause_campaign_async(), a cancelled campaign cannot
+be resumed.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[campaign_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the campaign to cancel.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Campaign]]{.doc-parameter-annotation}</code>
+
+:   The updated Campaign as returned by the server, or None if no campaign with
+
+    the given ID exists.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If ``campaign_id`` is falsy (e.g. 0).
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server rejects the transition (for example
+    cancelling a campaign that has already finished).
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> await listmonk.cancel_campaign_async(42)
+```
+
 delete_campaign(campaign_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> bool
 
 Completely delete a campaign from your system.
@@ -2232,6 +4367,69 @@ function returns False without issuing a delete request.
 ```python
 >>> import listmonk
 >>> listmonk.delete_campaign(7)
+True
+```
+
+delete_campaign_async(campaign_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> bool
+
+Completely delete a campaign from your system.
+
+::: {.doc-text}
+
+The async twin of delete_campaign(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+The campaign is first looked up by ID; if no such campaign exists the
+function returns False without issuing a delete request.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[campaign_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the campaign to delete.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   True if the campaign was successfully deleted; False if no campaign with
+
+    the given ID was found or the server reported it was not deleted.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If ``campaign_id`` is falsy (e.g. 0).
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> await listmonk.delete_campaign_async(7)
 True
 ```
 
@@ -2313,6 +4511,81 @@ The returned Media object's ``id`` can be passed to ``create_campaign()`` or
 >>> campaign = listmonk.create_campaign('Report', 'This month in numbers', media_ids=[media.id])
 ```
 
+upload_media_async(file: Path | bytes, filename: Optional[str] = None, timeout_config: Optional[httpx2.Timeout] = None) -> models.Media
+
+Upload a file to the Listmonk media library.
+
+::: {.doc-text}
+
+The async twin of upload_media(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+The returned Media object's ``id`` can be passed to ``create_campaign_async()`` or
+``update_campaign_async()`` via ``media_ids`` to attach the file to a campaign.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[file]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Path | bytes]{.doc-parameter-annotation}</code>
+
+:   A Path to a file on disk, or the raw bytes of the file content.
+
+<code>[filename]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The name to store the file under. Required when ``file`` is bytes;
+    when ``file`` is a Path it defaults to the path's file name.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [models.Media]{.doc-parameter-annotation}</code>
+
+:   A Media object describing the uploaded file, including its ``id``.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ListmonkFileNotFoundError]{.doc-parameter-annotation}</code>
+
+:   If ``file`` is a Path that does not point to an existing file.
+
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If ``file`` is bytes and ``filename`` is not provided.
+
+<code> [TypeError]{.doc-parameter-annotation}</code>
+
+:   If ``file`` is neither a Path nor bytes.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the server returns an empty body or invalid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> from pathlib import Path
+>>> media = await listmonk.upload_media_async(Path('/path/to/chart.png'))
+>>> campaign = await listmonk.create_campaign_async('Report', 'This month in numbers', media_ids=[media.id])
+```
+
 
 ## Templates
 
@@ -2371,6 +4644,61 @@ paginated request.
 [(1, 'campaign'), (3, 'tx')]
 ```
 
+templates_async(timeout_config: Optional[httpx2.Timeout] = None) -> list[models.Template]
+
+Retrieve all templates defined on the Listmonk instance.
+
+::: {.doc-text}
+
+The async twin of templates(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+This fetches both campaign and transactional templates in a single (large)
+paginated request.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [list[models.Template]]{.doc-parameter-annotation}</code>
+
+:   A list of models.Template objects, one per template on the server.
+
+    Returns an empty list if no templates are defined.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the response is empty or is not valid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> [(t.id, t.type) for t in await listmonk.templates_async()]
+[(1, 'campaign'), (3, 'tx')]
+```
+
 template_by_id(template_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Template]
 
 Retrieve a single template by its numeric ID.
@@ -2419,6 +4747,64 @@ Retrieve a single template by its numeric ID.
 ```python
 >>> import listmonk
 >>> tmpl = listmonk.template_by_id(3)
+>>> tmpl.type if tmpl else None
+'tx'
+```
+
+template_by_id_async(template_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Template]
+
+Retrieve a single template by its numeric ID.
+
+::: {.doc-text}
+
+The async twin of template_by_id(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[template_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the template to retrieve, e.g. 7.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Template]]{.doc-parameter-annotation}</code>
+
+:   A models.Template built from the server's response for the given ID, or
+
+    None if no template has that ID (Listmonk answers an unknown ID with HTTP 400).
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status other
+    than the 400 it uses for an unknown ID.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the response is empty or is not valid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> tmpl = await listmonk.template_by_id_async(3)
 >>> tmpl.type if tmpl else None
 'tx'
 ```
@@ -2490,6 +4876,76 @@ them, or use template_by_id().
 3
 ```
 
+template_by_name_async(name: str, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Template]
+
+Retrieve a single template by its exact name.
+
+::: {.doc-text}
+
+The async twin of template_by_name(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+Listmonk has no server-side filter for templates, so this fetches them all
+with templates_async() and matches locally. The match is exact and case-sensitive
+against ``Template.name``; surrounding whitespace is stripped from the
+``name`` argument only. Campaign and transactional (``tx``) templates are
+both searched, so check ``.type`` if you need one kind.
+
+Listmonk lets two templates share a name. Rather than guess which one you
+meant, this raises ValidationError listing the matching IDs; rename one of
+them, or use template_by_id_async().
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[name]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   The template's name, e.g. ``'Welcome Email'``. Required.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Template]]{.doc-parameter-annotation}</code>
+
+:   The matching models.Template, or None if no template has that name.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If ``name`` is empty or only whitespace.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If more than one template has that name, or if the
+    server returns an empty body or invalid JSON.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> tmpl = await listmonk.template_by_name_async('Welcome Email')
+>>> tmpl.id if tmpl else None
+3
+```
+
 template_preview_by_id(template_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> models.TemplatePreview
 
 Render and return a preview of a template.
@@ -2537,6 +4993,59 @@ can be inspected without sending real data through the template.
 ```python
 >>> import listmonk
 >>> listmonk.template_preview_by_id(3).preview[:15]
+'<!doctype html>'
+```
+
+template_preview_by_id_async(template_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> models.TemplatePreview
+
+Render and return a preview of a template.
+
+::: {.doc-text}
+
+The async twin of template_preview_by_id(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+The preview is rendered by the server using lorem-ipsum sample content, so it
+can be inspected without sending real data through the template.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[template_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the template to preview, e.g. 7.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [models.TemplatePreview]{.doc-parameter-annotation}</code>
+
+:   A models.TemplatePreview whose 'preview' field holds the rendered HTML.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status (e.g. an unknown template ID).
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> (await listmonk.template_preview_by_id_async(3)).preview[:15]
 '<!doctype html>'
 ```
 
@@ -2620,6 +5129,89 @@ Other template types (such as 'tx' and 'campaign_visual') have no such requireme
 7
 ```
 
+create_template_async(name: str, body: str, type: Optional[str] = None, is_default: Optional[bool] = None, subject: Optional[str] = None, timeout_config: Optional[httpx2.Timeout] = None) -> models.Template
+
+Create a new template on the Listmonk instance.
+
+::: {.doc-text}
+
+The async twin of create_template(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+A campaign template's body must contain the placeholder {{ template "content" . }}
+where the rendered campaign content should be injected; one without it is rejected.
+Other template types (such as 'tx' and 'campaign_visual') have no such requirement.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[name]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   The template name. Required; a ValueError is raised if empty.
+
+<code>[body]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   The template body markup. Required; for campaign templates it must
+    contain the {{ template "content" . }} placeholder.
+
+<code>[type]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The template type, e.g. 'campaign' or 'tx' (transactional). When omitted,
+    the body is checked as a campaign template.
+
+<code>[is_default]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[bool]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Whether the new template should become the default for its type.
+
+<code>[subject]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The default subject line for the template, if any.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [models.Template]{.doc-parameter-annotation}</code>
+
+:   A models.Template representing the newly created template.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If name is empty, if body is empty, or if a campaign template's
+    body does not contain the {{ template "content" . }} placeholder.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the response is empty or is not valid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> body = 'Header {{ template "content" . }} Footer'
+>>> tmpl = await listmonk.create_template_async(name='Welcome', body=body, type='tx')
+>>> tmpl.id
+7
+```
+
 update_template(template: models.Template, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Template]
 
 Update an existing template on the Listmonk instance.
@@ -2678,6 +5270,70 @@ After the update succeeds, the template is re-fetched and returned.
 >>> tmpl = listmonk.template_by_id(3)
 >>> tmpl.name = 'Welcome v2'
 >>> listmonk.update_template(tmpl).name
+'Welcome v2'
+```
+
+update_template_async(template: models.Template, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Template]
+
+Update an existing template on the Listmonk instance.
+
+::: {.doc-text}
+
+The async twin of update_template(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+The template's name, subject, body, and type are sent in the update; the
+is_default flag is not changed by this call (use set_default_template_async for that).
+After the update succeeds, the template is re-fetched and returned.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[template]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [models.Template]{.doc-parameter-annotation}</code>
+
+:   The models.Template to update. Must be non-None and have an id.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Template]]{.doc-parameter-annotation}</code>
+
+:   A freshly fetched models.Template reflecting the saved changes.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If template is None or has no id.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the re-fetch response is empty or is not valid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> tmpl = await listmonk.template_by_id_async(3)
+>>> tmpl.name = 'Welcome v2'
+>>> (await listmonk.update_template_async(tmpl)).name
 'Welcome v2'
 ```
 
@@ -2741,6 +5397,69 @@ not changed and False is returned.
 True
 ```
 
+set_default_template_async(template_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> bool
+
+Mark the given template as the default for its type.
+
+::: {.doc-text}
+
+The async twin of set_default_template(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+The template is first looked up by ID; if it does not exist, the default is
+not changed and False is returned.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[template_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the template to set as default. Required.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   True if the default was set successfully. False if no template with the
+
+    given ID exists.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If template_id is falsy (e.g. 0).
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the response is empty or is not valid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> await listmonk.set_default_template_async(3)
+True
+```
+
 delete_template(template_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> bool
 
 Permanently delete a template from the Listmonk instance.
@@ -2798,6 +5517,69 @@ attempted and False is returned.
 ```python
 >>> import listmonk
 >>> listmonk.delete_template(3)
+True
+```
+
+delete_template_async(template_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> bool
+
+Permanently delete a template from the Listmonk instance.
+
+::: {.doc-text}
+
+The async twin of delete_template(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+The template is first looked up by ID; if it does not exist, no delete is
+attempted and False is returned.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[template_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The numeric ID of the template to delete. Required.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   True if the template was deleted successfully. False if no template with
+
+    the given ID exists.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If template_id is falsy (e.g. 0).
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the response is empty or is not valid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> await listmonk.delete_template_async(3)
 True
 ```
 
@@ -2934,6 +5716,143 @@ Send to several people who need not be subscribers:
 
 ```python
 >>> listmonk.send_transactional_email(
+...     ['one@example.com', 'two@example.com'],
+...     template_id=3,
+...     subscriber_mode='external',
+... )
+True
+```
+
+send_transactional_email_async(subscriber_email: Union[str, list[str]], template_id: int, from_email: Optional[str] = None, template_data: Optional[dict[str, Any]] = None, messenger_channel: str = 'email', content_type: str = 'markdown', altbody: Optional[str] = None, attachments: Optional[list[Path]] = None, email_headers: Optional[list[dict[str, Optional[str]]]] = None, timeout_config: Optional[httpx2.Timeout] = None, subscriber_mode: Optional[Literal['default', 'fallback', 'external']] = None) -> bool
+
+Send a transactional email through Listmonk to one or more recipients.
+
+::: {.doc-text}
+
+The async twin of send_transactional_email(): await it. It takes the same arguments, returns the
+same result, and raises the same errors.
+
+By default the recipient must already be a subscriber on at least one list
+(see subscriber_mode to relax this). Delivery errors may surface in the logs
+section of your Listmonk dashboard rather than as exceptions here. Recipient
+addresses are lowercased and stripped before sending.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[subscriber_email]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Union[str, list[str]]]{.doc-parameter-annotation}</code>
+
+:   The recipient's email address, or a list of addresses to
+    send to several recipients in one call. By default each recipient must
+    already be a subscriber of some list on your server; see subscriber_mode
+    to relax that. Addresses are lowercased and stripped.
+
+<code>[template_id]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The ID of the template to render. Required. Must be a 'tx'
+    (transactional) template, not a campaign template.
+
+<code>[from_email]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The From address. Omit to use the default address at your
+    sending provider.
+
+<code>[template_data]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[dict[str, Any]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Merge parameters available in the template as {{ .Tx.Data.* }}.
+    Defaults to an empty dict.
+
+<code>[messenger_channel]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[&quot;email&quot;]{.st}]{.doc-parameter-default}</code>
+
+:   The delivery channel. Defaults to 'email'; use another
+    configured channel (e.g. SMS) if available.
+
+<code>[content_type]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[&quot;markdown&quot;]{.st}]{.doc-parameter-default}</code>
+
+:   The body format: 'html', 'markdown', or 'plain'.
+    Defaults to 'markdown'.
+
+<code>[altbody]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional alternate plain-text body for multipart HTML emails.
+
+<code>[attachments]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[list[Path]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional list of pathlib.Path objects pointing to files to
+    attach. Each path must exist and be a file.
+
+<code>[email_headers]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[list[dict[str, Optional[str]]]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional list of custom headers, each a single-entry dict,
+    e.g. [{'X-Custom': 'value'}].
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+
+<code>[subscriber_mode]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[Literal[[&quot;default&quot;]{.st}, [&quot;fallback&quot;]{.st}, [&quot;external&quot;]{.st}]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   How the server resolves each recipient, on Listmonk
+    servers that support it. One of 'default', 'fallback', or 'external'.
+    Omit it (None) and the field is left off the request entirely, so the
+    server keeps its own default behavior of requiring a subscriber.
+    'fallback' looks the recipient up but sends anyway if not found.
+    'external' skips the lookup, so you can send to non-subscribers. In
+    'external' mode, and in 'fallback' mode for a recipient who is not a
+    subscriber, subscriber fields other than the email are unavailable in
+    templates; use {{ .Tx.Data.* }} instead.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   True if the server accepted the send, False otherwise.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If no recipient is given, or if a recipient list is empty or
+    contains only blank addresses.
+
+<code> [ListmonkFileNotFoundError]{.doc-parameter-annotation}</code>
+
+:   If any attachment path does not exist or is not a file.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL has not been set or you have not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the server responds with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the response is empty or is not valid JSON.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> await listmonk.send_transactional_email_async(
+...     subscriber_email='person@example.com',
+...     template_id=3,
+...     template_data={'name': 'Sam'},
+... )
+True
+```
+
+Send to several people who need not be subscribers:
+
+```python
+>>> await listmonk.send_transactional_email_async(
 ...     ['one@example.com', 'two@example.com'],
 ...     template_id=3,
 ...     subscriber_mode='external',
@@ -3734,11 +6653,14 @@ print(sub.id, sub.status, [lst['id'] for lst in sub.lists])
 
 That is the shape of most work with this library: look something up, get a Pydantic model back (or `None` when there is no match), create or change it, and get the server's fresh copy back. The rest of the guide walks through each area.
 
+In async code, every call above has an awaitable twin with an `_async` suffix: `await listmonk.login_async(...)`, `await listmonk.subscriber_by_email_async(...)`, `await listmonk.create_subscriber_async(...)`. `set_url_base()` makes no request and has no twin. [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html) has the details.
+
 ## Where to go next
 
 New to the library? [A tour with Jane](https://mkennedy.codes/docs/listmonk/user-guide/tour.html) follows one subscriber from signup to goodbye and touches each part of it in seven short scenes. Looking for one specific job? [I want to…](https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html) maps everyday goals to the call that does them. Or read by topic:
 
-- [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html): where the calls go in Flask, FastAPI, and Django, and how to use the sync client from async views.
+- [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html): where the calls go in Flask, FastAPI, and Django, and how to call it from async views.
+- [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html): the awaitable `_async` twin of every call, for async apps and for running calls side by side.
 - [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html): create, find, update, pause, unsubscribe, and delete people, and query them by custom attributes.
 - [Lists and segmentation](https://mkennedy.codes/docs/listmonk/user-guide/lists.html): create and reshape lists, bulk membership, and opt-in confirmation.
 - [Transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html): password resets, receipts, and invites, including to people who are not subscribers.
@@ -3753,7 +6675,7 @@ Want working code for a whole job? The [Recipes](https://mkennedy.codes/docs/lis
 
 ### I want to…
 
-Find the thing you are trying to do, and the table gives you the call that does it and the page that explains it. Calls are written without the `listmonk.` prefix to keep the rows short, and every one assumes your app has already [connected at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html#give-listmonk-one-home-in-your-app).
+Find the thing you are trying to do, and the table gives you the call that does it and the page that explains it. Calls are written without the `listmonk.` prefix to keep the rows short, and every one assumes your app has already [connected at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html#give-listmonk-one-home-in-your-app). In async code, use the `_async` twin of each call, awaited: `await block_subscriber_async(sub)`.
 
 ## People
 
@@ -3805,11 +6727,12 @@ Find the thing you are trying to do, and the table gives you the call that does 
 | I want to… | Call | Read more |
 | ---------- | ---- | --------- |
 | Connect when my app starts | `set_url_base(url)`, then `login(user, token)`, and check that it returned `True` | [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html#give-listmonk-one-home-in-your-app) |
-| Use it from an async view (FastAPI, Quart) | `await asyncio.to_thread(listmonk.subscriber_by_email, email)` | [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html#call-it-from-async-views) |
+| Use it from an async view (FastAPI, Quart) | The `_async` twin of any call: `await subscriber_by_email_async(email)` | [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html) |
+| Run several calls at once | `await asyncio.gather(lists_async(), templates_async())` | [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html#running-calls-side-by-side) |
 | Send email without making the visitor wait | FastAPI's `background.add_task(...)`, or a task queue | [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html#fastapi) |
 | Check Listmonk is up from my `/health` endpoint | `is_healthy(timeout_config=httpx2.Timeout(timeout=3))` | [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html#a-health-check) |
 | Give a slow server more time | `timeout_config=httpx2.Timeout(timeout=60)` on any call | [Errors](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#timeouts) |
-| Test my app without a real Listmonk | Patch `httpx2.get`, `post`, `put`, and `delete` with a fake | [Testing](https://mkennedy.codes/docs/listmonk/user-guide/testing.html#a-fake-server-in-forty-lines) |
+| Test my app without a real Listmonk | Patch `httpx2.get`, `post`, `put`, and `delete` with a fake (and the same methods on `httpx2.AsyncClient` for async code) | [Testing](https://mkennedy.codes/docs/listmonk/user-guide/testing.html#a-fake-server-in-forty-lines) |
 | Know which calls raise and which return `None` or `False` | See the table | [Errors](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#calls-that-return-a-value-instead) |
 | Fix a 403 Forbidden when looking people up by email | Give the API user's role `subscribers:sql_query` | [Errors](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#forbidden-403) |
 | Fix an SSL certificate error (a corporate CA) | Install the CA, or set `SSL_CERT_FILE=/path/ca.pem` | [Errors](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#ssl-certificate-verification-failed) |
@@ -3819,6 +6742,8 @@ Find the thing you are trying to do, and the table gives you the call that does 
 ### A tour with Jane
 
 Meet Jane. She has just signed up for your app. Over the next few scenes she will get onto a couple of lists, receive a password reset, be sent a newsletter, and eventually (sorry, Jane) be deleted. Each scene builds on the one before and shows the one or two calls that matter; the topic page linked at the end of each scene has the rest.
+
+The tour uses the sync calls. Every one of them except `set_url_base()` has an awaitable `_async` twin, such as `await listmonk.login_async(...)`, for async code. See [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html).
 
 ## Scene 1: Knock on the door
 
@@ -3960,7 +6885,7 @@ That is the whole tour. Jane has been welcomed, segmented, reset, newslettered, 
 
 This page shows where the Listmonk calls go in a Flask, FastAPI, or Django app: logging in once at startup, sending email from a view without making the visitor wait on it, and keeping a slow or unreachable mail server from taking your app down with it.
 
-The one thing to know before you start: every function in `listmonk` is synchronous. Each call blocks until Listmonk answers or a timeout trips, and the timeouts default to 10 seconds. In a Flask or Django view that is ordinary. In an `async def` view it stalls every other request on that worker, so async apps need one extra step, covered [below](#call-it-from-async-views).
+The one thing to know before you start: each function comes in two forms. `listmonk.send_transactional_email()` blocks until Listmonk answers or a timeout trips (10 seconds by default), which is ordinary in a Flask or Django view. Its [async twin](https://mkennedy.codes/docs/listmonk/user-guide/async.html), `listmonk.send_transactional_email_async()`, is awaited instead, and that is the one to use in an `async def` view, where a blocking call would stall every other request on that worker. The same goes for every other call that talks to Listmonk; see [below](#call-it-from-async-views).
 
 ## Give Listmonk one home in your app
 
@@ -4044,10 +6969,51 @@ The welcome email adds one round trip to Listmonk to the signup request. That is
 
 ## FastAPI
 
-Connect in the lifespan handler, which runs once per worker before the first request. `connect()` is a blocking call, so run it in a thread:
+In an async app, write the `mail` module with the [async twins](https://mkennedy.codes/docs/listmonk/user-guide/async.html). Everything about it stays the same except the `async def` and the `await`:
 
 ```python
-import asyncio
+# mail.py, for an async app
+import logging
+import os
+
+import httpx2
+import listmonk
+from listmonk.errors import OperationNotAllowedError, ValidationError
+
+log = logging.getLogger(__name__)
+
+NEWSLETTER = 7
+WELCOME_TEMPLATE = 3  # a 'tx' template
+
+
+async def connect() -> bool:
+    listmonk.set_url_base(os.environ['LISTMONK_URL'])
+    ok = await listmonk.login_async(os.environ['LISTMONK_USER'], os.environ['LISTMONK_TOKEN'])
+    if not ok:
+        log.warning('Listmonk rejected the credentials or is unreachable; email is off until connect() succeeds.')
+    return ok
+
+
+async def send_welcome(email: str, name: str) -> bool:
+    try:
+        return await listmonk.send_transactional_email_async(
+            email,
+            WELCOME_TEMPLATE,
+            subscriber_mode='external',
+            template_data={'name': name},
+            content_type='html',
+            timeout_config=httpx2.Timeout(timeout=5),
+        )
+    except OperationNotAllowedError:
+        log.warning('Listmonk is not connected; welcome email not sent.')
+    except (httpx2.HTTPError, ValidationError):
+        log.exception('Welcome email failed.')
+    return False
+```
+
+`set_url_base()` has no twin because it makes no request. Connect in the lifespan handler, which runs once per worker before the first request:
+
+```python
 from contextlib import asynccontextmanager
 
 from fastapi import BackgroundTasks, FastAPI
@@ -4058,7 +7024,7 @@ import mail
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await asyncio.to_thread(mail.connect)
+    await mail.connect()
     yield
 
 
@@ -4077,21 +7043,21 @@ async def signup(form: Signup, background: BackgroundTasks):
     return {'ok': True}
 ```
 
-`BackgroundTasks` suits email well: the response goes out first, then FastAPI runs `send_welcome()`, and because it is a plain function, FastAPI runs it in its threadpool rather than on the event loop. The visitor never waits on Listmonk at all.
+`BackgroundTasks` suits email well: the response goes out first, then FastAPI awaits `send_welcome()` on the event loop. The visitor never waits on Listmonk at all.
 
 ## Call it from async views
 
-When an async view needs the answer from Listmonk, not just to fire off an email, wrap the call in `asyncio.to_thread()`. It runs the blocking call on a worker thread and lets the event loop keep serving other requests meanwhile:
+When an async view needs the answer from Listmonk, not just to fire off an email, await the `_async` twin of the call. The event loop keeps serving other requests while Listmonk answers:
 
 ```python
-import asyncio
-
 import listmonk
+
+import mail
 
 
 @app.get('/account/newsletter')
 async def newsletter_status(email: str):
-    sub = await asyncio.to_thread(listmonk.subscriber_by_email, email)
+    sub = await listmonk.subscriber_by_email_async(email)
     on_list = (
         sub is not None
         and sub.status == 'enabled'
@@ -4102,26 +7068,26 @@ async def newsletter_status(email: str):
 
 Someone who unsubscribed keeps their row in `sub.lists`, marked `unsubscribed`, and a blocked subscriber is no longer `enabled`, which is why the check looks at both.
 
-`asyncio.to_thread()` is in the standard library and works in any async framework: FastAPI, Starlette, Quart, Litestar, or an async Django view. Pass the function and its arguments separately, as above, rather than calling it.
+The twins work in any async framework: FastAPI, Starlette, Quart, Litestar, or an async Django view. [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html) lists them and covers running several calls side by side.
 
-FastAPI has a shortcut. Declare the route with plain `def` instead of `async def` and FastAPI runs the whole view in its threadpool, so you can call `listmonk.*` directly inside it:
+A health endpoint is the same one-liner, awaited:
 
 ```python
 import httpx2
 
 
 @app.get('/health/mail')
-def mail_health():
-    return {'listmonk': listmonk.is_healthy(timeout_config=httpx2.Timeout(timeout=3))}
+async def mail_health():
+    return {'listmonk': await listmonk.is_healthy_async(timeout_config=httpx2.Timeout(timeout=3))}
 ```
 
+If you have sync code of your own that calls `listmonk`, such as the sync `mail` module from the top of this page, `await asyncio.to_thread(mail.send_welcome, email, name)` runs it on a worker thread without blocking the loop. In FastAPI, a route declared with plain `def` instead of `async def` runs in the threadpool too, so the sync functions are fine inside it.
+
 ::: {.callout-warning}
-## Never call listmonk directly in an `async def` view
+## Never call the sync functions directly in an `async def` view
 
-It works, which is what makes it easy to miss. Each call blocks the event loop, so every other request on that worker waits until Listmonk answers. With Listmonk unreachable, that can be the full 10-second timeout or more per call, per worker. Use `asyncio.to_thread()`, a `def` route, or a background task.
+It works, which is what makes it easy to miss. Each sync call blocks the event loop, so every other request on that worker waits until Listmonk answers. With Listmonk unreachable, that can be the full 10-second timeout or more per call, per worker. Use the `_async` twin, `asyncio.to_thread()`, a `def` route, or a background task.
 :::
-
-An async version of the client is planned. Until then, these are the ways to use it from async code.
 
 ## Django
 
@@ -4143,7 +7109,7 @@ class MyAppConfig(AppConfig):
 
 Two things to know about `ready()`. It runs for every `manage.py` command, including `migrate` and `shell`, so those make one call to Listmonk too; because `connect()` logs a failed login rather than raising, a down mail server will not block a migration. A missing `LISTMONK_URL` will, since `connect()` raises `KeyError` for it; use `os.environ.get()` there if your management commands run without the mail settings. And under `runserver` the autoreloader runs it in two processes, which is harmless.
 
-Ordinary Django views are synchronous, so call `mail.send_welcome(...)` or `listmonk.*` directly, as in Flask. In an `async def` Django view, use `asyncio.to_thread()` (or Django's own `sync_to_async`) exactly as in the [async section](#call-it-from-async-views).
+Ordinary Django views are synchronous, so call `mail.send_welcome(...)` or `listmonk.*` directly, as in Flask. In an `async def` Django view, await the `_async` twins exactly as in the [async section](#call-it-from-async-views). A Django project usually has both kinds of view, and both kinds of call share one login, so connecting once in `ready()` with the sync `connect()` covers the async views as well.
 
 ## Several workers, several threads
 
@@ -4162,11 +7128,13 @@ def listmonk_ok() -> bool:
     return listmonk.is_healthy(timeout_config=httpx2.Timeout(timeout=3))
 ```
 
+In async code, `await listmonk.is_healthy_async(...)` behaves the same way.
+
 Decide whether Listmonk being down should fail your app's readiness. If email is a side feature, report it on a separate endpoint (like `/health/mail` above) so a mail outage does not take your site out of the load balancer.
 
 ## Testing the app
 
-Your app's tests should not send email. The fake server on [Testing your integration](https://mkennedy.codes/docs/listmonk/user-guide/testing.html) patches the four httpx2 functions the client uses, so it works for your views too. One catch: building the app runs `mail.connect()`, which reads the environment and calls `login()` against the fake. With no response registered for the health endpoint that login fails and switches the fixture's logged-in state back off. Skip `connect()` in tests, since the fixture has already put the client in its logged-in state:
+Your app's tests should not send email. The fake server on [Testing your integration](https://mkennedy.codes/docs/listmonk/user-guide/testing.html) patches the httpx2 functions the client uses, and with the [async addition](https://mkennedy.codes/docs/listmonk/user-guide/testing.html#faking-the-async-calls) the `AsyncClient` methods too, so it works for your views as well. One catch: building the app runs `mail.connect()`, which reads the environment and calls `login()` against the fake. With no response registered for the health endpoint that login fails and switches the fixture's logged-in state back off. Skip `connect()` in tests, since the fixture has already put the client in its logged-in state:
 
 ```python
 def test_signup_sends_welcome(fake_listmonk, monkeypatch):
@@ -4180,7 +7148,141 @@ def test_signup_sends_welcome(fake_listmonk, monkeypatch):
     assert sent['json']['subscriber_email'] == 'jane@example.com'
 ```
 
-The same applies to FastAPI: patch `mail.connect` before entering `with TestClient(app)`, which runs the lifespan handler.
+The same applies to FastAPI: patch `mail.connect` before entering `with TestClient(app)`, which runs the lifespan handler. The async `connect()` is awaited there, so replace it with an async function:
+
+```python
+async def connected() -> bool:
+    return True
+
+
+monkeypatch.setattr(mail, 'connect', connected)
+```
+
+
+### Async
+
+Every function that talks to Listmonk has an async twin with the same name plus `_async`. It takes the same arguments, returns the same models, and raises the same errors. The only difference is that you `await` it, so the event loop keeps serving other requests while Listmonk answers.
+
+```python
+import listmonk
+
+listmonk.set_url_base('https://listmonk.your.domain')
+if not await listmonk.login_async('api_user', 'token-from-listmonk'):
+    raise SystemExit('Listmonk rejected the credentials or is unreachable.')
+
+jane = await listmonk.create_subscriber_async('jane@example.com', 'Jane Doe', list_ids={7}, pre_confirm=True)
+await listmonk.send_transactional_email_async('jane@example.com', template_id=3, template_data={'reset_code': 'abc123'})
+await listmonk.block_subscriber_async(jane)
+```
+
+## The twins
+
+The rule has no exceptions among the calls that make a request: `subscribers()` has `subscribers_async()`, `update_campaign()` has `update_campaign_async()`, `is_healthy()` has `is_healthy_async()`, and so on through the [API reference](https://mkennedy.codes/docs/listmonk/reference/index.html), where each twin sits next to its sync function with the full documentation of its own.
+
+Three functions have no twin, because they never make a request and there is nothing to wait for:
+
+| Function | What it does |
+| -------- | ------------ |
+| `set_url_base(url)` | Stores the server address |
+| `get_base_url()` | Returns it |
+| `campaign_admin_url(campaign_id)` | Builds a link to the campaign in the Listmonk admin |
+
+Call those directly from async code; they return immediately.
+
+## One login for both
+
+The sync and async functions share the client's state: one base URL, one set of credentials, one logged-in flag. Log in with either `login()` or `login_async()` and both halves of the API are ready. An app can log in with `login_async()` in its startup handler and still call the sync functions from a background thread, or the other way round.
+
+That shared state is described in [How it works](https://mkennedy.codes/docs/listmonk/user-guide/how-it-works.html#one-module-one-instance), and its rule carries over unchanged: configure once at startup, then leave it alone. Calling `login_async()` again while other tasks are mid-request changes the credentials under them.
+
+## In a FastAPI app
+
+Log in from the lifespan handler, then await the twins in your views:
+
+```python
+import os
+from contextlib import asynccontextmanager
+
+import httpx2
+import listmonk
+from fastapi import FastAPI
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    listmonk.set_url_base(os.environ['LISTMONK_URL'])
+    await listmonk.login_async(os.environ['LISTMONK_USER'], os.environ['LISTMONK_TOKEN'])
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
+
+@app.get('/account/newsletter')
+async def newsletter_status(email: str):
+    sub = await listmonk.subscriber_by_email_async(email, timeout_config=httpx2.Timeout(timeout=5))
+    return {'found': sub is not None}
+```
+
+The same pattern works in Starlette, Quart, Litestar, and async Django views: log in once when the app starts, await the `_async` functions in handlers. For a complete example to copy, see the recipe [Handle a signup form in an async app](https://mkennedy.codes/docs/listmonk/recipes/signup-form-async.html). [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html) covers the rest of the wiring (where to keep the calls, failed logins at startup, sending email without making the visitor wait, health checks), and its FastAPI section shows the async version of each piece.
+
+## Running calls side by side
+
+Async pays off most when you have several independent calls to make. Start them together with `asyncio.gather()` and the total wait is the slowest call, not the sum of all of them:
+
+```python
+import asyncio
+
+import listmonk
+
+all_lists, all_templates, drafts = await asyncio.gather(
+    listmonk.lists_async(),
+    listmonk.templates_async(),
+    listmonk.campaigns_async(statuses=[listmonk.models.CampaignStatuses.draft], include_body=False),
+)
+```
+
+For a large batch, such as a transactional email to each of a few thousand people, cap how many requests are in flight at once. Listmonk is one server, often a small one, and a thousand simultaneous requests will make it slower, not faster:
+
+```python
+import asyncio
+
+import listmonk
+
+limit = asyncio.Semaphore(10)
+
+
+async def send_receipt(email: str, order_id: str) -> bool:
+    async with limit:
+        return await listmonk.send_transactional_email_async(
+            email, template_id=5, subscriber_mode='external', template_data={'order_id': order_id}
+        )
+
+
+results = await asyncio.gather(*(send_receipt(email, order_id) for email, order_id in orders))
+```
+
+By default `asyncio.gather()` raises the first exception it meets, and the remaining calls keep running without anyone watching their results. Pass `return_exceptions=True` to collect every outcome, then check which items in the result are exceptions.
+
+## Timeouts and errors
+
+Nothing changes here. Every twin accepts `timeout_config=httpx2.Timeout(...)` with the same 10-second default, and raises exactly what its sync function raises: `OperationNotAllowedError` before a login, `ValueError` and `TypeError` for bad arguments before any request is sent, `httpx2.HTTPStatusError` for an error status, and `listmonk.errors.ValidationError` for a body that is not JSON. The twins that return `False` or `None` instead of raising do so in the same cases. [Errors and troubleshooting](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html) applies to both halves of the API.
+
+You can also bound a whole group of calls from the outside with `asyncio.timeout()` (Python 3.11 and later) or `asyncio.wait_for()`. Cancelling an `_async` call cancels its request cleanly.
+
+## Connections
+
+Each async call opens its own short-lived `httpx2.AsyncClient`, sends one request, and closes it, the same way each sync call goes through `httpx2.get()` and friends. There is no connection pool to create, configure, or close, and no client tied to one event loop, so the twins work the same under a long-running server, under repeated `asyncio.run()` calls in a script, and in a test suite that starts a fresh loop for every test.
+
+The trade-off is the one described in [How it works](https://mkennedy.codes/docs/listmonk/user-guide/how-it-works.html#every-call-is-a-fresh-request): each call pays for its own connection. That is unnoticeable for a few calls per request; for bulk work, prefer the batch calls (`add_subscribers_to_lists()` takes many IDs) and the bulk reads (`subscribers()` rather than one lookup per person).
+
+## Testing async code
+
+The sync functions send their requests through `httpx2.get`, `httpx2.post`, `httpx2.put`, and `httpx2.delete`. The twins send theirs through the methods of the same names on `httpx2.AsyncClient`. Patch both sets and one fake server answers either half of the API. [Testing your integration](https://mkennedy.codes/docs/listmonk/user-guide/testing.html#faking-the-async-calls) shows the four extra lines.
+
+## Still using asyncio.to_thread()?
+
+Before the twins existed, the way to call the client from async code was `await asyncio.to_thread(listmonk.subscriber_by_email, email)`. That still works, so existing code does not need to change, but each call ties up a worker thread for as long as Listmonk takes to answer. Moving to `await listmonk.subscriber_by_email_async(email)` frees the thread and drops the wrapper.
 
 
 
@@ -4189,6 +7291,8 @@ The same applies to FastAPI: patch `mail.connect` before entering `with TestClie
 ### Subscribers
 
 A subscriber is a person: an email address, an optional name, a global status, a bag of custom attributes, and the lists they are on. Almost everything your app does with Listmonk starts here.
+
+Every call on this page has an awaitable `_async` twin, such as `await listmonk.create_subscriber_async(...)`, for async code. See [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html).
 
 ## Creating one
 
@@ -4289,6 +7393,8 @@ A [`Subscriber`](https://mkennedy.codes/docs/listmonk/reference/models.Subscribe
 
 Lists are how Listmonk decides who gets what. A campaign targets one or more lists; a subscriber belongs to any number of them. Most apps have a handful (the newsletter, the product announcements, the beta testers) and manage membership from code as people sign up, upgrade, and leave.
 
+Every call on this page has an awaitable `_async` twin, such as `await listmonk.lists_async()`, for async code. See [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html).
+
 ## Reading lists
 
 ```python
@@ -4358,6 +7464,8 @@ Lists are the right tool when membership is a decision someone made or a stage t
 ### Transactional email
 
 Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a password reset, a receipt, an invitation, a "your export is ready". You write a `tx` template in Listmonk once, then send it from code with the data that fills in the blanks.
+
+Every call on this page has an awaitable `_async` twin, such as `await listmonk.send_transactional_email_async(...)`, for async code. See [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html).
 
 ## Sending one
 
@@ -4446,6 +7554,8 @@ Reach for transactional email when the trigger is an event in your app and the a
 ### Campaigns
 
 A campaign is one message aimed at one or more lists: the newsletter, the launch announcement, the "we changed our pricing" email. Unlike a transactional send it has a lifecycle, and the most important thing to know is that creating a campaign does not send it. Sending is a separate, deliberate step, with a test send in between so you can read the result in your own inbox first.
+
+Every call on this page that talks to Listmonk has an awaitable `_async` twin, such as `await listmonk.start_campaign_async(campaign_id)`, for async code; `campaign_admin_url()` makes no request and has none. See [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html).
 
 ## The lifecycle
 
@@ -4580,6 +7690,8 @@ listmonk.delete_campaign(42)  # True, or False if there was no such campaign
 
 A template is the frame around every message: the header, the footer, the logo, the colours, the unsubscribe link. Campaigns are rendered inside a campaign template, transactional emails inside a `tx` template. You usually design them in Listmonk's editor, but creating and maintaining them from code is useful when you deploy the same look to several instances or keep your templates in version control.
 
+Every call on this page has an awaitable `_async` twin, such as `await listmonk.create_template_async(...)`, for async code. See [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html).
+
 ## The one rule
 
 A campaign template's body must contain the placeholder `{{ template "content" . }}` exactly where the message goes. Listmonk renders the campaign body into that spot. [`create_template()`](https://mkennedy.codes/docs/listmonk/reference/create_template.html) checks for it, allowing any spacing inside the braces as the server does, and raises `ValueError` before sending anything if it is missing. A template created without a `type` is checked as a campaign template. Transactional (`tx`) templates have no such slot: the template is the whole message, filled in from the data sent with it, so the check does not apply to them. Nor does it apply to `campaign_visual` templates, the ones Listmonk's visual editor makes.
@@ -4672,6 +7784,8 @@ Listmonk refuses to delete the default template for a type, which comes back as 
 ### Errors and troubleshooting
 
 Bad news arrives in two shapes in this library. Some calls raise. Others hand you a `False` or a `None` and expect you to look. Knowing which shape a call uses is the difference between a `try/except` that works and one that never fires.
+
+Everything on this page holds for the [async twins](https://mkennedy.codes/docs/listmonk/user-guide/async.html) too: `subscriber_by_email_async()` raises and returns exactly what `subscriber_by_email()` does.
 
 ## Calls that raise
 
@@ -4780,7 +7894,7 @@ export SSL_CERT_FILE=/path/to/your-ca-bundle.pem   # or SSL_CERT_DIR=/path/to/ca
 
 ### Testing your integration
 
-Your app's tests should not send real email, and they should not need a Listmonk server running on the CI machine. The library makes that easy because of how it is built: every request goes through the module-level `httpx2.get`, `httpx2.post`, `httpx2.put`, and `httpx2.delete` functions. Patch those four and the whole client talks to whatever you put behind them.
+Your app's tests should not send real email, and they should not need a Listmonk server running on the CI machine. The library makes that easy because of how it is built: every sync request goes through the module-level `httpx2.get`, `httpx2.post`, `httpx2.put`, and `httpx2.delete` functions, and every [async](https://mkennedy.codes/docs/listmonk/user-guide/async.html) request through the methods of the same names on `httpx2.AsyncClient`. Patch those and the whole client talks to whatever you put behind them.
 
 This is exactly how the library's own suite works. The pattern below is a trimmed version of its `tests/conftest.py`.
 
@@ -4859,6 +7973,40 @@ def test_signup_creates_a_new_subscriber(fake_listmonk):
 
 Assert on the recorded request when the interesting part is what your code asked Listmonk to do, and on the return value when the interesting part is how your code reacted. Both are available.
 
+## Faking the async calls
+
+The `_async` functions open an `httpx2.AsyncClient` for each call and send their request through its `get`, `post`, `put`, or `delete` method. Patch those four methods on the class too, with async functions that hand off to the same fake, and one fixture covers both halves of the API. Add this to the fixture's loop:
+
+```python
+def async_verb(server: FakeListmonk, method: str):
+    async def handle(client: httpx2.AsyncClient, url: str, **kwargs: Any) -> httpx2.Response:
+        return server.handle(method, url, **kwargs)
+
+    return handle
+
+
+# inside fake_listmonk(), in the for loop:
+monkeypatch.setattr(httpx2.AsyncClient, verb, async_verb(server, verb.upper()))
+```
+
+The client is still created and closed for real; only the request is faked, so nothing reaches the network. To call an `_async` function from a plain test, run it with `asyncio.run()` (or `anyio.run()`, since anyio comes with httpx2). With pytest-asyncio or anyio's pytest plugin you can write `async def` tests and `await` it directly. Here is the test above for an async version of the signup code:
+
+```python
+import asyncio
+
+
+def test_signup_async_creates_a_new_subscriber(fake_listmonk):
+    fake_listmonk.respond('GET', '/api/subscribers', json={'data': {'results': [], 'total': 0}})
+    fake_listmonk.respond('POST', '/api/subscribers', json={'data': JANE})  # the subscriber body from above
+
+    asyncio.run(subscribe_to_newsletter_async('jane@example.com', 'Jane', source='test'))
+
+    post = next(r for r in fake_listmonk.requests if r['method'] == 'POST')
+    assert post['json']['email'] == 'jane@example.com'
+```
+
+The recorded requests look the same whichever half made them, so the same assertions work for both. That is how the library's own suite checks every sync function and its async twin: it runs each behavior test twice, once per half.
+
 ## Shapes the fake has to produce
 
 The client expects Listmonk's real response envelopes, so the fake has to speak them:
@@ -4888,13 +8036,15 @@ Knowing what the client does on your behalf explains most of its behaviour, incl
 
 ## One module, one instance
 
-`listmonk` keeps its configuration in four module-level variables: the base URL, the username, the password, and a logged-in flag. [`set_url_base()`](https://mkennedy.codes/docs/listmonk/reference/set_url_base.html) sets the first, [`login()`](https://mkennedy.codes/docs/listmonk/reference/login.html) sets the rest after validating the credentials against the health endpoint, and the other functions check the flag before doing anything and raise `OperationNotAllowedError` if it is not set. The exceptions are `is_healthy()` and `verify_login()`, which return `False`, and `get_base_url()` and `campaign_admin_url()`, which only need the URL.
+`listmonk` keeps its configuration in four module-level variables: the base URL, the username, the password, and a logged-in flag. [`set_url_base()`](https://mkennedy.codes/docs/listmonk/reference/set_url_base.html) sets the first, [`login()`](https://mkennedy.codes/docs/listmonk/reference/login.html) sets the rest after validating the credentials against the health endpoint, and the other functions check the flag before doing anything and raise `OperationNotAllowedError` if it is not set. The exceptions are `is_healthy()` and `verify_login()`, which return `False`, and `get_base_url()` and `campaign_admin_url()`, which only need the URL. The [async twins](https://mkennedy.codes/docs/listmonk/user-guide/async.html) read and write the same four variables, so a login through `login()` or `login_async()` serves both.
 
 Two consequences follow. A process talks to one Listmonk instance at a time; to switch, call `set_url_base()` and `login()` again, and the new credentials are re-validated rather than trusted. And changing credentials is not thread-safe: do the configuration once at startup, before worker threads start, and leave it alone. Reads from worker threads are fine, since the variables never change after that.
 
 ## Every call is a fresh request
 
 The client uses httpx2's module-level functions (`httpx2.get()`, `httpx2.post()`, and so on) rather than a long-lived `Client`. Each call opens its own connection, sends HTTP Basic auth built from the stored credentials, follows redirects, identifies itself with a `User-Agent` of the form `Listmonk-Client v<version> / Python <version> / <OS>` (for example `Listmonk-Client v1.2.3 / Python 3.13.1 / Linux`), and times out after 10 seconds unless you pass `timeout_config`. There is no connection pooling and no session state, which is why a fake server for tests only needs to patch those four functions.
+
+The `_async` twins do the same thing the async way: each call opens its own `httpx2.AsyncClient`, sends one request through its `get()`, `post()`, `put()`, or `delete()` method with the same auth, headers, redirects, and timeout, and closes it. With no long-lived client there is nothing bound to one event loop and nothing to close at shutdown. A test fake patches those four methods on `httpx2.AsyncClient`.
 
 The trade-off is a little more latency per call. For a handful of calls per request in a web app it is unnoticeable; for a loop over tens of thousands of subscribers, batch where the API allows it (`add_subscribers_to_lists()` takes many IDs at once) and pull data in bulk with `subscribers()` rather than one lookup at a time.
 
@@ -4920,7 +8070,9 @@ Every JSON call runs the response through one helper: raise `httpx2.HTTPStatusEr
 
 Listmonk's API is larger than this client. Not wrapped, as of this version: campaign analytics, campaign archives, bounces, bulk subscriber deletion and blocklisting by query, listing and deleting media, importing subscribers from files, settings, and user management. Transactional sends by subscriber ID (rather than email) are also not exposed. For any of those, call the [Listmonk API](https://listmonk.app/docs/apis/apis/) directly with httpx2 and the same Basic auth; the base URL and credentials you gave the client are available as `listmonk.get_base_url()` and the `username` and `password` attributes of `listmonk.impl`.
 
-An async variant is planned but not yet implemented. With httpx2 underneath, the shape of it is clear; it is a matter of doing the work. Until then, [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html#call-it-from-async-views) shows how to call the sync client from async views without blocking the event loop.
+## Sync and async
+
+Every function that makes a request exists twice: `subscribers()` and `subscribers_async()`, `create_campaign()` and `create_campaign_async()`, and so on. The pair share one implementation of everything except the request itself: validation, the request body, and the parsing of the response are plain functions both of them call, so a twin cannot quietly drift from its sync function. The library's test suite runs every behavior test against both. See [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html) for how to use them.
 
 ## Version and user agent
 
@@ -4957,7 +8109,63 @@ def subscribe_to_newsletter(email: str, name: str, source: str) -> None:
 
 `pre_confirm=True` because your form collected consent; drop it to let Listmonk run double opt-in instead. For someone Listmonk already knows, [unblock_subscriber()](https://mkennedy.codes/docs/listmonk/reference/unblock_subscriber.md#listmonk.unblock_subscriber) sets them `enabled`, saves the changed attributes, and confirms the newsletter subscription, including one they had unsubscribed from. `update_subscriber(sub, add_to_lists={NEWSLETTER})` would not do that last part: it leaves an `unsubscribed` subscription unsubscribed, which is the right default everywhere except a fresh signup. Two side effects come with it. It re-enables anyone `disabled` or `blocklisted`, including someone an admin blocked or Listmonk blocklisted after bounces, so check `sub.status` first if your app should refuse those. And a returning person is confirmed directly, along with any other pending double opt-ins they have, because the update is sent with Listmonk's `preconfirm_subscriptions` flag; `pre_confirm` only decides the opt-in flow for new people. See [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.md) and [Lists and segmentation](https://mkennedy.codes/docs/listmonk/user-guide/lists.md#single-and-double-opt-in).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app). For an async app, [Handle a signup form in an async app](https://mkennedy.codes/docs/listmonk/recipes/signup-form-async.md) is this recipe written with the `_async` calls.
+
+
+### Handle a signup form in an async app
+
+The same job as [Handle a signup form](https://mkennedy.codes/docs/listmonk/recipes/signup-form.md), for an app built on FastAPI, Starlette, Quart, Litestar, or async Django views. The logic is identical. Each call is the `_async` twin, awaited, so the event loop keeps serving other visitors while Listmonk answers.
+
+``` python
+import os
+from contextlib import asynccontextmanager
+
+import listmonk
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+NEWSLETTER = 7
+
+
+async def subscribe_to_newsletter(email: str, name: str, source: str) -> None:
+    sub = await listmonk.subscriber_by_email_async(email)
+
+    if sub is None:
+        await listmonk.create_subscriber_async(
+            email, name, list_ids={NEWSLETTER}, pre_confirm=True, attribs={'signup_source': source}
+        )
+        return
+
+    sub.attribs['signup_source'] = source
+    # They asked again, so enable them and confirm the newsletter even if they had unsubscribed before.
+    await listmonk.unblock_subscriber_async(sub, list_ids={NEWSLETTER})
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    listmonk.set_url_base(os.environ['LISTMONK_URL'])
+    if not await listmonk.login_async(os.environ['LISTMONK_USER'], os.environ['LISTMONK_TOKEN']):
+        print('Listmonk rejected the credentials or is unreachable; signups will fail until it is back.')
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
+
+class Signup(BaseModel):
+    email: str
+    name: str
+
+
+@app.post('/newsletter')
+async def newsletter_signup(form: Signup):
+    await subscribe_to_newsletter(form.email, form.name, source='footer-form')
+    return {'ok': True}
+```
+
+Everything the [sync recipe](https://mkennedy.codes/docs/listmonk/recipes/signup-form.md) says about `pre_confirm=True` and [unblock_subscriber()](https://mkennedy.codes/docs/listmonk/reference/unblock_subscriber.md#listmonk.unblock_subscriber) holds here too: a new person is created already confirmed, and a returning one is enabled and confirmed on the newsletter even if they had unsubscribed. The login happens once per worker, in the lifespan handler; [set_url_base()](https://mkennedy.codes/docs/listmonk/reference/set_url_base.md#listmonk.set_url_base) makes no request, so it has no twin and is called directly.
+
+If Listmonk is unreachable or answers with an error status, the lookup or the create raises an `httpx2.HTTPError` out of the view, and the visitor gets a 500. To accept the signup anyway and add them later, catch it around `subscribe_to_newsletter()` and queue a retry. [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#fastapi) shows the pattern, and [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.md) covers the twins in full.
 
 
 ### Handle an unsubscribe link
@@ -4982,7 +8190,7 @@ def unsubscribe(email: str, list_id: int | None = None) -> bool:
 
 For one list, the subscription stays on record as `unsubscribed`, which is what Listmonk's own unsubscribe link does. That record is what keeps a later sync from signing them back up (the [sync recipe](https://mkennedy.codes/docs/listmonk/recipes/sync-user-table.md) skips anyone with a membership on the list); `update_subscriber(sub, remove_from_lists={list_id})` would delete the membership instead and lose it. [block_subscriber()](https://mkennedy.codes/docs/listmonk/reference/block_subscriber.md#listmonk.block_subscriber) keeps the record with a `blocklisted` status, so a later import or sync cannot accidentally resurrect them. Use [delete_subscriber()](https://mkennedy.codes/docs/listmonk/reference/delete_subscriber.md#listmonk.delete_subscriber) only for a genuine "forget me" request. See [Pausing, unsubscribing, and deleting](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.md#pausing-unsubscribing-and-deleting).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.md).
 
 
 ### Send a receipt with a PDF
@@ -5011,7 +8219,7 @@ def send_receipt(email: str, order_id: int, total: str, pdf_path: Path) -> bool:
 
 In external mode only `{{ .Subscriber.Email }}` is available, so the template reads the order number as `{{ .Tx.Data.order_id }}`. See [Transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.md#people-who-are-not-subscribers).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.md).
 
 
 ### Send a password reset
@@ -5036,7 +8244,7 @@ def send_password_reset(email: str, reset_url: str) -> bool:
 
 Remember that in `fallback` mode the subscriber fields other than the email are empty when the lookup fails, so write the template to work with `{{ .Tx.Data.reset_url }}` and a generic greeting.
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.md).
 
 
 ### Sync your user table into a list
@@ -5066,7 +8274,7 @@ def sync_customers(users: list[tuple[str, str]]) -> None:
 
 [add_subscribers_to_lists()](https://mkennedy.codes/docs/listmonk/reference/add_subscribers_to_lists.md#listmonk.add_subscribers_to_lists) takes IDs, de-duplicates them, and returns `False` rather than raising on an error, so check it if you need to. It also sets every subscription it touches to `confirmed`, including one the person had unsubscribed from, so the loop skips anyone who already has a membership on the list (confirmed, unconfirmed, or unsubscribed) and anyone blocklisted. Passing them would quietly sign people back up who asked to leave. This loop makes one lookup per user; for a very large table, pull everyone with [subscribers()](https://mkennedy.codes/docs/listmonk/reference/subscribers.md#listmonk.subscribers) once and build a dict by email instead. See [Lists and segmentation](https://mkennedy.codes/docs/listmonk/user-guide/lists.md#membership).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.md).
 
 
 ### Send a newsletter from code
@@ -5100,7 +8308,7 @@ def send_newsletter(subject: str, markdown_body: str, chart: Path) -> int:
 
 Swap the `input()` for whatever approval step fits your workflow. To schedule instead of sending now, pass `send_at=` to [create_campaign()](https://mkennedy.codes/docs/listmonk/reference/create_campaign.md#listmonk.create_campaign) and move the campaign to `CampaignStatuses.scheduled` with [set_campaign_status()](https://mkennedy.codes/docs/listmonk/reference/set_campaign_status.md#listmonk.set_campaign_status). See [Campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.md).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.md).
 
 
 ### Add a health check to your app
@@ -5118,4 +8326,4 @@ def listmonk_ok() -> bool:
 
 [is_healthy()](https://mkennedy.codes/docs/listmonk/reference/is_healthy.md#listmonk.is_healthy) never raises; it returns `False` for an unreachable server, a rejected credential, or a client that was never configured, so it is safe to call from a readiness probe. The short timeout keeps the probe fast when the mail server is down. See [Errors and troubleshooting](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.md#timeouts).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.md).

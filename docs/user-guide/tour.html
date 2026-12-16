@@ -251,6 +251,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">In your web app</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/async.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Async</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -373,6 +379,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Meet Jane. She has just signed up for your app. Over the next few scenes she will get onto a couple of lists, receive a password reset, be sent a newsletter, and eventually (sorry, Jane) be deleted. Each scene builds on the one before and shows the one or two calls that matter; the topic page linked at the end of each scene has the rest.</p>
+<p>The tour uses the sync calls. Every one of them except <a href="../reference/set_url_base.html#listmonk.set_url_base" class="gdls-link gdls-code">set_url_base()</a> has an awaitable <code>_async</code> twin, such as <code>await listmonk.login_async(...)</code>, for async code. See <a href="../user-guide/async.html">Async</a>.</p>
 <section id="scene-1-knock-on-the-door" class="level1">
 <h1>Scene 1: Knock on the door</h1>
 <p>Everything starts with two calls: where the server is, and who you are. Authentication is stored at module level, so you do this once at startup and every later call reuses it. Note that <a href="../reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> answers with a bool rather than an exception; a <code>False</code> means the server said no, or could not be reached at all.</p>

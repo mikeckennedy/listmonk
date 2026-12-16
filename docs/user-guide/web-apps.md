@@ -2,7 +2,7 @@
 
 This page shows where the Listmonk calls go in a Flask, FastAPI, or Django app: logging in once at startup, sending email from a view without making the visitor wait on it, and keeping a slow or unreachable mail server from taking your app down with it.
 
-The one thing to know before you start: every function in `listmonk` is synchronous. Each call blocks until Listmonk answers or a timeout trips, and the timeouts default to 10 seconds. In a Flask or Django view that is ordinary. In an `async def` view it stalls every other request on that worker, so async apps need one extra step, covered [below](#call-it-from-async-views).
+The one thing to know before you start: each function comes in two forms. [listmonk.send_transactional_email()](../reference/send_transactional_email.md#listmonk.send_transactional_email) blocks until Listmonk answers or a timeout trips (10 seconds by default), which is ordinary in a Flask or Django view. Its [async twin](async.md), [listmonk.send_transactional_email_async()](../reference/send_transactional_email_async.md#listmonk.send_transactional_email_async), is awaited instead, and that is the one to use in an `async def` view, where a blocking call would stall every other request on that worker. The same goes for every other call that talks to Listmonk; see [below](#call-it-from-async-views).
 
 ## Give Listmonk one home in your app
 
@@ -86,10 +86,51 @@ The welcome email adds one round trip to Listmonk to the signup request. That is
 
 ## FastAPI
 
-Connect in the lifespan handler, which runs once per worker before the first request. `connect()` is a blocking call, so run it in a thread:
+In an async app, write the `mail` module with the [async twins](async.md). Everything about it stays the same except the `async def` and the `await`:
 
 ``` python
-import asyncio
+# mail.py, for an async app
+import logging
+import os
+
+import httpx2
+import listmonk
+from listmonk.errors import OperationNotAllowedError, ValidationError
+
+log = logging.getLogger(__name__)
+
+NEWSLETTER = 7
+WELCOME_TEMPLATE = 3  # a 'tx' template
+
+
+async def connect() -> bool:
+    listmonk.set_url_base(os.environ['LISTMONK_URL'])
+    ok = await listmonk.login_async(os.environ['LISTMONK_USER'], os.environ['LISTMONK_TOKEN'])
+    if not ok:
+        log.warning('Listmonk rejected the credentials or is unreachable; email is off until connect() succeeds.')
+    return ok
+
+
+async def send_welcome(email: str, name: str) -> bool:
+    try:
+        return await listmonk.send_transactional_email_async(
+            email,
+            WELCOME_TEMPLATE,
+            subscriber_mode='external',
+            template_data={'name': name},
+            content_type='html',
+            timeout_config=httpx2.Timeout(timeout=5),
+        )
+    except OperationNotAllowedError:
+        log.warning('Listmonk is not connected; welcome email not sent.')
+    except (httpx2.HTTPError, ValidationError):
+        log.exception('Welcome email failed.')
+    return False
+```
+
+[set_url_base()](../reference/set_url_base.md#listmonk.set_url_base) has no twin because it makes no request. Connect in the lifespan handler, which runs once per worker before the first request:
+
+``` python
 from contextlib import asynccontextmanager
 
 from fastapi import BackgroundTasks, FastAPI
@@ -100,7 +141,7 @@ import mail
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await asyncio.to_thread(mail.connect)
+    await mail.connect()
     yield
 
 
@@ -119,21 +160,21 @@ async def signup(form: Signup, background: BackgroundTasks):
     return {'ok': True}
 ```
 
-`BackgroundTasks` suits email well: the response goes out first, then FastAPI runs `send_welcome()`, and because it is a plain function, FastAPI runs it in its threadpool rather than on the event loop. The visitor never waits on Listmonk at all.
+`BackgroundTasks` suits email well: the response goes out first, then FastAPI awaits `send_welcome()` on the event loop. The visitor never waits on Listmonk at all.
 
 ## Call it from async views
 
-When an async view needs the answer from Listmonk, not just to fire off an email, wrap the call in `asyncio.to_thread()`. It runs the blocking call on a worker thread and lets the event loop keep serving other requests meanwhile:
+When an async view needs the answer from Listmonk, not just to fire off an email, await the `_async` twin of the call. The event loop keeps serving other requests while Listmonk answers:
 
 ``` python
-import asyncio
-
 import listmonk
+
+import mail
 
 
 @app.get('/account/newsletter')
 async def newsletter_status(email: str):
-    sub = await asyncio.to_thread(listmonk.subscriber_by_email, email)
+    sub = await listmonk.subscriber_by_email_async(email)
     on_list = (
         sub is not None
         and sub.status == 'enabled'
@@ -144,24 +185,24 @@ async def newsletter_status(email: str):
 
 Someone who unsubscribed keeps their row in `sub.lists`, marked `unsubscribed`, and a blocked subscriber is no longer `enabled`, which is why the check looks at both.
 
-`asyncio.to_thread()` is in the standard library and works in any async framework: FastAPI, Starlette, Quart, Litestar, or an async Django view. Pass the function and its arguments separately, as above, rather than calling it.
+The twins work in any async framework: FastAPI, Starlette, Quart, Litestar, or an async Django view. [Async](async.md) lists them and covers running several calls side by side.
 
-FastAPI has a shortcut. Declare the route with plain `def` instead of `async def` and FastAPI runs the whole view in its threadpool, so you can call `listmonk.*` directly inside it:
+A health endpoint is the same one-liner, awaited:
 
 ``` python
 import httpx2
 
 
 @app.get('/health/mail')
-def mail_health():
-    return {'listmonk': listmonk.is_healthy(timeout_config=httpx2.Timeout(timeout=3))}
+async def mail_health():
+    return {'listmonk': await listmonk.is_healthy_async(timeout_config=httpx2.Timeout(timeout=3))}
 ```
 
-> **Warning: Never call listmonk directly in an `async def` view**
->
-> It works, which is what makes it easy to miss. Each call blocks the event loop, so every other request on that worker waits until Listmonk answers. With Listmonk unreachable, that can be the full 10-second timeout or more per call, per worker. Use `asyncio.to_thread()`, a `def` route, or a background task.
+If you have sync code of your own that calls `listmonk`, such as the sync `mail` module from the top of this page, `await asyncio.to_thread(mail.send_welcome, email, name)` runs it on a worker thread without blocking the loop. In FastAPI, a route declared with plain `def` instead of `async def` runs in the threadpool too, so the sync functions are fine inside it.
 
-An async version of the client is planned. Until then, these are the ways to use it from async code.
+> **Warning: Never call the sync functions directly in an `async def` view**
+>
+> It works, which is what makes it easy to miss. Each sync call blocks the event loop, so every other request on that worker waits until Listmonk answers. With Listmonk unreachable, that can be the full 10-second timeout or more per call, per worker. Use the `_async` twin, `asyncio.to_thread()`, a `def` route, or a background task.
 
 ## Django
 
@@ -183,7 +224,7 @@ class MyAppConfig(AppConfig):
 
 Two things to know about `ready()`. It runs for every `manage.py` command, including `migrate` and `shell`, so those make one call to Listmonk too; because `connect()` logs a failed login rather than raising, a down mail server will not block a migration. A missing `LISTMONK_URL` will, since `connect()` raises `KeyError` for it; use `os.environ.get()` there if your management commands run without the mail settings. And under `runserver` the autoreloader runs it in two processes, which is harmless.
 
-Ordinary Django views are synchronous, so call `mail.send_welcome(...)` or `listmonk.*` directly, as in Flask. In an `async def` Django view, use `asyncio.to_thread()` (or Django's own `sync_to_async`) exactly as in the [async section](#call-it-from-async-views).
+Ordinary Django views are synchronous, so call `mail.send_welcome(...)` or `listmonk.*` directly, as in Flask. In an `async def` Django view, await the `_async` twins exactly as in the [async section](#call-it-from-async-views). A Django project usually has both kinds of view, and both kinds of call share one login, so connecting once in `ready()` with the sync `connect()` covers the async views as well.
 
 ## Several workers, several threads
 
@@ -202,11 +243,13 @@ def listmonk_ok() -> bool:
     return listmonk.is_healthy(timeout_config=httpx2.Timeout(timeout=3))
 ```
 
+In async code, `await listmonk.is_healthy_async(...)` behaves the same way.
+
 Decide whether Listmonk being down should fail your app's readiness. If email is a side feature, report it on a separate endpoint (like `/health/mail` above) so a mail outage does not take your site out of the load balancer.
 
 ## Testing the app
 
-Your app's tests should not send email. The fake server on [Testing your integration](testing.md) patches the four httpx2 functions the client uses, so it works for your views too. One catch: building the app runs `mail.connect()`, which reads the environment and calls [login()](../reference/login.md#listmonk.login) against the fake. With no response registered for the health endpoint that login fails and switches the fixture's logged-in state back off. Skip `connect()` in tests, since the fixture has already put the client in its logged-in state:
+Your app's tests should not send email. The fake server on [Testing your integration](testing.md) patches the httpx2 functions the client uses, and with the [async addition](testing.md#faking-the-async-calls) the `AsyncClient` methods too, so it works for your views as well. One catch: building the app runs `mail.connect()`, which reads the environment and calls [login()](../reference/login.md#listmonk.login) against the fake. With no response registered for the health endpoint that login fails and switches the fixture's logged-in state back off. Skip `connect()` in tests, since the fixture has already put the client in its logged-in state:
 
 ``` python
 def test_signup_sends_welcome(fake_listmonk, monkeypatch):
@@ -220,4 +263,12 @@ def test_signup_sends_welcome(fake_listmonk, monkeypatch):
     assert sent['json']['subscriber_email'] == 'jane@example.com'
 ```
 
-The same applies to FastAPI: patch `mail.connect` before entering `with TestClient(app)`, which runs the lifespan handler.
+The same applies to FastAPI: patch `mail.connect` before entering `with TestClient(app)`, which runs the lifespan handler. The async `connect()` is awaited there, so replace it with an async function:
+
+``` python
+async def connected() -> bool:
+    return True
+
+
+monkeypatch.setattr(mail, 'connect', connected)
+```

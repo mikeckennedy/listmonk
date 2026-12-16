@@ -4,6 +4,10 @@ Handle a signup form
 
 Subscribe someone from your signup form, whether they are new, already known, or coming back after unsubscribing.
 
+Handle a signup form in an async app
+
+The signup form recipe for FastAPI and other async frameworks, written with the awaitable \_async calls.
+
 Handle an unsubscribe link
 
 Take someone off one list, or stop emailing them entirely, from your own unsubscribe page.

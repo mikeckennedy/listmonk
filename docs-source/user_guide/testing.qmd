@@ -3,7 +3,7 @@ title: Testing your integration
 description: "Fake the Listmonk server so your app's tests never send email or need a running instance."
 ---
 
-Your app's tests should not send real email, and they should not need a Listmonk server running on the CI machine. The library makes that easy because of how it is built: every request goes through the module-level `httpx2.get`, `httpx2.post`, `httpx2.put`, and `httpx2.delete` functions. Patch those four and the whole client talks to whatever you put behind them.
+Your app's tests should not send real email, and they should not need a Listmonk server running on the CI machine. The library makes that easy because of how it is built: every sync request goes through the module-level `httpx2.get`, `httpx2.post`, `httpx2.put`, and `httpx2.delete` functions, and every [async](async.qmd) request through the methods of the same names on `httpx2.AsyncClient`. Patch those and the whole client talks to whatever you put behind them.
 
 This is exactly how the library's own suite works. The pattern below is a trimmed version of its `tests/conftest.py`.
 
@@ -81,6 +81,40 @@ def test_signup_creates_a_new_subscriber(fake_listmonk):
 ```
 
 Assert on the recorded request when the interesting part is what your code asked Listmonk to do, and on the return value when the interesting part is how your code reacted. Both are available.
+
+## Faking the async calls
+
+The `_async` functions open an `httpx2.AsyncClient` for each call and send their request through its `get`, `post`, `put`, or `delete` method. Patch those four methods on the class too, with async functions that hand off to the same fake, and one fixture covers both halves of the API. Add this to the fixture's loop:
+
+```python
+def async_verb(server: FakeListmonk, method: str):
+    async def handle(client: httpx2.AsyncClient, url: str, **kwargs: Any) -> httpx2.Response:
+        return server.handle(method, url, **kwargs)
+
+    return handle
+
+
+# inside fake_listmonk(), in the for loop:
+monkeypatch.setattr(httpx2.AsyncClient, verb, async_verb(server, verb.upper()))
+```
+
+The client is still created and closed for real; only the request is faked, so nothing reaches the network. To call an `_async` function from a plain test, run it with `asyncio.run()` (or `anyio.run()`, since anyio comes with httpx2). With pytest-asyncio or anyio's pytest plugin you can write `async def` tests and `await` it directly. Here is the test above for an async version of the signup code:
+
+```python
+import asyncio
+
+
+def test_signup_async_creates_a_new_subscriber(fake_listmonk):
+    fake_listmonk.respond('GET', '/api/subscribers', json={'data': {'results': [], 'total': 0}})
+    fake_listmonk.respond('POST', '/api/subscribers', json={'data': JANE})  # the subscriber body from above
+
+    asyncio.run(subscribe_to_newsletter_async('jane@example.com', 'Jane', source='test'))
+
+    post = next(r for r in fake_listmonk.requests if r['method'] == 'POST')
+    assert post['json']['email'] == 'jane@example.com'
+```
+
+The recorded requests look the same whichever half made them, so the same assertions work for both. That is how the library's own suite checks every sync function and its async twin: it runs each behavior test twice, once per half.
 
 ## Shapes the fake has to produce
 

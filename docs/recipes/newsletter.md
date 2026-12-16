@@ -29,4 +29,4 @@ def send_newsletter(subject: str, markdown_body: str, chart: Path) -> int:
 
 Swap the `input()` for whatever approval step fits your workflow. To schedule instead of sending now, pass `send_at=` to [create_campaign()](../reference/create_campaign.md#listmonk.create_campaign) and move the campaign to `CampaignStatuses.scheduled` with [set_campaign_status()](../reference/set_campaign_status.md#listmonk.set_campaign_status). See [Campaigns](../user-guide/campaigns.md).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](../user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](../user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](../user-guide/async.md).

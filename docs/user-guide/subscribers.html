@@ -76,7 +76,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
 <link href="../user-guide/lists.html" rel="next">
-<link href="../user-guide/web-apps.html" rel="prev">
+<link href="../user-guide/async.html" rel="prev">
 <link href="../favicon.ico" rel="icon">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -251,6 +251,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">In your web app</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/async.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Async</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -372,6 +378,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>A subscriber is a person: an email address, an optional name, a global status, a bag of custom attributes, and the lists they are on. Almost everything your app does with Listmonk starts here.</p>
+<p>Every call on this page has an awaitable <code>_async</code> twin, such as <code>await listmonk.create_subscriber_async(...)</code>, for async code. See <a href="../user-guide/async.html">Async</a>.</p>
 <section id="creating-one" class="level1">
 <h1>Creating one</h1>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>sub <span class="op">=</span> listmonk.create_subscriber(</span>
@@ -858,8 +865,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../user-guide/web-apps.html" class="pagination-link" aria-label="In your web app">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">In your web app</span>
+      <a href="../user-guide/async.html" class="pagination-link" aria-label="Async">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Async</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

@@ -250,6 +250,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">In your web app</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/async.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Async</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -410,12 +416,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sub.<span class="bu">id</span>, sub.status, [lst[<span class="st">'id'</span>] <span class="cf">for</span> lst <span class="kw">in</span> sub.lists])</span></code></pre></div>
 <p>That is the shape of most work with this library: look something up, get a Pydantic model back (or <code>None</code> when there is no match), create or change it, and get the server’s fresh copy back. The rest of the guide walks through each area.</p>
+<p>In async code, every call above has an awaitable twin with an <code>_async</code> suffix: <code>await listmonk.login_async(...)</code>, <code>await listmonk.subscriber_by_email_async(...)</code>, <code>await listmonk.create_subscriber_async(...)</code>. <a href="../reference/set_url_base.html#listmonk.set_url_base" class="gdls-link gdls-code">set_url_base()</a> makes no request and has no twin. <a href="../user-guide/async.html">Async</a> has the details.</p>
 </section>
 <section id="where-to-go-next" class="level1">
 <h1>Where to go next</h1>
 <p>New to the library? <a href="../user-guide/tour.html">A tour with Jane</a> follows one subscriber from signup to goodbye and touches each part of it in seven short scenes. Looking for one specific job? <a href="../user-guide/i-want-to.html">I want to…</a> maps everyday goals to the call that does them. Or read by topic:</p>
 <ul>
-<li><a href="../user-guide/web-apps.html">In your web app</a>: where the calls go in Flask, FastAPI, and Django, and how to use the sync client from async views.</li>
+<li><a href="../user-guide/web-apps.html">In your web app</a>: where the calls go in Flask, FastAPI, and Django, and how to call it from async views.</li>
+<li><a href="../user-guide/async.html">Async</a>: the awaitable <code>_async</code> twin of every call, for async apps and for running calls side by side.</li>
 <li><a href="../user-guide/subscribers.html">Subscribers</a>: create, find, update, pause, unsubscribe, and delete people, and query them by custom attributes.</li>
 <li><a href="../user-guide/lists.html">Lists and segmentation</a>: create and reshape lists, bulk membership, and opt-in confirmation.</li>
 <li><a href="../user-guide/transactional-email.html">Transactional email</a>: password resets, receipts, and invites, including to people who are not subscribers.</li>

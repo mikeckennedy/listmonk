@@ -251,6 +251,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">In your web app</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/async.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Async</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -337,6 +343,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#a-fake-server-in-forty-lines" id="toc-a-fake-server-in-forty-lines" class="nav-link active" data-scroll-target="#a-fake-server-in-forty-lines">A fake server in forty lines</a></li>
   <li><a href="#using-it" id="toc-using-it" class="nav-link" data-scroll-target="#using-it">Using it</a></li>
+  <li><a href="#faking-the-async-calls" id="toc-faking-the-async-calls" class="nav-link" data-scroll-target="#faking-the-async-calls">Faking the async calls</a></li>
   <li><a href="#shapes-the-fake-has-to-produce" id="toc-shapes-the-fake-has-to-produce" class="nav-link" data-scroll-target="#shapes-the-fake-has-to-produce">Shapes the fake has to produce</a></li>
   <li><a href="#what-the-librarys-own-tests-check" id="toc-what-the-librarys-own-tests-check" class="nav-link" data-scroll-target="#what-the-librarys-own-tests-check">What the library’s own tests check</a></li>
   <li><a href="#integration-tests-against-a-real-instance" id="toc-integration-tests-against-a-real-instance" class="nav-link" data-scroll-target="#integration-tests-against-a-real-instance">Integration tests against a real instance</a></li>
@@ -370,7 +377,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Your app’s tests should not send real email, and they should not need a Listmonk server running on the CI machine. The library makes that easy because of how it is built: every request goes through the module-level <code>httpx2.get</code>, <code>httpx2.post</code>, <code>httpx2.put</code>, and <code>httpx2.delete</code> functions. Patch those four and the whole client talks to whatever you put behind them.</p>
+<p>Your app’s tests should not send real email, and they should not need a Listmonk server running on the CI machine. The library makes that easy because of how it is built: every sync request goes through the module-level <code>httpx2.get</code>, <code>httpx2.post</code>, <code>httpx2.put</code>, and <code>httpx2.delete</code> functions, and every <a href="../user-guide/async.html">async</a> request through the methods of the same names on <code>httpx2.AsyncClient</code>. Patch those and the whole client talks to whatever you put behind them.</p>
 <p>This is exactly how the library’s own suite works. The pattern below is a trimmed version of its <code>tests/conftest.py</code>.</p>
 <section id="a-fake-server-in-forty-lines" class="level1">
 <h1>A fake server in forty lines</h1>
@@ -440,6 +447,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> post[<span class="st">'json'</span>][<span class="st">'email'</span>] <span class="op">==</span> <span class="st">'jane@example.com'</span></span>
 <span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> post[<span class="st">'json'</span>][<span class="st">'lists'</span>] <span class="op">==</span> [<span class="dv">7</span>]</span></code></pre></div>
 <p>Assert on the recorded request when the interesting part is what your code asked Listmonk to do, and on the return value when the interesting part is how your code reacted. Both are available.</p>
+</section>
+<section id="faking-the-async-calls" class="level1">
+<h1>Faking the async calls</h1>
+<p>The <code>_async</code> functions open an <code>httpx2.AsyncClient</code> for each call and send their request through its <code>get</code>, <code>post</code>, <code>put</code>, or <code>delete</code> method. Patch those four methods on the class too, with async functions that hand off to the same fake, and one fixture covers both halves of the API. Add this to the fixture’s loop:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> async_verb(server: FakeListmonk, method: <span class="bu">str</span>):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">async</span> <span class="kw">def</span> handle(client: httpx2.AsyncClient, url: <span class="bu">str</span>, <span class="op">**</span>kwargs: Any) <span class="op">-&gt;</span> httpx2.Response:</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> server.handle(method, url, <span class="op">**</span>kwargs)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> handle</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># inside fake_listmonk(), in the for loop:</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>monkeypatch.<span class="bu">setattr</span>(httpx2.AsyncClient, verb, async_verb(server, verb.upper()))</span></code></pre></div>
+<p>The client is still created and closed for real; only the request is faked, so nothing reaches the network. To call an <code>_async</code> function from a plain test, run it with <code>asyncio.run()</code> (or <code>anyio.run()</code>, since anyio comes with httpx2). With pytest-asyncio or anyio’s pytest plugin you can write <code>async def</code> tests and <code>await</code> it directly. Here is the test above for an async version of the signup code:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> asyncio</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_signup_async_creates_a_new_subscriber(fake_listmonk):</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    fake_listmonk.respond(<span class="st">'GET'</span>, <span class="st">'/api/subscribers'</span>, json<span class="op">=</span>{<span class="st">'data'</span>: {<span class="st">'results'</span>: [], <span class="st">'total'</span>: <span class="dv">0</span>}})</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    fake_listmonk.respond(<span class="st">'POST'</span>, <span class="st">'/api/subscribers'</span>, json<span class="op">=</span>{<span class="st">'data'</span>: JANE})  <span class="co"># the subscriber body from above</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    asyncio.run(subscribe_to_newsletter_async(<span class="st">'jane@example.com'</span>, <span class="st">'Jane'</span>, source<span class="op">=</span><span class="st">'test'</span>))</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    post <span class="op">=</span> <span class="bu">next</span>(r <span class="cf">for</span> r <span class="kw">in</span> fake_listmonk.requests <span class="cf">if</span> r[<span class="st">'method'</span>] <span class="op">==</span> <span class="st">'POST'</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> post[<span class="st">'json'</span>][<span class="st">'email'</span>] <span class="op">==</span> <span class="st">'jane@example.com'</span></span></code></pre></div>
+<p>The recorded requests look the same whichever half made them, so the same assertions work for both. That is how the library’s own suite checks every sync function and its async twin: it runs each behavior test twice, once per half.</p>
 </section>
 <section id="shapes-the-fake-has-to-produce" class="level1">
 <h1>Shapes the fake has to produce</h1>

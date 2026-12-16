@@ -2,6 +2,8 @@
 
 A template is the frame around every message: the header, the footer, the logo, the colours, the unsubscribe link. Campaigns are rendered inside a campaign template, transactional emails inside a `tx` template. You usually design them in Listmonk's editor, but creating and maintaining them from code is useful when you deploy the same look to several instances or keep your templates in version control.
 
+Every call on this page has an awaitable `_async` twin, such as `await listmonk.create_template_async(...)`, for async code. See [Async](async.md).
+
 ## The one rule
 
 A campaign template's body must contain the placeholder `{{ template "content" . }}` exactly where the message goes. Listmonk renders the campaign body into that spot. [`create_template()`](../reference/create_template.md) checks for it, allowing any spacing inside the braces as the server does, and raises `ValueError` before sending anything if it is missing. A template created without a `type` is checked as a campaign template. Transactional (`tx`) templates have no such slot: the template is the whole message, filled in from the data sent with it, so the check does not apply to them. Nor does it apply to `campaign_visual` templates, the ones Listmonk's visual editor makes.

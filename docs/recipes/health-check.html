@@ -234,6 +234,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../recipes/signup-form-async.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Handle a signup form in an async app</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../recipes/unsubscribe-link.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Handle an unsubscribe link</span></a>
   </div>
@@ -311,7 +317,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> listmonk_ok() <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> listmonk.is_healthy(timeout_config<span class="op">=</span>httpx2.Timeout(timeout<span class="op">=</span><span class="dv">3</span>))</span></code></pre></div>
 <p><a href="../reference/is_healthy.html#listmonk.is_healthy" class="gdls-link gdls-code">is_healthy()</a> never raises; it returns <code>False</code> for an unreachable server, a rejected credential, or a client that was never configured, so it is safe to call from a readiness probe. The short timeout keeps the probe fast when the mail server is down. See <a href="../user-guide/error-handling.html#timeouts">Errors and troubleshooting</a>.</p>
-<p>Like every recipe, this assumes your app <a href="../user-guide/web-apps.html#give-listmonk-one-home-in-your-app">connected to Listmonk at startup</a>.</p>
+<p>Like every recipe, this assumes your app <a href="../user-guide/web-apps.html#give-listmonk-one-home-in-your-app">connected to Listmonk at startup</a>. In async code, await the <code>_async</code> twin of each call; see <a href="../user-guide/async.html">Async</a>.</p>
 
 
 

@@ -235,6 +235,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../recipes/signup-form-async.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Handle a signup form in an async app</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../recipes/unsubscribe-link.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Handle an unsubscribe link</span></a>
   </div>
@@ -323,7 +329,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        altbody<span class="op">=</span><span class="ss">f'Thanks for order </span><span class="sc">{</span>order_id<span class="sc">}</span><span class="ss">. Your receipt is attached.'</span>,</span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div>
 <p>In external mode only <code>{{ .Subscriber.Email }}</code> is available, so the template reads the order number as <code>{{ .Tx.Data.order_id }}</code>. See <a href="../user-guide/transactional-email.html#people-who-are-not-subscribers">Transactional email</a>.</p>
-<p>Like every recipe, this assumes your app <a href="../user-guide/web-apps.html#give-listmonk-one-home-in-your-app">connected to Listmonk at startup</a>.</p>
+<p>Like every recipe, this assumes your app <a href="../user-guide/web-apps.html#give-listmonk-one-home-in-your-app">connected to Listmonk at startup</a>. In async code, await the <code>_async</code> twin of each call; see <a href="../user-guide/async.html">Async</a>.</p>
 
 
 
