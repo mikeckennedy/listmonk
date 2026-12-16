@@ -9,8 +9,8 @@ Usage
 ``` python
 create_list(
     list_name,
-    list_type='public',
-    optin='single',
+    list_type="public",
+    optin="single",
     tags=None,
     description=None,
     timeout_config=None,

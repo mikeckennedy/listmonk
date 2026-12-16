@@ -8,14 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+* A logo and banner. The README opens with the banner ("The Python client for Listmonk"), and the docs site uses the logo in the navbar and as its favicon, the banner on the home page, and the banner as the link preview image
+* The README tour covers `unblock_subscriber()`, the `campaigns()` filters (`query`, `statuses`, `tags`, `include_body`), `campaign_admin_url()`, and `template_by_name()`, and the error-handling section lists every call that returns `None` instead of raising
 
 ### Changed
+* The docs sources moved from the repo root into `docs-source/` (`great-docs.yml`, `user_guide/`, `skills/listmonk/SKILL.md`, and the new `assets/`), using great-docs' migrate-layout. The published site stays in `docs/`; `scripts/build_docs.py` now builds with `--config docs-source/great-docs.yml` and mirrors `docs-source/_site/`
+* CLAUDE.md documents running ruff and ty from the venv (`ty check --python venv`), the new docs layout, and keeping the README, user guide, skill, and changelog in step with public changes
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+* The SSL troubleshooting entries in the README and the error-handling guide said httpx2 validates against the bundled `certifi` CA list. It uses the operating system trust store (through `truststore`), and setting `SSL_CERT_FILE` or `SSL_CERT_DIR` replaces that store rather than adding to it; both entries now say so
+* The README's campaign update example assigned `campaign.lists = [3, 4]`, which works at runtime but contradicts the `list[dict]` annotation and fails type checking. It now uses `[{'id': 3}, {'id': 4}]`
 
 ### Security
 

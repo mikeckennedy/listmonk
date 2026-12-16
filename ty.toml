@@ -16,9 +16,10 @@ python-version = "3.10"
 [src]
 exclude = [
     # Generated static docs site (built by scripts/build_docs.py) and the ephemeral
-    # great-docs build directory, which vendors third-party Quarto extension scripts.
+    # great-docs build directories, which vendor third-party Quarto extension scripts.
     "docs",
-    "great-docs",
+    "docs-source/_quarto",
+    "docs-source/_site",
     "venv",
 ]
 

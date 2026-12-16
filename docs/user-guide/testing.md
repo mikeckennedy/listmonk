@@ -54,21 +54,10 @@ Returning real `httpx2.Response` objects matters. The client calls `raise_for_st
 def test_signup_creates_a_new_subscriber(fake_listmonk):
     # Lookup finds nobody, then the create succeeds.
     fake_listmonk.respond('GET', '/api/subscribers', json={'data': {'results': [], 'total': 0}})
-    fake_listmonk.respond(
-        'POST',
-        '/api/subscribers',
-        json={
-            'data': {
-                'id': 7,
-                'email': 'jane@example.com',
-                'name': 'Jane',
-                'status': 'enabled',
-                'created_at': '2026-01-01T00:00:00.000000Z',
-                'lists': [],
-                'attribs': {},
-            }
-        },
-    )
+    fake_listmonk.respond('POST', '/api/subscribers', json={'data': {
+        'id': 7, 'email': 'jane@example.com', 'name': 'Jane', 'status': 'enabled',
+        'created_at': '2026-01-01T00:00:00.000000Z', 'lists': [], 'attribs': {},
+    }})
 
     subscribe_to_newsletter('jane@example.com', 'Jane', source='test')
 

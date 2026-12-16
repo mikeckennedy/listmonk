@@ -11,7 +11,7 @@ add_subscribers_to_lists(
     subscriber_ids,
     list_ids,
     timeout_config=None,
-    status='confirmed',
+    status="confirmed",
 )
 ```
 

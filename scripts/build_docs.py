@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build the docs and mirror the static site into the committed repo-root docs/ folder.
 
-Great Docs writes its output to ./great-docs/_site/, which is ephemeral (the build dir
-self-ignores via its own .gitignore and is regenerated each build). The site we actually
+The docs sources (great-docs.yml, user_guide/, skills/, assets/) live in docs-source/. Great
+Docs writes its output to docs-source/_site/, which is ephemeral (gitignored and regenerated
+each build). The site we actually
 publish lives in a committed repo-root docs/ folder that the server serves via nginx after
 a `git pull`. This script runs the build and then fully replaces docs/ with the fresh
 _site/ so the two never drift.
@@ -17,11 +18,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent  # holds pyproject.toml and great-docs.yml
-SITE = REPO_ROOT / 'great-docs' / '_site'
+REPO_ROOT = Path(__file__).resolve().parent.parent  # holds pyproject.toml
+SITE = REPO_ROOT / 'docs-source' / '_site'
 DEST = REPO_ROOT / 'docs'
 
-# Files the published site must contain for agents and crawlers; see great-docs.yml.
+# Files the published site must contain for agents and crawlers; see docs-source/great-docs.yml.
 REQUIRED_OUTPUTS = (
     'llms.txt',
     'llms-full.txt',
@@ -38,7 +39,7 @@ def main() -> int:
     # Prefer the great-docs next to the Python running this script (the venv), so the
     # build uses the same interpreter where `listmonk` is importable for introspection.
     great_docs = Path(sys.executable).with_name('great-docs')
-    cmd = [str(great_docs) if great_docs.exists() else 'great-docs', 'build']
+    cmd = [str(great_docs) if great_docs.exists() else 'great-docs', 'build', '--config', 'docs-source/great-docs.yml']
     if subprocess.run(cmd, cwd=REPO_ROOT).returncode != 0:
         return 1
 

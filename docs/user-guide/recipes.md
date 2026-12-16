@@ -17,9 +17,8 @@ def subscribe_to_newsletter(email: str, name: str, source: str) -> None:
     sub = listmonk.subscriber_by_email(email)
 
     if sub is None:
-        listmonk.create_subscriber(
-            email, name, list_ids={NEWSLETTER}, pre_confirm=True, attribs={'signup_source': source}
-        )
+        listmonk.create_subscriber(email, name, list_ids={NEWSLETTER}, pre_confirm=True,
+                                   attribs={'signup_source': source})
         return
 
     sub.attribs['signup_source'] = source
@@ -40,9 +39,9 @@ def unsubscribe(email: str, list_id: int | None = None) -> bool:
         return False
 
     if list_id is not None:
-        listmonk.update_subscriber(sub, remove_from_lists={list_id})  # just this list
+        listmonk.update_subscriber(sub, remove_from_lists={list_id})   # just this list
     else:
-        listmonk.block_subscriber(sub)  # everything, for good
+        listmonk.block_subscriber(sub)                                  # everything, for good
     return True
 ```
 
@@ -110,7 +109,7 @@ def sync_customers(users: list[tuple[str, str]]) -> None:
         ids.append(sub.id)
 
     for start in range(0, len(ids), 500):
-        listmonk.add_subscribers_to_lists(ids[start : start + 500], [CUSTOMERS])
+        listmonk.add_subscribers_to_lists(ids[start:start + 500], [CUSTOMERS])
 ```
 
 [add_subscribers_to_lists()](../reference/add_subscribers_to_lists.md#listmonk.add_subscribers_to_lists) takes IDs, de-duplicates them, and returns `False` rather than raising on an error, so check it if you need to. People already on the list are simply left there. This loop makes one lookup per user; for a very large table, pull everyone with [subscribers()](../reference/subscribers.md#listmonk.subscribers) once and build a dict by email instead. See [Lists and segmentation](lists.md#membership).
@@ -129,12 +128,8 @@ STAFF = ['you@example.com']
 def send_newsletter(subject: str, markdown_body: str, chart: Path) -> int:
     media = listmonk.upload_media(chart)
     campaign = listmonk.create_campaign(
-        name=subject,
-        subject=subject,
-        list_ids={NEWSLETTER},
-        content_type='markdown',
-        body=markdown_body,
-        media_ids=[media.id],
+        name=subject, subject=subject, list_ids={NEWSLETTER},
+        content_type='markdown', body=markdown_body, media_ids=[media.id],
     )
     listmonk.test_campaign(campaign.id, STAFF)
     input(f'Test sent to {STAFF}. Press Enter to send campaign {campaign.id} to the list...')

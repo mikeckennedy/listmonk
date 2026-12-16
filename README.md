@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://mkennedy-shared.nyc3.digitaloceanspaces.com/github/listmonk-banner.png" alt="listmonk: The Python client for Listmonk" width="850">
+</p>
+
 # Listmonk Email API Client for Python
 
 Somewhere in your app, a person just clicked "Sign up". A welcome email has to leave the building, a newsletter needs them on the right list, and next Tuesday they will forget their password. [Listmonk](https://listmonk.app) is the open source, self-hosted mail platform that handles all of that. This package is how your Python code talks to it.
@@ -18,24 +22,24 @@ It does not cover every endpoint yet. Campaign analytics and bulk subscriber del
 
 ## Core Features
 
-- ➕ **Add a subscriber** to your subscribed users.
+- ➕ **Add subscribers** and put them on your lists.
 - 🙎 Get **subscriber details** by email, ID, UUID, and more.
 - 📝 **Modify subscriber details** (including custom attribute collection).
 - 🔍 **Search** your users based on app and custom attributes.
 - 🏥 Check the **health and connectivity** of your instance.
 - 👥 Retrieve your **segmentation lists**, list details, and subscribers.
-- 🙅 Unsubscribe and block users who don't want to be contacted further.
+- 🙅 Unsubscribe and block users who don't want to be contacted further, and unblock them if they come back.
 - 💥 Completely delete a subscriber from your instance.
 - 📧 Send transactional email with template data (e.g. password reset emails), including to people who are not subscribers.
-- 📨 Manage campaign (bulk) emails from the API: create, preview, test, send, pause, and cancel them.
+- 📨 Manage campaign (bulk) emails from the API: find, create, preview, test, send, pause, and cancel them.
 - 📎 Upload media and attach files to campaigns.
-- 🎨 Edit and create templates to control the overall look and feel of campaigns.
-- 📝 Create, edit and delete lists.
-- ✅ Fully type annotated and ships `py.typed`, so mypy/pyright type checking works out of the box.
+- 🎨 Find, edit, and create templates to control the overall look and feel of campaigns.
+- 🗂️ Create, edit and delete lists.
+- ✅ Fully type annotated and ships `py.typed`, so ty, mypy, and pyright type checking works out of the box.
 
 ## Installation
 
-Just `pip install listmonk` (or `uv add listmonk`). You need two things from your Listmonk instance: its address, and an API user. Recent Listmonk versions want you to create a dedicated API user with a token under Users rather than reusing your own login, and the role you give that user decides what the calls below are allowed to do.
+Just `pip install listmonk` (or `uv add listmonk`). It needs Python 3.10 or newer. You need two things from your Listmonk instance: its address, and an API user. Recent Listmonk versions want you to create a dedicated API user with a token under Users rather than reusing your own login, and the role you give that user decides what the calls below are allowed to do.
 
 ## Usage: a tour in seven scenes
 
@@ -49,7 +53,6 @@ Everything starts with two calls: where the server is, and who you are. Authenti
 import pathlib
 import listmonk
 from listmonk.models import MailingList, Subscriber
-from typing import Optional
 
 listmonk.set_url_base('https://yourlistmonkurl.com')
 
@@ -83,9 +86,9 @@ Creating a subscriber is one call. `pre_confirm=True` tells Listmonk that your a
 # Various ways to access existing subscribers
 subscribers: list[Subscriber] = listmonk.subscribers(list_id=9)
 
-subscriber: Optional[Subscriber] = listmonk.subscriber_by_email('testuser@some.domain')
-subscriber: Optional[Subscriber] = listmonk.subscriber_by_id(2001)
-subscriber: Optional[Subscriber] = listmonk.subscriber_by_uuid('f6668cf0-1c...')
+subscriber: Subscriber | None = listmonk.subscriber_by_email('testuser@some.domain')
+subscriber: Subscriber | None = listmonk.subscriber_by_id(2001)
+subscriber: Subscriber | None = listmonk.subscriber_by_uuid('f6668cf0-1c...')
 
 # Create a new subscriber
 new_subscriber = listmonk.create_subscriber(
@@ -110,7 +113,7 @@ listmonk.confirm_optin(subscriber.uuid, the_list.uuid)
 
 ### Scene 4: Jane changes her mind
 
-People pause, people leave, and occasionally people ask to be forgotten entirely. Those are three different operations and it matters which one you reach for. Disabling pauses delivery and is reversible. Blocking is the proper unsubscribe: Jane's record stays, so she can never be accidentally re-added by an import, but nothing is ever sent to her again. Deleting erases her as if she had never existed.
+People pause, people leave, and occasionally people ask to be forgotten entirely. Those are three different operations and it matters which one you reach for. Disabling pauses delivery and is reversible. Blocking is the proper unsubscribe: Jane's record stays, so she can never be accidentally re-added by an import, but nothing is sent to her again. If she changes her mind back, unblock her; `enable_subscriber()` alone is not enough, because blocking also unsubscribed her from every list. Deleting erases her as if she had never existed.
 
 ```python
 # Disable then re-enable a subscriber
@@ -118,7 +121,11 @@ subscriber = listmonk.disable_subscriber(subscriber)
 subscriber = listmonk.enable_subscriber(subscriber)
 
 # Block (unsubscribe) them
-listmonk.block_subscriber(subscriber)
+subscriber = listmonk.block_subscriber(subscriber)
+
+# Undo a block: re-enable them and resubscribe them to their lists
+# (or pass list_ids=[...] to choose the lists)
+subscriber = listmonk.unblock_subscriber(subscriber)
 
 # Fully delete them from your system
 listmonk.delete_subscriber(subscriber.email)
@@ -189,11 +196,21 @@ Attachments for campaigns are a two-step dance: upload the file to Listmonk's me
 
 ```python
 # Access existing campaigns
-from listmonk.models import Campaign
+from listmonk.models import Campaign, CampaignStatuses
 from datetime import datetime, timedelta
 
 campaigns: list[Campaign] = listmonk.campaigns()
-campaign: Optional[Campaign] = listmonk.campaign_by_id(15)
+campaign: Campaign | None = listmonk.campaign_by_id(15)
+
+# Filter on the server: query is a substring search over names and subjects (not an
+# exact match); statuses and tags narrow it further. include_body=False skips the bodies.
+drafts: list[Campaign] = listmonk.campaigns(
+    query='newsletter', statuses=[CampaignStatuses.draft], tags=['weekly'], include_body=False
+)
+exact = [c for c in drafts if c.name == 'Weekly newsletter']
+
+# Link straight to a campaign in the Listmonk admin UI (no network call)
+url: str = listmonk.campaign_admin_url(15)
 
 # Upload media and create a campaign with attachments. A default Listmonk install only
 # accepts image extensions here; widen Settings > Media > Upload extensions for others.
@@ -207,18 +224,18 @@ listmonk.create_campaign(
     alt_body='Some Insane TXT!',  # Optional
     send_at=datetime.now() + timedelta(hours=1),  # Optional
     template_id=5,  # Optional; defaults to None (server uses its default template)
-    list_ids={1, 2},  # Optional Defaults to 1
+    list_ids={1, 2},  # Optional; defaults to {1}
     tags=['good', 'better', 'best'],  # Optional
     media_ids=[media.id],  # Optional, attach uploaded media
 )
 
 # Update A Campaign
-campaign_to_update: Optional[Campaign] = listmonk.campaign_by_id(15)
+campaign_to_update: Campaign | None = listmonk.campaign_by_id(15)
 campaign_to_update.name = 'More Elegant Name'
 campaign_to_update.subject = 'Even More Clickbait!!'
 campaign_to_update.body = "<p>There's a lot more we need to say so we're updating this programmatically!"
 campaign_to_update.altbody = "There's a lot more we need to say so we're updating this programmatically!"
-campaign_to_update.lists = [3, 4]
+campaign_to_update.lists = [{'id': 3}, {'id': 4}]  # target lists, by ID
 
 # Existing attachments are kept on update; pass media_ids=[...] to change them
 # (or media_ids=[] to remove them all).
@@ -253,7 +270,8 @@ Templates are the frame around every message: the header, the footer, the brand 
 from listmonk.models import Template
 
 templates: list[Template] = listmonk.templates()
-template: Template = listmonk.template_by_id(2)
+template: Template | None = listmonk.template_by_id(2)
+template: Template | None = listmonk.template_by_name('Welcome Email')  # exact, case-sensitive
 
 # Create a new Template for Campaigns
 new_template = listmonk.create_template(
@@ -296,7 +314,7 @@ Bad news arrives in two shapes in this library, and it pays to know which shape 
 
 **Calls that raise.** Every data call first checks the client state and raises `listmonk.errors.OperationNotAllowedError` if `set_url_base()` or a successful `login()` has not happened yet. Bad arguments (an empty email, a campaign template body without the `{{ template "content" . }}` placeholder, an unknown list type) raise `ValueError` before any request is sent. A 4xx or 5xx response raises `httpx2.HTTPStatusError`, and an empty or non-JSON response body raises `listmonk.errors.ValidationError`. Note the module name: this library uses [httpx2](https://github.com/pydantic/httpx2), so catch `httpx2.HTTPStatusError`, not `httpx.HTTPStatusError`.
 
-**Calls that return a value instead.** `login()`, `is_healthy()`, and `verify_login()` return `False` when the credentials are rejected or the server cannot be reached; they never raise for those cases. `confirm_optin()` and `add_subscribers_to_lists()` return `False` on a non-2xx response. The single-item lookups (`subscriber_by_email()`, `subscriber_by_id()`, `subscriber_by_uuid()`, `campaign_by_id()`, `template_by_id()`) return `None` when nothing matches, as do `set_campaign_status()` and its `start`/`pause`/`cancel` wrappers for an unknown campaign ID. `delete_subscriber()`, `delete_campaign()`, `delete_template()`, and `test_campaign()` return `False` when the target does not exist.
+**Calls that return a value instead.** `login()`, `is_healthy()`, and `verify_login()` return `False` when the credentials are rejected or the server cannot be reached; they never raise for those cases. `confirm_optin()` and `add_subscribers_to_lists()` return `False` on a non-2xx response. The single-item lookups (`subscriber_by_email()`, `subscriber_by_id()`, `subscriber_by_uuid()`, `campaign_by_id()`, `template_by_id()`, `template_by_name()`) return `None` when nothing matches, as do `set_campaign_status()` and its `start`/`pause`/`cancel` wrappers for an unknown campaign ID, and the subscriber status calls (`enable_subscriber()`, `disable_subscriber()`, `block_subscriber()`, `unblock_subscriber()`) when the subscriber can no longer be found. `template_by_name()` raises `ValidationError` if two templates share the name. `delete_subscriber()`, `delete_campaign()`, `delete_template()`, and `test_campaign()` return `False` when the target does not exist.
 
 ```python
 import httpx2
@@ -318,7 +336,7 @@ if subscriber is None:
 
 Every network call accepts an optional `timeout_config`, an `httpx2.Timeout`, and defaults to 10 seconds. Pass a longer one for slow or self-hosted instances, for example `listmonk.subscribers(timeout_config=httpx2.Timeout(timeout=60))`.
 
-## F.A.Q.
+## FAQ
 
 ### I got OperationNotAllowedError: You must login before proceeding
 
@@ -342,13 +360,13 @@ Listmonk only sends campaign tests to addresses that already exist as subscriber
 
 ### I got an SSL certificate verification error against my self-hosted Listmonk
 
-[httpx2](https://github.com/pydantic/httpx2) validates TLS certificates against the bundled `certifi` CA list by default. If you self-host Listmonk behind a custom or corporate Certificate Authority you may see an error like:
+[httpx2](https://github.com/pydantic/httpx2) validates TLS certificates against your operating system's trust store by default (through `truststore`). If you self-host Listmonk behind a custom or corporate Certificate Authority that the OS does not trust, you may see an error like:
 
 ```text
 ssl.SSLCertVerificationError: certificate verify failed: unable to get local issuer certificate
 ```
 
-**Solution:** Point the client at your CA bundle via the standard environment variables before using the library:
+**Solution:** The cleanest fix is to install your CA in the operating system's trust store. If you cannot, point the client at a CA bundle with the standard environment variables before using the library. Note that this replaces the system trust store rather than adding to it, so the bundle must contain every CA you need:
 
 ```bash
 export SSL_CERT_FILE=/path/to/your-ca-bundle.pem   # or SSL_CERT_DIR=/path/to/ca-dir

@@ -3831,13 +3831,13 @@ The email already exists on the instance. Look the subscriber up with `subscribe
 
 ## SSL certificate verification failed
 
-httpx2 validates TLS certificates against the bundled `certifi` CA list by default. If you self-host Listmonk behind a custom or corporate Certificate Authority you may see:
+httpx2 validates TLS certificates against your operating system's trust store by default (through `truststore`). If you self-host Listmonk behind a custom or corporate Certificate Authority that the OS does not trust, you may see:
 
 ```text
 ssl.SSLCertVerificationError: certificate verify failed: unable to get local issuer certificate
 ```
 
-Point the client at your CA bundle through the standard environment variables before the library makes its first request:
+The cleanest fix is to install your CA in the operating system's trust store. If you cannot, point the client at a CA bundle through the standard environment variables before the library makes its first request. This replaces the system trust store rather than adding to it, so the bundle must contain every CA you need:
 
 ```bash
 export SSL_CERT_FILE=/path/to/your-ca-bundle.pem   # or SSL_CERT_DIR=/path/to/ca-dir

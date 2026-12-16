@@ -77,6 +77,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="quarto:offset" content="../">
 <link href="../user-guide/subscribers.html" rel="next">
 <link href="../user-guide/getting-started.html" rel="prev">
+<link href="../favicon.ico" rel="icon">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -116,6 +117,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <script async="" src="https://uma.mkennedy.codes/script.js" data-website-id="fc9b6770-3b44-4073-944e-4a4f0e79f66a"></script>
+<style>img[src$="/github/listmonk-banner.png"] { display: none; }</style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="../gd-lightbox.css">
 <script defer="" src="../gd-lightbox.js"></script>
@@ -123,6 +125,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script defer="" src="../gd-lightbox-compare.js"></script>
 <link rel="stylesheet" href="../gd-lightbox-annotate.css">
 <script defer="" src="../gd-lightbox-annotate.js"></script>
+<link rel="icon" type="image/x-icon" href="https://mkennedy.codes/docs/listmonk/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="https://mkennedy.codes/docs/listmonk/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://mkennedy.codes/docs/listmonk/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://mkennedy.codes/docs/listmonk/apple-touch-icon.png">
 <meta name="gd-wide-layout" data-default="normal" data-min-viewport="1600">
 <style id="gd-wide-layout-vars">:root{--gd-wide-content-scale:1.5;--gd-wide-sidebar-scale:1.2;}</style>
 <script src="../theme-init.js"></script>
@@ -134,10 +140,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <meta property="og:title" content="Errors and troubleshooting | Listmonk">
 <meta property="og:description" content="Bad news arrives in two shapes in this library. Some calls raise. Others hand you a False or a None and expect you to look. Knowing which shape a call…">
+<meta property="og:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta property="og:site_name" content="Listmonk">
 <meta name="twitter:title" content="Errors and troubleshooting | Listmonk">
 <meta name="twitter:description" content="Bad news arrives in two shapes in this library. Some calls raise. Others hand you a False or a None and expect you to look. Knowing which shape a call…">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -147,6 +155,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../listmonk-logo.png" alt="listmonk" class="navbar-logo light-content">
+    <img src="../listmonk-logo.png" alt="listmonk" class="navbar-logo dark-content">
+    </a>
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">Listmonk <span class="version-badge" title="Released 2026-12-16">v1.0.36</span></span>
     </a>
@@ -430,9 +442,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="ssl-certificate-verification-failed" class="level1">
 <h1>SSL certificate verification failed</h1>
-<p>httpx2 validates TLS certificates against the bundled <code>certifi</code> CA list by default. If you self-host Listmonk behind a custom or corporate Certificate Authority you may see:</p>
+<p>httpx2 validates TLS certificates against your operating system’s trust store by default (through <code>truststore</code>). If you self-host Listmonk behind a custom or corporate Certificate Authority that the OS does not trust, you may see:</p>
 <pre class="text"><code>ssl.SSLCertVerificationError: certificate verify failed: unable to get local issuer certificate</code></pre>
-<p>Point the client at your CA bundle through the standard environment variables before the library makes its first request:</p>
+<p>The cleanest fix is to install your CA in the operating system’s trust store. If you cannot, point the client at a CA bundle through the standard environment variables before the library makes its first request. This replaces the system trust store rather than adding to it, so the bundle must contain every CA you need:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SSL_CERT_FILE</span><span class="op">=</span>/path/to/your-ca-bundle.pem   <span class="co"># or SSL_CERT_DIR=/path/to/ca-dir</span></span></code></pre></div>
 </section>
 <section id="a-transactional-email-returned-true-but-never-arrived" class="level1">

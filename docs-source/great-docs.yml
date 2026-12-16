@@ -4,6 +4,24 @@
 # Friendly name shown in the navbar / page titles.
 display_name: Listmonk
 
+# One transparent logo serves both light and dark mode.
+logo:
+  light: assets/listmonk-logo.png
+  dark: assets/listmonk-logo.png
+  alt: listmonk
+  show_title: true
+favicon: assets/listmonk-logo.png
+
+hero:
+  enabled: true
+  logo: assets/listmonk-banner.png
+  logo_height: 220px
+
+social_cards:
+  # Absolute: with a relative path, great-docs points og:image at the site root, where the
+  # image is never published (404).
+  image: https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png
+
 # Docstring style is Google ("Args:" / "Returns:" sections). Pin it; don't rely on
 # auto-detect (init detected google=38).
 parser: google
@@ -42,15 +60,18 @@ mcp:
 include_in_header:
   - text: |
       <script async src="https://uma.mkennedy.codes/script.js" data-website-id="fc9b6770-3b44-4073-944e-4a4f0e79f66a"></script>
+  # The home page is built from README.md, whose banner <img> would repeat the hero banner.
+  - text: |
+      <style>img[src$="/github/listmonk-banner.png"] { display: none; }</style>
 
-# Hand-written Agent Skill (skills/listmonk/SKILL.md). Great Docs publishes it verbatim as
+# Hand-written Agent Skill (docs-source/skills/listmonk/SKILL.md). Great Docs publishes it verbatim as
 # skill.md, .well-known/agent-skills/listmonk/SKILL.md, .well-known/agent-skills/index.json
 # (description taken from its frontmatter), and .well-known/skills/default/SKILL.md.
 # Edit the source file, never the built copies under docs/.
 skill:
   file: skills/listmonk/SKILL.md
 
-# User guide pages live in user_guide/ at the repo root; this list fixes the sidebar order.
+# User guide pages live in docs-source/user_guide/; this list fixes the sidebar order.
 user_guide:
   - section: Get started
     contents:

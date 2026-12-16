@@ -172,3 +172,6 @@ settings.json
 listmonk-workflows-design.md
 docs/build-timings.json
 .DS_Store
+/docs-source/_quarto/
+/docs-source/_site/
+/docs-source/.cache/
