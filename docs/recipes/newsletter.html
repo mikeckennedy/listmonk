@@ -334,7 +334,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    listmonk.start_campaign(campaign.<span class="bu">id</span>)</span>
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> campaign.<span class="bu">id</span></span></code></pre></div>
 <p>Swap the <code>input()</code> for whatever approval step fits your workflow. To schedule instead of sending now, pass <code>send_at=</code> to <a href="../reference/create_campaign.html#listmonk.create_campaign" class="gdls-link gdls-code">create_campaign()</a> and move the campaign to <code>CampaignStatuses.scheduled</code> with <a href="../reference/set_campaign_status.html#listmonk.set_campaign_status" class="gdls-link gdls-code">set_campaign_status()</a>. See <a href="../user-guide/campaigns.html">Campaigns</a>.</p>
-<p>Like every recipe, this assumes your app <a href="../user-guide/web-apps.html#give-listmonk-one-home-in-your-app">connected to Listmonk at startup</a>. In async code, await the <code>_async</code> twin of each call; see <a href="../user-guide/async.html">Async</a>.</p>
+<p>Like every recipe, this assumes your app <a href="../user-guide/web-apps.html#connect-at-startup">connected to Listmonk at startup</a>. In async code, await the <code>_async</code> twin of each call; see <a href="../user-guide/async.html">Async</a>.</p>
 
 
 

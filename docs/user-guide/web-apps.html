@@ -341,11 +341,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#give-listmonk-one-home-in-your-app" id="toc-give-listmonk-one-home-in-your-app" class="nav-link active" data-scroll-target="#give-listmonk-one-home-in-your-app">Give Listmonk one home in your app</a></li>
+  <li><a href="#connect-at-startup" id="toc-connect-at-startup" class="nav-link active" data-scroll-target="#connect-at-startup">Connect at startup</a></li>
   <li><a href="#flask" id="toc-flask" class="nav-link" data-scroll-target="#flask">Flask</a></li>
   <li><a href="#fastapi" id="toc-fastapi" class="nav-link" data-scroll-target="#fastapi">FastAPI</a></li>
   <li><a href="#call-it-from-async-views" id="toc-call-it-from-async-views" class="nav-link" data-scroll-target="#call-it-from-async-views">Call it from async views</a></li>
   <li><a href="#django" id="toc-django" class="nav-link" data-scroll-target="#django">Django</a></li>
+  <li><a href="#give-listmonk-one-home-in-your-app" id="toc-give-listmonk-one-home-in-your-app" class="nav-link" data-scroll-target="#give-listmonk-one-home-in-your-app">Give Listmonk one home in your app</a></li>
   <li><a href="#several-workers-several-threads" id="toc-several-workers-several-threads" class="nav-link" data-scroll-target="#several-workers-several-threads">Several workers, several threads</a></li>
   <li><a href="#a-health-check" id="toc-a-health-check" class="nav-link" data-scroll-target="#a-health-check">A health check</a></li>
   <li><a href="#testing-the-app" id="toc-testing-the-app" class="nav-link" data-scroll-target="#testing-the-app">Testing the app</a></li>
@@ -381,171 +382,144 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>This page shows where the Listmonk calls go in a Flask, FastAPI, or Django app: logging in once at startup, sending email from a view without making the visitor wait on it, and keeping a slow or unreachable mail server from taking your app down with it.</p>
 <p>The one thing to know before you start: each function comes in two forms. <a href="../reference/send_transactional_email.html#listmonk.send_transactional_email" class="gdls-link gdls-code">listmonk.send_transactional_email()</a> blocks until Listmonk answers or a timeout trips (10 seconds by default), which is ordinary in a Flask or Django view. Its <a href="../user-guide/async.html">async twin</a>, <a href="../reference/send_transactional_email_async.html#listmonk.send_transactional_email_async" class="gdls-link gdls-code">listmonk.send_transactional_email_async()</a>, is awaited instead, and that is the one to use in an <code>async def</code> view, where a blocking call would stall every other request on that worker. The same goes for every other call that talks to Listmonk; see <a href="#call-it-from-async-views">below</a>.</p>
-<section id="give-listmonk-one-home-in-your-app" class="level1">
-<h1>Give Listmonk one home in your app</h1>
-<p>Put the Listmonk wiring in one module of your own. Views then call <code>mail.send_welcome(...)</code> rather than reaching for <code>listmonk.*</code> directly, and there is one place to decide what happens when the mail server is down.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># mail.py: the one place the app talks to Listmonk</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> httpx2</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> listmonk.errors <span class="im">import</span> OperationNotAllowedError, ValidationError</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>log <span class="op">=</span> logging.getLogger(<span class="va">__name__</span>)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>NEWSLETTER <span class="op">=</span> <span class="dv">7</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>WELCOME_TEMPLATE <span class="op">=</span> <span class="dv">3</span>  <span class="co"># a 'tx' template</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> <span class="ex">connect</span>() <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    listmonk.set_url_base(os.environ[<span class="st">'LISTMONK_URL'</span>])</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    ok <span class="op">=</span> listmonk.login(os.environ[<span class="st">'LISTMONK_USER'</span>], os.environ[<span class="st">'LISTMONK_TOKEN'</span>])</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> ok:</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        log.warning(<span class="st">'Listmonk rejected the credentials or is unreachable; email is off until connect() succeeds.'</span>)</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ok</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> send_welcome(email: <span class="bu">str</span>, name: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> listmonk.send_transactional_email(</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>            email,</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>            WELCOME_TEMPLATE,</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>            subscriber_mode<span class="op">=</span><span class="st">'external'</span>,</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>            template_data<span class="op">=</span>{<span class="st">'name'</span>: name},</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>            content_type<span class="op">=</span><span class="st">'html'</span>,</span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>            timeout_config<span class="op">=</span>httpx2.Timeout(timeout<span class="op">=</span><span class="dv">5</span>),</span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> OperationNotAllowedError:</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>        log.warning(<span class="st">'Listmonk is not connected; welcome email not sent.'</span>)</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> (httpx2.HTTPError, ValidationError):</span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>        log.exception(<span class="st">'Welcome email failed.'</span>)</span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">False</span></span></code></pre></div>
-<p>A few choices in there are worth copying.</p>
+<section id="connect-at-startup" class="level1">
+<h1>Connect at startup</h1>
+<p>Log in once when your app starts, not on every request. The client keeps the login for the life of the process:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>log <span class="op">=</span> logging.getLogger(<span class="va">__name__</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>listmonk.set_url_base(os.environ[<span class="st">'LISTMONK_URL'</span>])</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> listmonk.login(os.environ[<span class="st">'LISTMONK_USER'</span>], os.environ[<span class="st">'LISTMONK_TOKEN'</span>]):</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    log.warning(<span class="st">'Listmonk is unreachable or rejected the credentials; email is off.'</span>)</span></code></pre></div>
+<p>Each framework section below puts these lines in that framework’s startup hook.</p>
 <p><strong>Credentials come from the environment.</strong> Use the API user’s token from <a href="../user-guide/getting-started.html#create-an-api-user">Getting started</a>, never your own admin password, and keep it out of source control.</p>
 <p><strong>A failed login is logged, not raised.</strong> <a href="../reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> returns <code>False</code> when Listmonk is down or rejects the credentials. Raising there would stop your whole app from booting because the mail server is having a bad morning. Whether that is right depends on the app: if email is the product, fail fast instead. Either way, check the bool. Configuration mistakes still raise, and should: a missing environment variable is a <code>KeyError</code>, and an empty or scheme-less URL or an empty username or token is a <a href="../reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">ValidationError</a>, so a broken deploy fails at startup rather than quietly sending nothing.</p>
-<p><strong>Email failures don’t fail the request.</strong> <code>httpx2.HTTPError</code> covers both an error status from the server and a timeout or refused connection. Catching it in <code>send_welcome()</code> means a signup still succeeds when the welcome email cannot go out. The <a href="../reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">OperationNotAllowedError</a> branch is what you hit if the startup <code>connect()</code> failed: the client stays unconfigured until <code>connect()</code> is called again and succeeds. Restarting the app does that. If you would rather retry from the running app, do it from one place, such as a single scheduled job, since login state is shared by every thread, and note that a retry made while Listmonk is still down leaves email off until the next one succeeds.</p>
-<p><strong>Timeouts are short in the request path.</strong> The default is 10 seconds. A visitor waiting on a signup page should not wait that long for a welcome email, so pass a shorter <code>timeout_config</code> on calls a request depends on.</p>
+<p>After a failed login, every call raises <a href="../reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">OperationNotAllowedError</a> until <a href="../reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> is called again and succeeds. Restarting the app does that. If you would rather retry from the running app, do it from one place, such as a single scheduled job, since login state is shared by every thread.</p>
 </section>
 <section id="flask" class="level1">
 <h1>Flask</h1>
-<p>Flask views are synchronous, so call the client directly. Connect once where you build the app:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> flask <span class="im">import</span> Flask, request</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mail</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> create_app() <span class="op">-&gt;</span> Flask:</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    app <span class="op">=</span> Flask(<span class="va">__name__</span>)</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    mail.<span class="ex">connect</span>()</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">@app.post</span>(<span class="st">'/signup'</span>)</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> signup():</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>        email, name <span class="op">=</span> request.form[<span class="st">'email'</span>], request.form[<span class="st">'name'</span>]</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        save_user(email, name)</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        mail.send_welcome(email, name)</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {<span class="st">'ok'</span>: <span class="va">True</span>}</span>
+<p>Flask views are synchronous, so call <code>listmonk</code> straight from the view. Connect where you build the app:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> httpx2</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> flask <span class="im">import</span> Flask, request</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> listmonk.errors <span class="im">import</span> ValidationError</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>log <span class="op">=</span> logging.getLogger(<span class="va">__name__</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>WELCOME_TEMPLATE <span class="op">=</span> <span class="dv">3</span>  <span class="co"># a 'tx' template</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> create_app() <span class="op">-&gt;</span> Flask:</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    app <span class="op">=</span> Flask(<span class="va">__name__</span>)</span>
 <span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> app</span></code></pre></div>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    listmonk.set_url_base(os.environ[<span class="st">'LISTMONK_URL'</span>])</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> listmonk.login(os.environ[<span class="st">'LISTMONK_USER'</span>], os.environ[<span class="st">'LISTMONK_TOKEN'</span>]):</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        log.warning(<span class="st">'Listmonk is unreachable or rejected the credentials; email is off.'</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">@app.post</span>(<span class="st">'/signup'</span>)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> signup():</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>        email, name <span class="op">=</span> request.form[<span class="st">'email'</span>], request.form[<span class="st">'name'</span>]</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        save_user(email, name)  <span class="co"># your own code</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>            listmonk.send_transactional_email(</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>                email,</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>                WELCOME_TEMPLATE,</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>                subscriber_mode<span class="op">=</span><span class="st">'external'</span>,</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>                template_data<span class="op">=</span>{<span class="st">'name'</span>: name},</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>                content_type<span class="op">=</span><span class="st">'html'</span>,</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>                timeout_config<span class="op">=</span>httpx2.Timeout(timeout<span class="op">=</span><span class="dv">5</span>),</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> (httpx2.HTTPError, ValidationError):</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>            log.exception(<span class="st">'Welcome email failed.'</span>)</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {<span class="st">'ok'</span>: <span class="va">True</span>}</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> app</span></code></pre></div>
+<p><strong>Email failures don’t fail the request.</strong> <code>httpx2.HTTPError</code> covers both an error status from the server and a timeout or refused connection. <a href="../reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">ValidationError</a> covers a bad argument, and also its subclass <a href="../reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">OperationNotAllowedError</a>, which is what you get when the startup login failed. Catching both means a signup still succeeds when the welcome email cannot go out.</p>
+<p><strong>Timeouts are short in the request path.</strong> The default is 10 seconds. A visitor waiting on a signup page should not wait that long for a welcome email, so pass a shorter <code>timeout_config</code> on calls a request depends on.</p>
 <p>The welcome email adds one round trip to Listmonk to the signup request. That is usually fine. If it is not, hand the call to a task queue and let the request return straight away.</p>
 </section>
 <section id="fastapi" class="level1">
 <h1>FastAPI</h1>
-<p>In an async app, write the <code>mail</code> module with the <a href="../user-guide/async.html">async twins</a>. Everything about it stays the same except the <code>async def</code> and the <code>await</code>:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># mail.py, for an async app</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<p>In an <code>async def</code> view, use the <a href="../user-guide/async.html">async twins</a>: the same functions with an <code>_async</code> suffix, awaited. Connect in the lifespan handler, which runs once per worker before the first request. <a href="../reference/set_url_base.html#listmonk.set_url_base" class="gdls-link gdls-code">set_url_base()</a> has no twin because it makes no request.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> contextlib <span class="im">import</span> asynccontextmanager</span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> httpx2</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> listmonk.errors <span class="im">import</span> OperationNotAllowedError, ValidationError</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastapi <span class="im">import</span> BackgroundTasks, FastAPI</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pydantic <span class="im">import</span> BaseModel</span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>log <span class="op">=</span> logging.getLogger(<span class="va">__name__</span>)</span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>NEWSLETTER <span class="op">=</span> <span class="dv">7</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>WELCOME_TEMPLATE <span class="op">=</span> <span class="dv">3</span>  <span class="co"># a 'tx' template</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>WELCOME_TEMPLATE <span class="op">=</span> <span class="dv">3</span>  <span class="co"># a 'tx' template</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> <span class="ex">connect</span>() <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="at">@asynccontextmanager</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> lifespan(app: FastAPI):</span>
 <span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    listmonk.set_url_base(os.environ[<span class="st">'LISTMONK_URL'</span>])</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    ok <span class="op">=</span> <span class="cf">await</span> listmonk.login_async(os.environ[<span class="st">'LISTMONK_USER'</span>], os.environ[<span class="st">'LISTMONK_TOKEN'</span>])</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> ok:</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>        log.warning(<span class="st">'Listmonk rejected the credentials or is unreachable; email is off until connect() succeeds.'</span>)</span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ok</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="cf">await</span> listmonk.login_async(os.environ[<span class="st">'LISTMONK_USER'</span>], os.environ[<span class="st">'LISTMONK_TOKEN'</span>]):</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>        log.warning(<span class="st">'Listmonk is unreachable or rejected the credentials; email is off.'</span>)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">yield</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> send_welcome(email: <span class="bu">str</span>, name: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="cf">await</span> listmonk.send_transactional_email_async(</span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>            email,</span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>            WELCOME_TEMPLATE,</span>
-<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>            subscriber_mode<span class="op">=</span><span class="st">'external'</span>,</span>
-<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>            template_data<span class="op">=</span>{<span class="st">'name'</span>: name},</span>
-<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>            content_type<span class="op">=</span><span class="st">'html'</span>,</span>
-<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>            timeout_config<span class="op">=</span>httpx2.Timeout(timeout<span class="op">=</span><span class="dv">5</span>),</span>
-<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> OperationNotAllowedError:</span>
-<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>        log.warning(<span class="st">'Listmonk is not connected; welcome email not sent.'</span>)</span>
-<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> (httpx2.HTTPError, ValidationError):</span>
-<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>        log.exception(<span class="st">'Welcome email failed.'</span>)</span>
-<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">False</span></span></code></pre></div>
-<p><a href="../reference/set_url_base.html#listmonk.set_url_base" class="gdls-link gdls-code">set_url_base()</a> has no twin because it makes no request. Connect in the lifespan handler, which runs once per worker before the first request:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> contextlib <span class="im">import</span> asynccontextmanager</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastapi <span class="im">import</span> BackgroundTasks, FastAPI</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pydantic <span class="im">import</span> BaseModel</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mail</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="at">@asynccontextmanager</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> lifespan(app: FastAPI):</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> mail.<span class="ex">connect</span>()</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">yield</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> FastAPI(lifespan<span class="op">=</span>lifespan)</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Signup(BaseModel):</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    email: <span class="bu">str</span></span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    name: <span class="bu">str</span></span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="at">@app.post</span>(<span class="st">'/signup'</span>)</span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> signup(form: Signup, background: BackgroundTasks):</span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> save_user(form.email, form.name)</span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    background.add_task(mail.send_welcome, form.email, form.name)</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">'ok'</span>: <span class="va">True</span>}</span></code></pre></div>
-<p><code>BackgroundTasks</code> suits email well: the response goes out first, then FastAPI awaits <code>send_welcome()</code> on the event loop. The visitor never waits on Listmonk at all.</p>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> FastAPI(lifespan<span class="op">=</span>lifespan)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Signup(BaseModel):</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    email: <span class="bu">str</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    name: <span class="bu">str</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="at">@app.post</span>(<span class="st">'/signup'</span>)</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> signup(form: Signup, background: BackgroundTasks):</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> save_user(form.email, form.name)  <span class="co"># your own code</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    background.add_task(</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>        listmonk.send_transactional_email_async,</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>        form.email,</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>        WELCOME_TEMPLATE,</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>        subscriber_mode<span class="op">=</span><span class="st">'external'</span>,</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>        template_data<span class="op">=</span>{<span class="st">'name'</span>: form.name},</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>        content_type<span class="op">=</span><span class="st">'html'</span>,</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">'ok'</span>: <span class="va">True</span>}</span></code></pre></div>
+<p><code>BackgroundTasks</code> suits email well: the response goes out first, then FastAPI awaits the send on the event loop. The visitor never waits on Listmonk at all, and if the send fails, the server logs the exception after the signup has already succeeded.</p>
 </section>
 <section id="call-it-from-async-views" class="level1">
 <h1>Call it from async views</h1>
 <p>When an async view needs the answer from Listmonk, not just to fire off an email, await the <code>_async</code> twin of the call. The event loop keeps serving other requests while Listmonk answers:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mail</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">'/account/newsletter'</span>)</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> newsletter_status(email: <span class="bu">str</span>):</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    sub <span class="op">=</span> <span class="cf">await</span> listmonk.subscriber_by_email_async(email)</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    on_list <span class="op">=</span> (</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        sub <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        <span class="kw">and</span> sub.status <span class="op">==</span> <span class="st">'enabled'</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>        <span class="kw">and</span> <span class="bu">any</span>(lst[<span class="st">'id'</span>] <span class="op">==</span> mail.NEWSLETTER <span class="kw">and</span> lst.get(<span class="st">'subscription_status'</span>) <span class="op">!=</span> <span class="st">'unsubscribed'</span> <span class="cf">for</span> lst <span class="kw">in</span> sub.lists)</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">'subscribed'</span>: on_list}</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>NEWSLETTER <span class="op">=</span> <span class="dv">7</span>  <span class="co"># your list's ID</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">'/account/newsletter'</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> newsletter_status(email: <span class="bu">str</span>):</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    sub <span class="op">=</span> <span class="cf">await</span> listmonk.subscriber_by_email_async(email)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    on_list <span class="op">=</span> (</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        sub <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        <span class="kw">and</span> sub.status <span class="op">==</span> <span class="st">'enabled'</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        <span class="kw">and</span> <span class="bu">any</span>(lst[<span class="st">'id'</span>] <span class="op">==</span> NEWSLETTER <span class="kw">and</span> lst.get(<span class="st">'subscription_status'</span>) <span class="op">!=</span> <span class="st">'unsubscribed'</span> <span class="cf">for</span> lst <span class="kw">in</span> sub.lists)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">'subscribed'</span>: on_list}</span></code></pre></div>
 <p>Someone who unsubscribed keeps their row in <code>sub.lists</code>, marked <code>unsubscribed</code>, and a blocked subscriber is no longer <code>enabled</code>, which is why the check looks at both.</p>
 <p>The twins work in any async framework: FastAPI, Starlette, Quart, Litestar, or an async Django view. <a href="../user-guide/async.html">Async</a> lists them and covers running several calls side by side.</p>
 <p>A health endpoint is the same one-liner, awaited:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> httpx2</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">'/health/mail'</span>)</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> mail_health():</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">'listmonk'</span>: <span class="cf">await</span> listmonk.is_healthy_async(timeout_config<span class="op">=</span>httpx2.Timeout(timeout<span class="op">=</span><span class="dv">3</span>))}</span></code></pre></div>
-<p>If you have sync code of your own that calls <code>listmonk</code>, such as the sync <code>mail</code> module from the top of this page, <code>await asyncio.to_thread(mail.send_welcome, email, name)</code> runs it on a worker thread without blocking the loop. In FastAPI, a route declared with plain <code>def</code> instead of <code>async def</code> runs in the threadpool too, so the sync functions are fine inside it.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> httpx2</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">'/health/mail'</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> mail_health():</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">'listmonk'</span>: <span class="cf">await</span> listmonk.is_healthy_async(timeout_config<span class="op">=</span>httpx2.Timeout(timeout<span class="op">=</span><span class="dv">3</span>))}</span></code></pre></div>
+<p>If you have sync code of your own that calls <code>listmonk</code>, such as a helper shared with a sync app, <code>await asyncio.to_thread(send_welcome, email, name)</code> runs it on a worker thread without blocking the loop. In FastAPI, a route declared with plain <code>def</code> instead of <code>async def</code> runs in the threadpool too, so the sync functions are fine inside it.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -563,23 +537,68 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="django" class="level1">
 <h1>Django</h1>
 <p>Connect in your app’s <code>AppConfig.ready()</code>, which Django calls once per process after the app registry loads:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># myapp/apps.py</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> django.apps <span class="im">import</span> AppConfig</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># myapp/apps.py</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> django.apps <span class="im">import</span> AppConfig</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>log <span class="op">=</span> logging.getLogger(<span class="va">__name__</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> MyAppConfig(AppConfig):</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> <span class="st">'myapp'</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> ready(<span class="va">self</span>):</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        listmonk.set_url_base(os.environ[<span class="st">'LISTMONK_URL'</span>])</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> listmonk.login(os.environ[<span class="st">'LISTMONK_USER'</span>], os.environ[<span class="st">'LISTMONK_TOKEN'</span>]):</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>            log.warning(<span class="st">'Listmonk is unreachable or rejected the credentials; email is off.'</span>)</span></code></pre></div>
+<p>Two things to know about <code>ready()</code>. It runs for every <code>manage.py</code> command, including <code>migrate</code> and <code>shell</code>, so those make one call to Listmonk too; because a failed login is logged rather than raised, a down mail server will not block a migration. A missing <code>LISTMONK_URL</code> will, since <code>os.environ</code> raises <code>KeyError</code> for it; use <code>os.environ.get()</code> there if your management commands run without the mail settings. And under <code>runserver</code> the autoreloader runs it in two processes, which is harmless.</p>
+<p>Ordinary Django views are synchronous, so call <code>listmonk</code> directly, as in Flask. In an <code>async def</code> Django view, await the <code>_async</code> twins exactly as in the <a href="#call-it-from-async-views">async section</a>. A Django project usually has both kinds of view, and both kinds of call share one login, so logging in once in <code>ready()</code> with the sync <a href="../reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> covers the async views as well.</p>
+</section>
+<section id="give-listmonk-one-home-in-your-app" class="level1">
+<h1>Give Listmonk one home in your app</h1>
+<p>The examples above call <code>listmonk</code> right in the view to keep them short. Once more than a view or two talk to Listmonk, move those calls into one module of your own. Views then call <code>mail.send_welcome(email, name)</code>, and the template IDs, timeouts, and error handling live in one place instead of being repeated in every view:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># mail.py: the one place the app talks to Listmonk</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> MyAppConfig(AppConfig):</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> <span class="st">'myapp'</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> ready(<span class="va">self</span>):</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="im">from</span> myapp <span class="im">import</span> mail</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> httpx2</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> listmonk.errors <span class="im">import</span> ValidationError</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>log <span class="op">=</span> logging.getLogger(<span class="va">__name__</span>)</span>
 <span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        mail.<span class="ex">connect</span>()</span></code></pre></div>
-<p>Two things to know about <code>ready()</code>. It runs for every <code>manage.py</code> command, including <code>migrate</code> and <code>shell</code>, so those make one call to Listmonk too; because <code>connect()</code> logs a failed login rather than raising, a down mail server will not block a migration. A missing <code>LISTMONK_URL</code> will, since <code>connect()</code> raises <code>KeyError</code> for it; use <code>os.environ.get()</code> there if your management commands run without the mail settings. And under <code>runserver</code> the autoreloader runs it in two processes, which is harmless.</p>
-<p>Ordinary Django views are synchronous, so call <code>mail.send_welcome(...)</code> or <code>listmonk.*</code> directly, as in Flask. In an <code>async def</code> Django view, await the <code>_async</code> twins exactly as in the <a href="#call-it-from-async-views">async section</a>. A Django project usually has both kinds of view, and both kinds of call share one login, so connecting once in <code>ready()</code> with the sync <code>connect()</code> covers the async views as well.</p>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>WELCOME_TEMPLATE <span class="op">=</span> <span class="dv">3</span>  <span class="co"># a 'tx' template</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> <span class="ex">connect</span>() <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    listmonk.set_url_base(os.environ[<span class="st">'LISTMONK_URL'</span>])</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    ok <span class="op">=</span> listmonk.login(os.environ[<span class="st">'LISTMONK_USER'</span>], os.environ[<span class="st">'LISTMONK_TOKEN'</span>])</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> ok:</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>        log.warning(<span class="st">'Listmonk is unreachable or rejected the credentials; email is off.'</span>)</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ok</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> send_welcome(email: <span class="bu">str</span>, name: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> listmonk.send_transactional_email(</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>            email,</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>            WELCOME_TEMPLATE,</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>            subscriber_mode<span class="op">=</span><span class="st">'external'</span>,</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>            template_data<span class="op">=</span>{<span class="st">'name'</span>: name},</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>            content_type<span class="op">=</span><span class="st">'html'</span>,</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>            timeout_config<span class="op">=</span>httpx2.Timeout(timeout<span class="op">=</span><span class="dv">5</span>),</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> (httpx2.HTTPError, ValidationError):</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>        log.exception(<span class="st">'Welcome email failed.'</span>)</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">False</span></span></code></pre></div>
+<p>Your startup hook calls <code>mail.connect()</code>, and your views call <code>mail.send_welcome(...)</code>. For an async app, write the same module with <code>async def</code> and the <code>_async</code> twins.</p>
 </section>
 <section id="several-workers-several-threads" class="level1">
 <h1>Several workers, several threads</h1>
-<p>The client’s state lives in module-level variables, one copy per process. Gunicorn, uvicorn, and the other servers start several worker processes, and each one imports your app and runs its own startup, so each logs in on its own. Nothing extra to do, as long as <code>connect()</code> runs at app creation rather than in some one-off script.</p>
+<p>The client’s state lives in module-level variables, one copy per process. Gunicorn, uvicorn, and the other servers start several worker processes, and each one imports your app and runs its own startup, so each logs in on its own. Nothing extra to do, as long as the login runs at app startup rather than in some one-off script.</p>
 <p>With Gunicorn’s <code>--preload</code>, the app is built once in the parent process and then forked, and the workers inherit the logged-in state. That is safe too: the client keeps no open connections to carry across a fork, since <a href="../user-guide/how-it-works.html#every-call-is-a-fresh-request">every call is a fresh request</a>.</p>
 <p>Threads share that one copy. Configure before the server starts its threads and leave it alone afterwards; reading it from many threads at once is fine, changing it from several at once is not. See <a href="../user-guide/how-it-works.html#one-module-one-instance">How it works</a>.</p>
 </section>
@@ -593,22 +612,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="testing-the-app" class="level1">
 <h1>Testing the app</h1>
-<p>Your app’s tests should not send email. The fake server on <a href="../user-guide/testing.html">Testing your integration</a> patches the httpx2 functions the client uses, and with the <a href="../user-guide/testing.html#faking-the-async-calls">async addition</a> the <code>AsyncClient</code> methods too, so it works for your views as well. One catch: building the app runs <code>mail.connect()</code>, which reads the environment and calls <a href="../reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> against the fake. With no response registered for the health endpoint that login fails and switches the fixture’s logged-in state back off. Skip <code>connect()</code> in tests, since the fixture has already put the client in its logged-in state:</p>
+<p>Your app’s tests should not send email. The fake server on <a href="../user-guide/testing.html">Testing your integration</a> patches the httpx2 functions the client uses, and with the <a href="../user-guide/testing.html#faking-the-async-calls">async addition</a> the <code>AsyncClient</code> methods too, so it works for your views as well. One catch: building the app logs in, which reads the environment and checks the credentials against the fake’s health endpoint. Set the variables and register a health response so that login succeeds:</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_signup_sends_welcome(fake_listmonk, monkeypatch):</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    monkeypatch.<span class="bu">setattr</span>(mail, <span class="st">'connect'</span>, <span class="kw">lambda</span>: <span class="va">True</span>)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    fake_listmonk.respond(<span class="st">'POST'</span>, <span class="st">'/api/tx'</span>, json<span class="op">=</span>{<span class="st">'data'</span>: <span class="va">True</span>})</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    client <span class="op">=</span> create_app().test_client()</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    client.post(<span class="st">'/signup'</span>, data<span class="op">=</span>{<span class="st">'email'</span>: <span class="st">'jane@example.com'</span>, <span class="st">'name'</span>: <span class="st">'Jane'</span>})</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    monkeypatch.setenv(<span class="st">'LISTMONK_URL'</span>, <span class="st">'https://listmonk.test'</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    monkeypatch.setenv(<span class="st">'LISTMONK_USER'</span>, <span class="st">'api'</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    monkeypatch.setenv(<span class="st">'LISTMONK_TOKEN'</span>, <span class="st">'token'</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    fake_listmonk.respond(<span class="st">'GET'</span>, <span class="st">'/api/health'</span>, json<span class="op">=</span>{<span class="st">'data'</span>: <span class="va">True</span>})</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    fake_listmonk.respond(<span class="st">'POST'</span>, <span class="st">'/api/tx'</span>, json<span class="op">=</span>{<span class="st">'data'</span>: <span class="va">True</span>})</span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    sent <span class="op">=</span> <span class="bu">next</span>(r <span class="cf">for</span> r <span class="kw">in</span> fake_listmonk.requests <span class="cf">if</span> r[<span class="st">'path'</span>] <span class="op">==</span> <span class="st">'/api/tx'</span>)</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> sent[<span class="st">'json'</span>][<span class="st">'subscriber_email'</span>] <span class="op">==</span> <span class="st">'jane@example.com'</span></span></code></pre></div>
-<p>The same applies to FastAPI: patch <code>mail.connect</code> before entering <code>with TestClient(app)</code>, which runs the lifespan handler. The async <code>connect()</code> is awaited there, so replace it with an async function:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> connected() <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">True</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>monkeypatch.<span class="bu">setattr</span>(mail, <span class="st">'connect'</span>, connected)</span></code></pre></div>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    client <span class="op">=</span> create_app().test_client()</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    client.post(<span class="st">'/signup'</span>, data<span class="op">=</span>{<span class="st">'email'</span>: <span class="st">'jane@example.com'</span>, <span class="st">'name'</span>: <span class="st">'Jane'</span>})</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    sent <span class="op">=</span> <span class="bu">next</span>(r <span class="cf">for</span> r <span class="kw">in</span> fake_listmonk.requests <span class="cf">if</span> r[<span class="st">'path'</span>] <span class="op">==</span> <span class="st">'/api/tx'</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> sent[<span class="st">'json'</span>][<span class="st">'subscriber_email'</span>] <span class="op">==</span> <span class="st">'jane@example.com'</span></span></code></pre></div>
+<p>The same setup works for FastAPI. The lifespan handler runs when you enter <code>with TestClient(app)</code>, and with the async addition its <a href="../reference/login_async.html#listmonk.login_async" class="gdls-link gdls-code">login_async()</a> call reaches the fake too.</p>
 
 
 </section>

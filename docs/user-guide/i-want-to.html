@@ -340,7 +340,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Find the thing you are trying to do, and the table gives you the call that does it and the page that explains it. Calls are written without the <code>listmonk.</code> prefix to keep the rows short, and every one assumes your app has already <a href="../user-guide/web-apps.html#give-listmonk-one-home-in-your-app">connected at startup</a>. In async code, use the <code>_async</code> twin of each call, awaited: <code>await block_subscriber_async(sub)</code>.</p>
+<p>Find the thing you are trying to do, and the table gives you the call that does it and the page that explains it. Calls are written without the <code>listmonk.</code> prefix to keep the rows short, and every one assumes your app has already <a href="../user-guide/web-apps.html#connect-at-startup">connected at startup</a>. In async code, use the <code>_async</code> twin of each call, awaited: <code>await block_subscriber_async(sub)</code>.</p>
 <section id="people" class="level1">
 <h1>People</h1>
 <table class="caption-top table">
@@ -547,7 +547,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>Connect when my app starts</td>
 <td><code>set_url_base(url)</code>, then <code>login(user, token)</code>, and check that it returned <code>True</code></td>
-<td><a href="../user-guide/web-apps.html#give-listmonk-one-home-in-your-app">In your web app</a></td>
+<td><a href="../user-guide/web-apps.html#connect-at-startup">In your web app</a></td>
 </tr>
 <tr class="even">
 <td>Use it from an async view (FastAPI, Quart)</td>

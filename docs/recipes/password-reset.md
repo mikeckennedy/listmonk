@@ -20,4 +20,4 @@ def send_password_reset(email: str, reset_url: str) -> bool:
 
 Remember that in `fallback` mode the subscriber fields other than the email are empty when the lookup fails, so write the template to work with `{{ .Tx.Data.reset_url }}` and a generic greeting.
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](../user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](../user-guide/async.md).
+Like every recipe, this assumes your app [connected to Listmonk at startup](../user-guide/web-apps.md#connect-at-startup). In async code, await the `_async` twin of each call; see [Async](../user-guide/async.md).

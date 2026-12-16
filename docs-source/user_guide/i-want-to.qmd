@@ -3,7 +3,7 @@ title: I want to…
 description: "Everyday goals, in an app developer's words, mapped to the call that does each one and the page that explains it."
 ---
 
-Find the thing you are trying to do, and the table gives you the call that does it and the page that explains it. Calls are written without the `listmonk.` prefix to keep the rows short, and every one assumes your app has already [connected at startup](web-apps.qmd#give-listmonk-one-home-in-your-app). In async code, use the `_async` twin of each call, awaited: `await block_subscriber_async(sub)`.
+Find the thing you are trying to do, and the table gives you the call that does it and the page that explains it. Calls are written without the `listmonk.` prefix to keep the rows short, and every one assumes your app has already [connected at startup](web-apps.qmd#connect-at-startup). In async code, use the `_async` twin of each call, awaited: `await block_subscriber_async(sub)`.
 
 ## People
 
@@ -54,7 +54,7 @@ Find the thing you are trying to do, and the table gives you the call that does 
 
 | I want to… | Call | Read more |
 | ---------- | ---- | --------- |
-| Connect when my app starts | `set_url_base(url)`, then `login(user, token)`, and check that it returned `True` | [In your web app](web-apps.qmd#give-listmonk-one-home-in-your-app) |
+| Connect when my app starts | `set_url_base(url)`, then `login(user, token)`, and check that it returned `True` | [In your web app](web-apps.qmd#connect-at-startup) |
 | Use it from an async view (FastAPI, Quart) | The `_async` twin of any call: `await subscriber_by_email_async(email)` | [Async](async.qmd) |
 | Run several calls at once | `await asyncio.gather(lists_async(), templates_async())` | [Async](async.qmd#running-calls-side-by-side) |
 | Send email without making the visitor wait | FastAPI's `background.add_task(...)`, or a task queue | [In your web app](web-apps.qmd#fastapi) |
