@@ -1,14 +1,14 @@
 ---
 name: listmonk
 description: >
-  Python client for a self-hosted Listmonk email server: subscribers, mailing lists, campaigns, templates, media, and transactional email, built on httpx2 and Pydantic. Use when adding listmonk to a Python app, writing code that calls listmonk.* functions, choosing between transactional subscriber modes or campaign status calls, or when a call raises OperationNotAllowedError, httpx2.HTTPStatusError (403 Forbidden, 400 No known subscribers to test), or listmonk.errors.ValidationError.
+  Python client for a self-hosted Listmonk email server: subscribers, mailing lists, campaigns, templates, media, and transactional email, built on httpx2 and Pydantic. Use when adding listmonk to a Python app, writing code that calls listmonk.* functions or their awaitable *_async twins, choosing between transactional subscriber modes or campaign status calls, or when a call raises OperationNotAllowedError, httpx2.HTTPStatusError (403 Forbidden, 400 No known subscribers to test), or listmonk.errors.ValidationError.
 license: MIT
 compatibility: Requires Python >=3.10 and a reachable Listmonk instance with an API user.
 ---
 
 # listmonk
 
-`listmonk` wraps the subset of the Listmonk REST API that web apps need: subscribe and unsubscribe people, segment them into lists, send transactional email, and create, test, and send campaigns. It is a flat module with module-level auth state, not a client object. Failures come back six ways: `listmonk.errors.OperationNotAllowedError` when the client is not configured, `ValueError` for bad arguments and `TypeError` for an argument of the wrong type (both before any request is sent), `listmonk.errors.ListmonkFileNotFoundError` for a missing attachment file, `httpx2.HTTPStatusError` for any 4xx or 5xx response, and `listmonk.errors.ValidationError` for an empty or non-JSON body (and for a bad URL or empty credentials in `set_url_base()` and `login()`). Several calls report failure by returning `False` or `None` instead of raising (see Rules).
+`listmonk` wraps the subset of the Listmonk REST API that web apps need: subscribe and unsubscribe people, segment them into lists, send transactional email, and create, test, and send campaigns. It is a flat module with module-level auth state, not a client object. Every function that makes a request has an awaitable twin with an `_async` suffix. Failures come back six ways: `listmonk.errors.OperationNotAllowedError` when the client is not configured, `ValueError` for bad arguments and `TypeError` for an argument of the wrong type (both before any request is sent), `listmonk.errors.ListmonkFileNotFoundError` for a missing attachment file, `httpx2.HTTPStatusError` for any 4xx or 5xx response, and `listmonk.errors.ValidationError` for an empty or non-JSON body (and for a bad URL or empty credentials in `set_url_base()` and `login()`). Several calls report failure by returning `False` or `None` instead of raising (see Rules).
 
 ## Install
 
@@ -25,9 +25,12 @@ if not listmonk.login('api_user', 'token'):  # False means rejected OR unreachab
 
 sub = listmonk.create_subscriber('user@example.com', 'Jane Doe', list_ids={1}, pre_confirm=True)
 listmonk.send_transactional_email('user@example.com', template_id=3, template_data={'name': 'Jane'})
+
+# In async code, await the _async twin of any call; set_url_base() has no twin.
+sub = await listmonk.subscriber_by_email_async('user@example.com')
 ```
 
-In a test suite, patch the module-level `httpx2.get`, `httpx2.post`, `httpx2.put`, and `httpx2.delete` with a fake that returns `httpx2.Response` objects; the library calls those verbs directly, so there is no client to inject. Set `listmonk.impl.has_logged_in = True` and `listmonk.impl.url_base` in a fixture to skip the login round trip. In CI, keep real credentials out of the suite: the package's own tests run entirely against an in-memory fake.
+In a test suite, patch the module-level `httpx2.get`, `httpx2.post`, `httpx2.put`, and `httpx2.delete` with a fake that returns `httpx2.Response` objects; the library calls those verbs directly, so there is no client to inject. The `_async` twins open a short-lived `httpx2.AsyncClient` per call and use its `get`/`post`/`put`/`delete` methods, so patch those four on the class with `async def` fakes too. Set `listmonk.impl.has_logged_in = True` and `listmonk.impl.url_base` in a fixture to skip the login round trip. In CI, keep real credentials out of the suite: the package's own tests run entirely against an in-memory fake.
 
 ## Rules
 
@@ -49,7 +52,7 @@ In a test suite, patch the module-level `httpx2.get`, `httpx2.post`, `httpx2.put
 - Custom email headers are a list of single-entry dicts, `[{'X-Priority': '1'}]`, never one dict.
 - `create_subscriber()` lowercases and strips the email and always creates the subscriber as `enabled`. `update_subscriber()` sends the whole record, recomputes list membership as existing minus `remove_from_lists` plus `add_to_lists`, confirms `unconfirmed` subscriptions but leaves `unsubscribed` ones unsubscribed (even for lists in `add_to_lists`), and keeps the subscriber's current status unless you pass `status=`.
 - Emails are unique. `create_subscriber()` with a known email raises `httpx2.HTTPStatusError` (409), so look the person up first. Changing `sub.email` to an address another subscriber has makes `update_subscriber()` raise `httpx2.HTTPStatusError` (a 500 on current Listmonk), so first check that `subscriber_by_email(new_email)` is `None` or the same subscriber.
-- Every call is synchronous and blocks until Listmonk answers or a timeout trips (10-second timeouts by default). In an `async def` view, never call `listmonk.*` directly: use `await asyncio.to_thread(listmonk.fn, *args)`, a plain `def` route in FastAPI (run in its threadpool), or FastAPI `BackgroundTasks` for fire-and-forget email.
+- Every function that makes a request has an awaitable twin named `<name>_async` with the same parameters, return value, and errors (`await listmonk.subscriber_by_email_async(email)`). Only `set_url_base()`, `get_base_url()`, and `campaign_admin_url()` have no twin; they make no request. The sync functions block until Listmonk answers or a timeout trips (10 seconds by default), so in an `async def` view always use the `_async` twin, never the sync function. The twins share the module-level login state, so one `login()` or `login_async()` serves both. Use `asyncio.gather()` for independent calls, with a semaphore to cap concurrency on bulk sends.
 - Auth is module-level global state: one Listmonk instance per process, and credential changes are not thread-safe.
 
 ## Decision table
@@ -77,6 +80,8 @@ In a test suite, patch the module-level `httpx2.get`, `httpx2.post`, `httpx2.put
 | Stop a sending campaign | `pause_campaign(id)` to resume later, `cancel_campaign(id)` for good |
 | Slow or self-hosted server | `timeout_config=httpx2.Timeout(timeout=60)` on any call |
 | Corporate CA on the server | `SSL_CERT_FILE=/path/ca.pem` or `SSL_CERT_DIR=` in the environment |
+| Call from an async view or task | `await fn_async(...)`, e.g. `await listmonk.lists_async()`; never the sync function |
+| Several independent calls at once | `await asyncio.gather(listmonk.lists_async(), listmonk.templates_async())` |
 
 ## API
 
@@ -92,6 +97,7 @@ In a test suite, patch the module-level `httpx2.get`, `httpx2.post`, `httpx2.put
 - `campaigns(timeout_config=None, *, query=None, statuses=None, tags=None, include_body=True) -> list[Campaign]`, `campaign_by_id(id) -> Campaign | None`, `campaign_admin_url(campaign_id) -> str`, `campaign_preview_by_id(id) -> CampaignPreview`, `create_campaign(name, subject, list_ids={1}, from_email=None, campaign_type=None, content_type=None, body=None, alt_body=None, send_at=None, messenger=None, template_id=None, tags=None, headers=None, media_ids=None) -> Campaign`, `update_campaign(campaign, media_ids=None) -> Campaign | None`, `delete_campaign(id) -> bool`. `template_id=None` means the server's default template.
 - `test_campaign(campaign_id, emails) -> bool`, `set_campaign_status(campaign_id, status: CampaignStatuses) -> Campaign | None`, `start_campaign(id)`, `pause_campaign(id)`, `cancel_campaign(id)`.
 - `templates() -> list[Template]`, `template_by_id(id) -> Template | None`, `template_by_name(name) -> Template | None`, `template_preview_by_id(id) -> TemplatePreview`, `create_template(name, body, type=None, is_default=None, subject=None) -> Template` (`type` is `'campaign'` or `'tx'`), `update_template(template) -> Template | None` (does not touch `is_default`), `set_default_template(id) -> bool`, `delete_template(id) -> bool`.
+- Async: `<name>_async(...)`, a coroutine with the same signature, for every function above except `set_url_base`, `get_base_url`, and `campaign_admin_url`.
 - `models`: `MailingList`, `Subscriber`, `Campaign`, `Template`, `Media`, the enums `SubscriberStatuses` and `CampaignStatuses`, and the request payloads `CreateSubscriberModel`, `CreateCampaignModel`, `UpdateCampaignModel`, `CreateTemplateModel`. `errors`: `ValidationError`, `OperationNotAllowedError` (a `ValidationError` subclass), `ListmonkFileNotFoundError` (a `FileNotFoundError` subclass).
 
 ## Reading a failure
@@ -106,8 +112,9 @@ The `query=` in the URL means a SQL-filtered lookup, so the 403 is the missing `
 
 - Documentation: <https://mkennedy.codes/docs/listmonk/>
 - API reference: <https://mkennedy.codes/docs/listmonk/reference/> (append `.md` instead of `.html` to any page for plain Markdown)
-- User guide: <https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html> (getting started, I want to… goal index, a tour, web apps, subscribers, lists, transactional email, campaigns, templates, testing, how it works)
+- User guide: <https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html> (getting started, I want to… goal index, a tour, web apps, async, subscribers, lists, transactional email, campaigns, templates, testing, how it works)
 - In your web app (Flask, FastAPI, Django, async views): <https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html>
+- Async (the `_async` twins, FastAPI, running calls side by side, testing): <https://mkennedy.codes/docs/listmonk/user-guide/async.html>
 - I want to… (goals mapped to calls): <https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html>
 - Errors and troubleshooting: <https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html>
 - Recipes, one page each (signup form, unsubscribe link, receipt with PDF, password reset, user sync, newsletter, health check): <https://mkennedy.codes/docs/listmonk/recipes/>

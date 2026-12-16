@@ -25,7 +25,14 @@ listmonk.send_transactional_email('jane@example.com', template_id=3, template_da
 listmonk.block_subscriber(jane)
 ```
 
-🔀 Async is planned but not yet implemented. With httpx2 underneath, it should be a small step when the time comes. Until then, the [web app guide](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html) shows how to call it from async views without blocking the event loop.
+🔀 Writing async code? Every call that talks to Listmonk has an awaitable twin with an `_async` suffix, taking the same arguments and returning the same models. One login serves both.
+
+``` python
+jane = await listmonk.subscriber_by_email_async('jane@example.com')
+await listmonk.block_subscriber_async(jane)
+```
+
+The [async guide](https://mkennedy.codes/docs/listmonk/user-guide/async.html) covers FastAPI and friends, running calls side by side, and testing.
 
 ### Installation
 
@@ -60,6 +67,7 @@ It needs Python 3.10 or newer. You need two things from your Listmonk instance: 
 - 📎 Upload media and attach files to campaigns.
 - 🎨 Find, edit, and create templates to control the overall look and feel of campaigns.
 - 🗂️ Create, edit and delete lists.
+- ⚡ **Async support**: every network call has an awaitable `_async` twin ([subscribers_async()](./reference/subscribers_async.md#listmonk.subscribers_async), [send_transactional_email_async()](./reference/send_transactional_email_async.md#listmonk.send_transactional_email_async), …).
 - ✅ Fully type annotated and ships `py.typed`, so ty, mypy, and pyright type checking works out of the box.
 
 ### When something goes wrong

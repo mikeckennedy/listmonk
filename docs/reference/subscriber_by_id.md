@@ -4,7 +4,7 @@ Retrieve a single subscriber by their numeric Listmonk ID (e.g. 201).
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L403-L445)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L641-L683)
 
 ``` python
 subscriber_by_id(

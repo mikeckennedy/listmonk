@@ -9,7 +9,8 @@
 - [Getting started](https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html): Install the client, create a Listmonk API user, connect, and make your first call.
 - [I want to…](https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html): Everyday goals, in an app developer's words, mapped to the call that does each one and the page that explains it.
 - [A tour with Jane](https://mkennedy.codes/docs/listmonk/user-guide/tour.html): Follow one subscriber from signup to goodbye in seven short scenes that touch each part of the library.
-- [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html): Where the Listmonk calls go in Flask, FastAPI, and Django, and how to call the sync client from async views.
+- [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html): Where the Listmonk calls go in Flask, FastAPI, and Django, and how to call the client from async views without blocking the event loop.
+- [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html): Every call that talks to Listmonk has an awaitable _async twin, for FastAPI, Quart, Litestar, async Django views, and scripts that run calls side by side.
 - [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html): Create, find, update, pause, unsubscribe, and delete subscribers, and query them by custom attributes.
 - [Lists and segmentation](https://mkennedy.codes/docs/listmonk/user-guide/lists.html): Create and reshape lists, manage membership in bulk, and handle single and double opt-in.
 - [Transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html): Send password resets, receipts, and invitations, with data and attachments, including to people who are not subscribers.
@@ -37,72 +38,114 @@
 - [set_url_base](https://mkennedy.codes/docs/listmonk/reference/set_url_base.html): Set the base URL of your Listmonk instance for all subsequent calls
 - [get_base_url](https://mkennedy.codes/docs/listmonk/reference/get_base_url.html): Return the configured base URL of your Listmonk instance
 - [login](https://mkennedy.codes/docs/listmonk/reference/login.html): Log into Listmonk and cache the credentials for the life of your app
+- [login_async](https://mkennedy.codes/docs/listmonk/reference/login_async.html): Log into Listmonk and cache the credentials for the life of your app
 - [verify_login](https://mkennedy.codes/docs/listmonk/reference/verify_login.html): Verify that the stored login credentials are still valid at the server
+- [verify_login_async](https://mkennedy.codes/docs/listmonk/reference/verify_login_async.html): Verify that the stored login credentials are still valid at the server
 - [is_healthy](https://mkennedy.codes/docs/listmonk/reference/is_healthy.html): Check whether the server is reachable and the stored credentials are valid
+- [is_healthy_async](https://mkennedy.codes/docs/listmonk/reference/is_healthy_async.html): Check whether the server is reachable and the stored credentials are valid
 
 #### Mailing Lists
 > Read and manage mailing lists.
 
 - [lists](https://mkennedy.codes/docs/listmonk/reference/lists.html): Get all mailing lists on the server
+- [lists_async](https://mkennedy.codes/docs/listmonk/reference/lists_async.html): Get all mailing lists on the server
 - [list_by_id](https://mkennedy.codes/docs/listmonk/reference/list_by_id.html): Get the full details of a single mailing list by its ID
+- [list_by_id_async](https://mkennedy.codes/docs/listmonk/reference/list_by_id_async.html): Get the full details of a single mailing list by its ID
 - [create_list](https://mkennedy.codes/docs/listmonk/reference/create_list.html): Create a new mailing list on the server
+- [create_list_async](https://mkennedy.codes/docs/listmonk/reference/create_list_async.html): Create a new mailing list on the server
 - [update_list](https://mkennedy.codes/docs/listmonk/reference/update_list.html): Update an existing mailing list on the server
+- [update_list_async](https://mkennedy.codes/docs/listmonk/reference/update_list_async.html): Update an existing mailing list on the server
 - [delete_list](https://mkennedy.codes/docs/listmonk/reference/delete_list.html): Delete a mailing list by its ID
+- [delete_list_async](https://mkennedy.codes/docs/listmonk/reference/delete_list_async.html): Delete a mailing list by its ID
 
 #### Subscribers
 > Create, query, update, and manage the status of subscribers.
 
 - [subscribers](https://mkennedy.codes/docs/listmonk/reference/subscribers.html): Get the list of subscribers matching the given criteria, or all subscribers if no criteria are given
+- [subscribers_async](https://mkennedy.codes/docs/listmonk/reference/subscribers_async.html): Get the list of subscribers matching the given criteria, or all subscribers if no criteria are given
 - [subscriber_by_email](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_email.html): Retrieve a single subscriber by their email address (e.g. "some_user@talkpython.fm")
+- [subscriber_by_email_async](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_email_async.html): Retrieve a single subscriber by their email address (e.g. "some_user@talkpython.fm")
 - [subscriber_by_id](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_id.html): Retrieve a single subscriber by their numeric Listmonk ID (e.g. 201)
+- [subscriber_by_id_async](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_id_async.html): Retrieve a single subscriber by their numeric Listmonk ID (e.g. 201)
 - [subscriber_by_uuid](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_uuid.html): Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740a8cd6a7ed")
+- [subscriber_by_uuid_async](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_uuid_async.html): Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740a8cd6a7ed")
 - [create_subscriber](https://mkennedy.codes/docs/listmonk/reference/create_subscriber.html): Create a new subscriber on the Listmonk server
+- [create_subscriber_async](https://mkennedy.codes/docs/listmonk/reference/create_subscriber_async.html): Create a new subscriber on the Listmonk server
 - [update_subscriber](https://mkennedy.codes/docs/listmonk/reference/update_subscriber.html): Update many aspects of a subscriber: email and name, custom attribute data, list membership, and status
+- [update_subscriber_async](https://mkennedy.codes/docs/listmonk/reference/update_subscriber_async.html): Update many aspects of a subscriber: email and name, custom attribute data, list membership, and status
 - [add_subscribers_to_lists](https://mkennedy.codes/docs/listmonk/reference/add_subscribers_to_lists.html): Add a number of subscribers to a number of lists in a single bulk operation
+- [add_subscribers_to_lists_async](https://mkennedy.codes/docs/listmonk/reference/add_subscribers_to_lists_async.html): Add a number of subscribers to a number of lists in a single bulk operation
 - [enable_subscriber](https://mkennedy.codes/docs/listmonk/reference/enable_subscriber.html): Set a subscriber's global status to enabled
+- [enable_subscriber_async](https://mkennedy.codes/docs/listmonk/reference/enable_subscriber_async.html): Set a subscriber's global status to enabled
 - [disable_subscriber](https://mkennedy.codes/docs/listmonk/reference/disable_subscriber.html): Set a subscriber's status to disabled, pausing their subscription so they will not receive campaigns
+- [disable_subscriber_async](https://mkennedy.codes/docs/listmonk/reference/disable_subscriber_async.html): Set a subscriber's status to disabled, pausing their subscription so they will not receive campaigns
 - [block_subscriber](https://mkennedy.codes/docs/listmonk/reference/block_subscriber.html): Add a subscriber to the blocklist, effectively unsubscribing them so they will not receive any mail
+- [block_subscriber_async](https://mkennedy.codes/docs/listmonk/reference/block_subscriber_async.html): Add a subscriber to the blocklist, effectively unsubscribing them so they will not receive any mail
 - [unblock_subscriber](https://mkennedy.codes/docs/listmonk/reference/unblock_subscriber.html): Reverse block_subscriber(): enable the subscriber and confirm their list subscriptions
+- [unblock_subscriber_async](https://mkennedy.codes/docs/listmonk/reference/unblock_subscriber_async.html): Reverse block_subscriber_async(): enable the subscriber and confirm their list subscriptions
 - [confirm_optin](https://mkennedy.codes/docs/listmonk/reference/confirm_optin.html): Confirm a subscriber's opt-in to a list via the API
+- [confirm_optin_async](https://mkennedy.codes/docs/listmonk/reference/confirm_optin_async.html): Confirm a subscriber's opt-in to a list via the API
 - [delete_subscriber](https://mkennedy.codes/docs/listmonk/reference/delete_subscriber.html): Completely delete a subscriber from your system (as if they were never there)
+- [delete_subscriber_async](https://mkennedy.codes/docs/listmonk/reference/delete_subscriber_async.html): Completely delete a subscriber from your system (as if they were never there)
 
 #### Campaigns
 > Create, preview, update, test, send, and delete email campaigns.
 
 - [campaigns](https://mkennedy.codes/docs/listmonk/reference/campaigns.html): Get the campaigns on the server, optionally filtered on the server side
+- [campaigns_async](https://mkennedy.codes/docs/listmonk/reference/campaigns_async.html): Get the campaigns on the server, optionally filtered on the server side
 - [campaign_by_id](https://mkennedy.codes/docs/listmonk/reference/campaign_by_id.html): Get the full details of a campaign with the given ID
+- [campaign_by_id_async](https://mkennedy.codes/docs/listmonk/reference/campaign_by_id_async.html): Get the full details of a campaign with the given ID
 - [campaign_admin_url](https://mkennedy.codes/docs/listmonk/reference/campaign_admin_url.html): Build the link to a campaign's page in the Listmonk admin UI
 - [campaign_preview_by_id](https://mkennedy.codes/docs/listmonk/reference/campaign_preview_by_id.html): Get the rendered preview of a campaign with the given ID
+- [campaign_preview_by_id_async](https://mkennedy.codes/docs/listmonk/reference/campaign_preview_by_id_async.html): Get the rendered preview of a campaign with the given ID
 - [create_campaign](https://mkennedy.codes/docs/listmonk/reference/create_campaign.html): Create a new campaign with the given parameters
+- [create_campaign_async](https://mkennedy.codes/docs/listmonk/reference/create_campaign_async.html): Create a new campaign with the given parameters
 - [update_campaign](https://mkennedy.codes/docs/listmonk/reference/update_campaign.html): Update an existing campaign with the provided campaign information
+- [update_campaign_async](https://mkennedy.codes/docs/listmonk/reference/update_campaign_async.html): Update an existing campaign with the provided campaign information
 - [test_campaign](https://mkennedy.codes/docs/listmonk/reference/test_campaign.html): Send a one-off test copy of a campaign to specific addresses
+- [test_campaign_async](https://mkennedy.codes/docs/listmonk/reference/test_campaign_async.html): Send a one-off test copy of a campaign to specific addresses
 - [set_campaign_status](https://mkennedy.codes/docs/listmonk/reference/set_campaign_status.html): Move a campaign to a new lifecycle status
+- [set_campaign_status_async](https://mkennedy.codes/docs/listmonk/reference/set_campaign_status_async.html): Move a campaign to a new lifecycle status
 - [start_campaign](https://mkennedy.codes/docs/listmonk/reference/start_campaign.html): Start sending a campaign
+- [start_campaign_async](https://mkennedy.codes/docs/listmonk/reference/start_campaign_async.html): Start sending a campaign
 - [pause_campaign](https://mkennedy.codes/docs/listmonk/reference/pause_campaign.html): Pause a campaign that is currently sending
+- [pause_campaign_async](https://mkennedy.codes/docs/listmonk/reference/pause_campaign_async.html): Pause a campaign that is currently sending
 - [cancel_campaign](https://mkennedy.codes/docs/listmonk/reference/cancel_campaign.html): Stop a campaign for good
+- [cancel_campaign_async](https://mkennedy.codes/docs/listmonk/reference/cancel_campaign_async.html): Stop a campaign for good
 - [delete_campaign](https://mkennedy.codes/docs/listmonk/reference/delete_campaign.html): Completely delete a campaign from your system
+- [delete_campaign_async](https://mkennedy.codes/docs/listmonk/reference/delete_campaign_async.html): Completely delete a campaign from your system
 
 #### Media
 > Upload files to the media library to attach to campaigns.
 
 - [upload_media](https://mkennedy.codes/docs/listmonk/reference/upload_media.html): Upload a file to the Listmonk media library
+- [upload_media_async](https://mkennedy.codes/docs/listmonk/reference/upload_media_async.html): Upload a file to the Listmonk media library
 
 #### Templates
 > Manage email templates and set the default.
 
 - [templates](https://mkennedy.codes/docs/listmonk/reference/templates.html): Retrieve all templates defined on the Listmonk instance
+- [templates_async](https://mkennedy.codes/docs/listmonk/reference/templates_async.html): Retrieve all templates defined on the Listmonk instance
 - [template_by_id](https://mkennedy.codes/docs/listmonk/reference/template_by_id.html): Retrieve a single template by its numeric ID
+- [template_by_id_async](https://mkennedy.codes/docs/listmonk/reference/template_by_id_async.html): Retrieve a single template by its numeric ID
 - [template_by_name](https://mkennedy.codes/docs/listmonk/reference/template_by_name.html): Retrieve a single template by its exact name
+- [template_by_name_async](https://mkennedy.codes/docs/listmonk/reference/template_by_name_async.html): Retrieve a single template by its exact name
 - [template_preview_by_id](https://mkennedy.codes/docs/listmonk/reference/template_preview_by_id.html): Render and return a preview of a template
+- [template_preview_by_id_async](https://mkennedy.codes/docs/listmonk/reference/template_preview_by_id_async.html): Render and return a preview of a template
 - [create_template](https://mkennedy.codes/docs/listmonk/reference/create_template.html): Create a new template on the Listmonk instance
+- [create_template_async](https://mkennedy.codes/docs/listmonk/reference/create_template_async.html): Create a new template on the Listmonk instance
 - [update_template](https://mkennedy.codes/docs/listmonk/reference/update_template.html): Update an existing template on the Listmonk instance
+- [update_template_async](https://mkennedy.codes/docs/listmonk/reference/update_template_async.html): Update an existing template on the Listmonk instance
 - [set_default_template](https://mkennedy.codes/docs/listmonk/reference/set_default_template.html): Mark the given template as the default for its type
+- [set_default_template_async](https://mkennedy.codes/docs/listmonk/reference/set_default_template_async.html): Mark the given template as the default for its type
 - [delete_template](https://mkennedy.codes/docs/listmonk/reference/delete_template.html): Permanently delete a template from the Listmonk instance
+- [delete_template_async](https://mkennedy.codes/docs/listmonk/reference/delete_template_async.html): Permanently delete a template from the Listmonk instance
 
 #### Transactional Email
 > Send one-off transactional messages.
 
 - [send_transactional_email](https://mkennedy.codes/docs/listmonk/reference/send_transactional_email.html): Send a transactional email through Listmonk to one or more recipients
+- [send_transactional_email_async](https://mkennedy.codes/docs/listmonk/reference/send_transactional_email_async.html): Send a transactional email through Listmonk to one or more recipients
 
 #### Data Models
 > Pydantic models returned by and passed to the API functions.

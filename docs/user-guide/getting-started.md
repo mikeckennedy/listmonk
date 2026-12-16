@@ -56,11 +56,14 @@ print(sub.id, sub.status, [lst['id'] for lst in sub.lists])
 
 That is the shape of most work with this library: look something up, get a Pydantic model back (or `None` when there is no match), create or change it, and get the server's fresh copy back. The rest of the guide walks through each area.
 
+In async code, every call above has an awaitable twin with an `_async` suffix: `await listmonk.login_async(...)`, `await listmonk.subscriber_by_email_async(...)`, `await listmonk.create_subscriber_async(...)`. [set_url_base()](../reference/set_url_base.md#listmonk.set_url_base) makes no request and has no twin. [Async](async.md) has the details.
+
 ## Where to go next
 
 New to the library? [A tour with Jane](tour.md) follows one subscriber from signup to goodbye and touches each part of it in seven short scenes. Looking for one specific job? [I want to…](i-want-to.md) maps everyday goals to the call that does them. Or read by topic:
 
-- [In your web app](web-apps.md): where the calls go in Flask, FastAPI, and Django, and how to use the sync client from async views.
+- [In your web app](web-apps.md): where the calls go in Flask, FastAPI, and Django, and how to call it from async views.
+- [Async](async.md): the awaitable `_async` twin of every call, for async apps and for running calls side by side.
 - [Subscribers](subscribers.md): create, find, update, pause, unsubscribe, and delete people, and query them by custom attributes.
 - [Lists and segmentation](lists.md): create and reshape lists, bulk membership, and opt-in confirmation.
 - [Transactional email](transactional-email.md): password resets, receipts, and invites, including to people who are not subscribers.

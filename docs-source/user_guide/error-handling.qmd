@@ -5,6 +5,8 @@ description: "Which calls raise and which return False or None, and a fix for ea
 
 Bad news arrives in two shapes in this library. Some calls raise. Others hand you a `False` or a `None` and expect you to look. Knowing which shape a call uses is the difference between a `try/except` that works and one that never fires.
 
+Everything on this page holds for the [async twins](async.qmd) too: `subscriber_by_email_async()` raises and returns exactly what `subscriber_by_email()` does.
+
 ## Calls that raise
 
 Every data call checks the client state first and raises `listmonk.errors.OperationNotAllowedError` if [`set_url_base()`](../reference/set_url_base.qmd) or a successful [`login()`](../reference/login.qmd) has not happened yet.

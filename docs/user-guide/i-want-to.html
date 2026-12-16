@@ -216,6 +216,12 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">In your web app</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/async.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Async</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -334,7 +340,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Find the thing you are trying to do, and the table gives you the call that does it and the page that explains it. Calls are written without the <code>listmonk.</code> prefix to keep the rows short, and every one assumes your app has already <a href="../user-guide/web-apps.html#give-listmonk-one-home-in-your-app">connected at startup</a>.</p>
+<p>Find the thing you are trying to do, and the table gives you the call that does it and the page that explains it. Calls are written without the <code>listmonk.</code> prefix to keep the rows short, and every one assumes your app has already <a href="../user-guide/web-apps.html#give-listmonk-one-home-in-your-app">connected at startup</a>. In async code, use the <code>_async</code> twin of each call, awaited: <code>await block_subscriber_async(sub)</code>.</p>
 <section id="people" class="level1">
 <h1>People</h1>
 <table class="caption-top table">
@@ -545,45 +551,50 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td>Use it from an async view (FastAPI, Quart)</td>
-<td><code>await asyncio.to_thread(listmonk.subscriber_by_email, email)</code></td>
-<td><a href="../user-guide/web-apps.html#call-it-from-async-views">In your web app</a></td>
+<td>The <code>_async</code> twin of any call: <code>await subscriber_by_email_async(email)</code></td>
+<td><a href="../user-guide/async.html">Async</a></td>
 </tr>
 <tr class="odd">
+<td>Run several calls at once</td>
+<td><code>await asyncio.gather(lists_async(), templates_async())</code></td>
+<td><a href="../user-guide/async.html#running-calls-side-by-side">Async</a></td>
+</tr>
+<tr class="even">
 <td>Send email without making the visitor wait</td>
 <td>FastAPI’s <code>background.add_task(...)</code>, or a task queue</td>
 <td><a href="../user-guide/web-apps.html#fastapi">In your web app</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Check Listmonk is up from my <code>/health</code> endpoint</td>
 <td><code>is_healthy(timeout_config=httpx2.Timeout(timeout=3))</code></td>
 <td><a href="../user-guide/web-apps.html#a-health-check">In your web app</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Give a slow server more time</td>
 <td><code>timeout_config=httpx2.Timeout(timeout=60)</code> on any call</td>
 <td><a href="../user-guide/error-handling.html#timeouts">Errors</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Test my app without a real Listmonk</td>
-<td>Patch <code>httpx2.get</code>, <code>post</code>, <code>put</code>, and <code>delete</code> with a fake</td>
+<td>Patch <code>httpx2.get</code>, <code>post</code>, <code>put</code>, and <code>delete</code> with a fake (and the same methods on <code>httpx2.AsyncClient</code> for async code)</td>
 <td><a href="../user-guide/testing.html#a-fake-server-in-forty-lines">Testing</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Know which calls raise and which return <code>None</code> or <code>False</code></td>
 <td>See the table</td>
 <td><a href="../user-guide/error-handling.html#calls-that-return-a-value-instead">Errors</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Fix a 403 Forbidden when looking people up by email</td>
 <td>Give the API user’s role <code>subscribers:sql_query</code></td>
 <td><a href="../user-guide/error-handling.html#forbidden-403">Errors</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Fix an SSL certificate error (a corporate CA)</td>
 <td>Install the CA, or set <code>SSL_CERT_FILE=/path/ca.pem</code></td>
 <td><a href="../user-guide/error-handling.html#ssl-certificate-verification-failed">Errors</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Call a Listmonk endpoint this client doesn’t cover</td>
 <td>httpx2 with the same Basic auth, starting from <a href="../reference/get_base_url.html#listmonk.get_base_url" class="gdls-link gdls-code">get_base_url()</a></td>
 <td><a href="../user-guide/how-it-works.html#what-the-client-does-not-cover">How it works</a></td>

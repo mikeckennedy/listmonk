@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="The full listmonk client API: configuration, list/subscriber/campaign/template management, and transactional email.">
+<meta name="description" content="The full listmonk client API: configuration, list/subscriber/campaign/template management, and transactional email. Every call that makes a request has…">
 
 <title>API Reference | Listmonk</title>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Listmonk", "description": "Listmonk Email API Client for Python", "codeRepository": "https://github.com/mikeckennedy/listmonk", "license": "https://opensource.org/licenses/MIT", "url": "https://mkennedy.codes/docs/listmonk", "documentation": "https://mkennedy.codes/docs/listmonk", "programmingLanguage": {"@type": "ComputerLanguage", "name": "Python"}}</script>
@@ -110,11 +110,11 @@ ul.task-list li input[type="checkbox"] {
 
 
 <meta property="og:title" content="API Reference | Listmonk">
-<meta property="og:description" content="The full listmonk client API: configuration, list/subscriber/campaign/template management, and transactional email.">
+<meta property="og:description" content="The full listmonk client API: configuration, list/subscriber/campaign/template management, and transactional email. Every call that makes a request has…">
 <meta property="og:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta property="og:site_name" content="Listmonk">
 <meta name="twitter:title" content="API Reference | Listmonk">
-<meta name="twitter:description" content="The full listmonk client API: configuration, list/subscriber/campaign/template management, and transactional email.">
+<meta name="twitter:description" content="The full listmonk client API: configuration, list/subscriber/campaign/template management, and transactional email. Every call that makes a request has…">
 <meta name="twitter:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -237,7 +237,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <div class="doc-description">
-<p>The full listmonk client API: configuration, list/subscriber/campaign/template management, and transactional email.</p>
+<p>The full listmonk client API: configuration, list/subscriber/campaign/template management, and transactional email. Every call that makes a request has an awaitable _async twin, listed right after it.</p>
 </div>
 <section id="configuration-authentication" class="level2 doc-group">
 <h2 class="doc-group anchored" data-anchor-id="configuration-authentication">Configuration &amp; Authentication</h2>
@@ -257,11 +257,23 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Log into Listmonk and cache the credentials for the life of your app.</p>
 </dd>
+<dt><a href="../reference/login_async.html#listmonk.login_async" class="doc-function doc-label doc-label-async">login_async()</a></dt>
+<dd>
+<p>Log into Listmonk and cache the credentials for the life of your app.</p>
+</dd>
 <dt><a href="../reference/verify_login.html#listmonk.verify_login" class="doc-function doc-label doc-label-function">verify_login()</a></dt>
 <dd>
 <p>Verify that the stored login credentials are still valid at the server.</p>
 </dd>
+<dt><a href="../reference/verify_login_async.html#listmonk.verify_login_async" class="doc-function doc-label doc-label-async">verify_login_async()</a></dt>
+<dd>
+<p>Verify that the stored login credentials are still valid at the server.</p>
+</dd>
 <dt><a href="../reference/is_healthy.html#listmonk.is_healthy" class="doc-function doc-label doc-label-function">is_healthy()</a></dt>
+<dd>
+<p>Check whether the server is reachable and the stored credentials are valid.</p>
+</dd>
+<dt><a href="../reference/is_healthy_async.html#listmonk.is_healthy_async" class="doc-function doc-label doc-label-async">is_healthy_async()</a></dt>
 <dd>
 <p>Check whether the server is reachable and the stored credentials are valid.</p>
 </dd>
@@ -277,7 +289,15 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Get all mailing lists on the server.</p>
 </dd>
+<dt><a href="../reference/lists_async.html#listmonk.lists_async" class="doc-function doc-label doc-label-async">lists_async()</a></dt>
+<dd>
+<p>Get all mailing lists on the server.</p>
+</dd>
 <dt><a href="../reference/list_by_id.html#listmonk.list_by_id" class="doc-function doc-label doc-label-function">list_by_id()</a></dt>
+<dd>
+<p>Get the full details of a single mailing list by its ID.</p>
+</dd>
+<dt><a href="../reference/list_by_id_async.html#listmonk.list_by_id_async" class="doc-function doc-label doc-label-async">list_by_id_async()</a></dt>
 <dd>
 <p>Get the full details of a single mailing list by its ID.</p>
 </dd>
@@ -285,11 +305,23 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Create a new mailing list on the server.</p>
 </dd>
+<dt><a href="../reference/create_list_async.html#listmonk.create_list_async" class="doc-function doc-label doc-label-async">create_list_async()</a></dt>
+<dd>
+<p>Create a new mailing list on the server.</p>
+</dd>
 <dt><a href="../reference/update_list.html#listmonk.update_list" class="doc-function doc-label doc-label-function">update_list()</a></dt>
 <dd>
 <p>Update an existing mailing list on the server.</p>
 </dd>
+<dt><a href="../reference/update_list_async.html#listmonk.update_list_async" class="doc-function doc-label doc-label-async">update_list_async()</a></dt>
+<dd>
+<p>Update an existing mailing list on the server.</p>
+</dd>
 <dt><a href="../reference/delete_list.html#listmonk.delete_list" class="doc-function doc-label doc-label-function">delete_list()</a></dt>
+<dd>
+<p>Delete a mailing list by its ID.</p>
+</dd>
+<dt><a href="../reference/delete_list_async.html#listmonk.delete_list_async" class="doc-function doc-label doc-label-async">delete_list_async()</a></dt>
 <dd>
 <p>Delete a mailing list by its ID.</p>
 </dd>
@@ -305,7 +337,15 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Get the list of subscribers matching the given criteria, or all subscribers if no criteria are given.</p>
 </dd>
+<dt><a href="../reference/subscribers_async.html#listmonk.subscribers_async" class="doc-function doc-label doc-label-async">subscribers_async()</a></dt>
+<dd>
+<p>Get the list of subscribers matching the given criteria, or all subscribers if no criteria are given.</p>
+</dd>
 <dt><a href="../reference/subscriber_by_email.html#listmonk.subscriber_by_email" class="doc-function doc-label doc-label-function">subscriber_by_email()</a></dt>
+<dd>
+<p>Retrieve a single subscriber by their email address (e.g.&nbsp;“some_user@talkpython.fm”).</p>
+</dd>
+<dt><a href="../reference/subscriber_by_email_async.html#listmonk.subscriber_by_email_async" class="doc-function doc-label doc-label-async">subscriber_by_email_async()</a></dt>
 <dd>
 <p>Retrieve a single subscriber by their email address (e.g.&nbsp;“some_user@talkpython.fm”).</p>
 </dd>
@@ -313,7 +353,15 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Retrieve a single subscriber by their numeric Listmonk ID (e.g.&nbsp;201).</p>
 </dd>
+<dt><a href="../reference/subscriber_by_id_async.html#listmonk.subscriber_by_id_async" class="doc-function doc-label doc-label-async">subscriber_by_id_async()</a></dt>
+<dd>
+<p>Retrieve a single subscriber by their numeric Listmonk ID (e.g.&nbsp;201).</p>
+</dd>
 <dt><a href="../reference/subscriber_by_uuid.html#listmonk.subscriber_by_uuid" class="doc-function doc-label doc-label-function">subscriber_by_uuid()</a></dt>
+<dd>
+<p>Retrieve a single subscriber by their UUID (e.g.&nbsp;“c37786af-e6ab-4260-9b49-740a8cd6a7ed”).</p>
+</dd>
+<dt><a href="../reference/subscriber_by_uuid_async.html#listmonk.subscriber_by_uuid_async" class="doc-function doc-label doc-label-async">subscriber_by_uuid_async()</a></dt>
 <dd>
 <p>Retrieve a single subscriber by their UUID (e.g.&nbsp;“c37786af-e6ab-4260-9b49-740a8cd6a7ed”).</p>
 </dd>
@@ -321,7 +369,15 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Create a new subscriber on the Listmonk server.</p>
 </dd>
+<dt><a href="../reference/create_subscriber_async.html#listmonk.create_subscriber_async" class="doc-function doc-label doc-label-async">create_subscriber_async()</a></dt>
+<dd>
+<p>Create a new subscriber on the Listmonk server.</p>
+</dd>
 <dt><a href="../reference/update_subscriber.html#listmonk.update_subscriber" class="doc-function doc-label doc-label-function">update_subscriber()</a></dt>
+<dd>
+<p>Update many aspects of a subscriber: email and name, custom attribute data, list membership, and status.</p>
+</dd>
+<dt><a href="../reference/update_subscriber_async.html#listmonk.update_subscriber_async" class="doc-function doc-label doc-label-async">update_subscriber_async()</a></dt>
 <dd>
 <p>Update many aspects of a subscriber: email and name, custom attribute data, list membership, and status.</p>
 </dd>
@@ -329,7 +385,15 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Add a number of subscribers to a number of lists in a single bulk operation.</p>
 </dd>
+<dt><a href="../reference/add_subscribers_to_lists_async.html#listmonk.add_subscribers_to_lists_async" class="doc-function doc-label doc-label-async">add_subscribers_to_lists_async()</a></dt>
+<dd>
+<p>Add a number of subscribers to a number of lists in a single bulk operation.</p>
+</dd>
 <dt><a href="../reference/enable_subscriber.html#listmonk.enable_subscriber" class="doc-function doc-label doc-label-function">enable_subscriber()</a></dt>
+<dd>
+<p>Set a subscriber’s global status to enabled.</p>
+</dd>
+<dt><a href="../reference/enable_subscriber_async.html#listmonk.enable_subscriber_async" class="doc-function doc-label doc-label-async">enable_subscriber_async()</a></dt>
 <dd>
 <p>Set a subscriber’s global status to enabled.</p>
 </dd>
@@ -337,7 +401,15 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Set a subscriber’s status to disabled, pausing their subscription so they will not receive campaigns.</p>
 </dd>
+<dt><a href="../reference/disable_subscriber_async.html#listmonk.disable_subscriber_async" class="doc-function doc-label doc-label-async">disable_subscriber_async()</a></dt>
+<dd>
+<p>Set a subscriber’s status to disabled, pausing their subscription so they will not receive campaigns.</p>
+</dd>
 <dt><a href="../reference/block_subscriber.html#listmonk.block_subscriber" class="doc-function doc-label doc-label-function">block_subscriber()</a></dt>
+<dd>
+<p>Add a subscriber to the blocklist, effectively unsubscribing them so they will not receive any mail.</p>
+</dd>
+<dt><a href="../reference/block_subscriber_async.html#listmonk.block_subscriber_async" class="doc-function doc-label doc-label-async">block_subscriber_async()</a></dt>
 <dd>
 <p>Add a subscriber to the blocklist, effectively unsubscribing them so they will not receive any mail.</p>
 </dd>
@@ -345,11 +417,23 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Reverse block_subscriber(): enable the subscriber and confirm their list subscriptions.</p>
 </dd>
+<dt><a href="../reference/unblock_subscriber_async.html#listmonk.unblock_subscriber_async" class="doc-function doc-label doc-label-async">unblock_subscriber_async()</a></dt>
+<dd>
+<p>Reverse block_subscriber_async(): enable the subscriber and confirm their list subscriptions.</p>
+</dd>
 <dt><a href="../reference/confirm_optin.html#listmonk.confirm_optin" class="doc-function doc-label doc-label-function">confirm_optin()</a></dt>
 <dd>
 <p>Confirm a subscriber’s opt-in to a list via the API.</p>
 </dd>
+<dt><a href="../reference/confirm_optin_async.html#listmonk.confirm_optin_async" class="doc-function doc-label doc-label-async">confirm_optin_async()</a></dt>
+<dd>
+<p>Confirm a subscriber’s opt-in to a list via the API.</p>
+</dd>
 <dt><a href="../reference/delete_subscriber.html#listmonk.delete_subscriber" class="doc-function doc-label doc-label-function">delete_subscriber()</a></dt>
+<dd>
+<p>Completely delete a subscriber from your system (as if they were never there).</p>
+</dd>
+<dt><a href="../reference/delete_subscriber_async.html#listmonk.delete_subscriber_async" class="doc-function doc-label doc-label-async">delete_subscriber_async()</a></dt>
 <dd>
 <p>Completely delete a subscriber from your system (as if they were never there).</p>
 </dd>
@@ -365,7 +449,15 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Get the campaigns on the server, optionally filtered on the server side.</p>
 </dd>
+<dt><a href="../reference/campaigns_async.html#listmonk.campaigns_async" class="doc-function doc-label doc-label-async">campaigns_async()</a></dt>
+<dd>
+<p>Get the campaigns on the server, optionally filtered on the server side.</p>
+</dd>
 <dt><a href="../reference/campaign_by_id.html#listmonk.campaign_by_id" class="doc-function doc-label doc-label-function">campaign_by_id()</a></dt>
+<dd>
+<p>Get the full details of a campaign with the given ID.</p>
+</dd>
+<dt><a href="../reference/campaign_by_id_async.html#listmonk.campaign_by_id_async" class="doc-function doc-label doc-label-async">campaign_by_id_async()</a></dt>
 <dd>
 <p>Get the full details of a campaign with the given ID.</p>
 </dd>
@@ -377,7 +469,15 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Get the rendered preview of a campaign with the given ID.</p>
 </dd>
+<dt><a href="../reference/campaign_preview_by_id_async.html#listmonk.campaign_preview_by_id_async" class="doc-function doc-label doc-label-async">campaign_preview_by_id_async()</a></dt>
+<dd>
+<p>Get the rendered preview of a campaign with the given ID.</p>
+</dd>
 <dt><a href="../reference/create_campaign.html#listmonk.create_campaign" class="doc-function doc-label doc-label-function">create_campaign()</a></dt>
+<dd>
+<p>Create a new campaign with the given parameters.</p>
+</dd>
+<dt><a href="../reference/create_campaign_async.html#listmonk.create_campaign_async" class="doc-function doc-label doc-label-async">create_campaign_async()</a></dt>
 <dd>
 <p>Create a new campaign with the given parameters.</p>
 </dd>
@@ -385,7 +485,15 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Update an existing campaign with the provided campaign information.</p>
 </dd>
+<dt><a href="../reference/update_campaign_async.html#listmonk.update_campaign_async" class="doc-function doc-label doc-label-async">update_campaign_async()</a></dt>
+<dd>
+<p>Update an existing campaign with the provided campaign information.</p>
+</dd>
 <dt><a href="../reference/test_campaign.html#listmonk.test_campaign" class="doc-function doc-label doc-label-function">test_campaign()</a></dt>
+<dd>
+<p>Send a one-off test copy of a campaign to specific addresses.</p>
+</dd>
+<dt><a href="../reference/test_campaign_async.html#listmonk.test_campaign_async" class="doc-function doc-label doc-label-async">test_campaign_async()</a></dt>
 <dd>
 <p>Send a one-off test copy of a campaign to specific addresses.</p>
 </dd>
@@ -393,7 +501,15 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Move a campaign to a new lifecycle status.</p>
 </dd>
+<dt><a href="../reference/set_campaign_status_async.html#listmonk.set_campaign_status_async" class="doc-function doc-label doc-label-async">set_campaign_status_async()</a></dt>
+<dd>
+<p>Move a campaign to a new lifecycle status.</p>
+</dd>
 <dt><a href="../reference/start_campaign.html#listmonk.start_campaign" class="doc-function doc-label doc-label-function">start_campaign()</a></dt>
+<dd>
+<p>Start sending a campaign.</p>
+</dd>
+<dt><a href="../reference/start_campaign_async.html#listmonk.start_campaign_async" class="doc-function doc-label doc-label-async">start_campaign_async()</a></dt>
 <dd>
 <p>Start sending a campaign.</p>
 </dd>
@@ -401,11 +517,23 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Pause a campaign that is currently sending.</p>
 </dd>
+<dt><a href="../reference/pause_campaign_async.html#listmonk.pause_campaign_async" class="doc-function doc-label doc-label-async">pause_campaign_async()</a></dt>
+<dd>
+<p>Pause a campaign that is currently sending.</p>
+</dd>
 <dt><a href="../reference/cancel_campaign.html#listmonk.cancel_campaign" class="doc-function doc-label doc-label-function">cancel_campaign()</a></dt>
 <dd>
 <p>Stop a campaign for good.</p>
 </dd>
+<dt><a href="../reference/cancel_campaign_async.html#listmonk.cancel_campaign_async" class="doc-function doc-label doc-label-async">cancel_campaign_async()</a></dt>
+<dd>
+<p>Stop a campaign for good.</p>
+</dd>
 <dt><a href="../reference/delete_campaign.html#listmonk.delete_campaign" class="doc-function doc-label doc-label-function">delete_campaign()</a></dt>
+<dd>
+<p>Completely delete a campaign from your system.</p>
+</dd>
+<dt><a href="../reference/delete_campaign_async.html#listmonk.delete_campaign_async" class="doc-function doc-label doc-label-async">delete_campaign_async()</a></dt>
 <dd>
 <p>Completely delete a campaign from your system.</p>
 </dd>
@@ -421,6 +549,10 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Upload a file to the Listmonk media library.</p>
 </dd>
+<dt><a href="../reference/upload_media_async.html#listmonk.upload_media_async" class="doc-function doc-label doc-label-async">upload_media_async()</a></dt>
+<dd>
+<p>Upload a file to the Listmonk media library.</p>
+</dd>
 </dl>
 </section>
 <section id="templates" class="level2 doc-group">
@@ -433,7 +565,15 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Retrieve all templates defined on the Listmonk instance.</p>
 </dd>
+<dt><a href="../reference/templates_async.html#listmonk.templates_async" class="doc-function doc-label doc-label-async">templates_async()</a></dt>
+<dd>
+<p>Retrieve all templates defined on the Listmonk instance.</p>
+</dd>
 <dt><a href="../reference/template_by_id.html#listmonk.template_by_id" class="doc-function doc-label doc-label-function">template_by_id()</a></dt>
+<dd>
+<p>Retrieve a single template by its numeric ID.</p>
+</dd>
+<dt><a href="../reference/template_by_id_async.html#listmonk.template_by_id_async" class="doc-function doc-label doc-label-async">template_by_id_async()</a></dt>
 <dd>
 <p>Retrieve a single template by its numeric ID.</p>
 </dd>
@@ -441,7 +581,15 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Retrieve a single template by its exact name.</p>
 </dd>
+<dt><a href="../reference/template_by_name_async.html#listmonk.template_by_name_async" class="doc-function doc-label doc-label-async">template_by_name_async()</a></dt>
+<dd>
+<p>Retrieve a single template by its exact name.</p>
+</dd>
 <dt><a href="../reference/template_preview_by_id.html#listmonk.template_preview_by_id" class="doc-function doc-label doc-label-function">template_preview_by_id()</a></dt>
+<dd>
+<p>Render and return a preview of a template.</p>
+</dd>
+<dt><a href="../reference/template_preview_by_id_async.html#listmonk.template_preview_by_id_async" class="doc-function doc-label doc-label-async">template_preview_by_id_async()</a></dt>
 <dd>
 <p>Render and return a preview of a template.</p>
 </dd>
@@ -449,7 +597,15 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Create a new template on the Listmonk instance.</p>
 </dd>
+<dt><a href="../reference/create_template_async.html#listmonk.create_template_async" class="doc-function doc-label doc-label-async">create_template_async()</a></dt>
+<dd>
+<p>Create a new template on the Listmonk instance.</p>
+</dd>
 <dt><a href="../reference/update_template.html#listmonk.update_template" class="doc-function doc-label doc-label-function">update_template()</a></dt>
+<dd>
+<p>Update an existing template on the Listmonk instance.</p>
+</dd>
+<dt><a href="../reference/update_template_async.html#listmonk.update_template_async" class="doc-function doc-label doc-label-async">update_template_async()</a></dt>
 <dd>
 <p>Update an existing template on the Listmonk instance.</p>
 </dd>
@@ -457,7 +613,15 @@ ul.task-list li input[type="checkbox"] {
 <dd>
 <p>Mark the given template as the default for its type.</p>
 </dd>
+<dt><a href="../reference/set_default_template_async.html#listmonk.set_default_template_async" class="doc-function doc-label doc-label-async">set_default_template_async()</a></dt>
+<dd>
+<p>Mark the given template as the default for its type.</p>
+</dd>
 <dt><a href="../reference/delete_template.html#listmonk.delete_template" class="doc-function doc-label doc-label-function">delete_template()</a></dt>
+<dd>
+<p>Permanently delete a template from the Listmonk instance.</p>
+</dd>
+<dt><a href="../reference/delete_template_async.html#listmonk.delete_template_async" class="doc-function doc-label doc-label-async">delete_template_async()</a></dt>
 <dd>
 <p>Permanently delete a template from the Listmonk instance.</p>
 </dd>
@@ -470,6 +634,10 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <dl>
 <dt><a href="../reference/send_transactional_email.html#listmonk.send_transactional_email" class="doc-function doc-label doc-label-function">send_transactional_email()</a></dt>
+<dd>
+<p>Send a transactional email through Listmonk to one or more recipients.</p>
+</dd>
+<dt><a href="../reference/send_transactional_email_async.html#listmonk.send_transactional_email_async" class="doc-function doc-label doc-label-async">send_transactional_email_async()</a></dt>
 <dd>
 <p>Send a transactional email through Listmonk to one or more recipients.</p>
 </dd>

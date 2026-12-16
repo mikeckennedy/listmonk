@@ -4,7 +4,7 @@ Completely delete a subscriber from your system (as if they were never there).
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L589-L636)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L986-L1033)
 
 ``` python
 delete_subscriber(

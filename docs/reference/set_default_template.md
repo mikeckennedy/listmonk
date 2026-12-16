@@ -4,7 +4,7 @@ Mark the given template as the default for its type.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2315-L2351)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L4283-L4319)
 
 ``` python
 set_default_template(

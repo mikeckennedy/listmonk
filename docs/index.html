@@ -281,10 +281,13 @@ section.level2:first-of-type > h2:first-child,
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># ...and one day clicks unsubscribe.</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>listmonk.block_subscriber(jane)</span></code></pre></div>
-<p>🔀 Async is planned but not yet implemented. With httpx2 underneath, it should be a small step when the time comes. Until then, the <a href="https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html">web app guide</a> shows how to call it from async views without blocking the event loop.</p>
+<p>🔀 Writing async code? Every call that talks to Listmonk has an awaitable twin with an <code>_async</code> suffix, taking the same arguments and returning the same models. One login serves both.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>jane <span class="op">=</span> <span class="cf">await</span> listmonk.subscriber_by_email_async(<span class="st">'jane@example.com'</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> listmonk.block_subscriber_async(jane)</span></code></pre></div>
+<p>The <a href="https://mkennedy.codes/docs/listmonk/user-guide/async.html">async guide</a> covers FastAPI and friends, running calls side by side, and testing.</p>
 <section id="installation" class="level2">
 <h2 class="anchored" data-anchor-id="installation">Installation</h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install listmonk    <span class="co"># or: uv add listmonk</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install listmonk    <span class="co"># or: uv add listmonk</span></span></code></pre></div>
 <p>It needs Python 3.10 or newer. You need two things from your Listmonk instance: its address, and an API user. Recent Listmonk versions want you to create a dedicated API user with a token under Users rather than reusing your own login, and the role you give that user decides what the client is allowed to do. <a href="https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html">Getting started</a> walks through it.</p>
 </section>
 <section id="documentation" class="level2">
@@ -313,6 +316,7 @@ section.level2:first-of-type > h2:first-child,
 <li>📎 Upload media and attach files to campaigns.</li>
 <li>🎨 Find, edit, and create templates to control the overall look and feel of campaigns.</li>
 <li>🗂️ Create, edit and delete lists.</li>
+<li>⚡ <strong>Async support</strong>: every network call has an awaitable <code>_async</code> twin (<a href="./reference/subscribers_async.html#listmonk.subscribers_async" class="gdls-link gdls-code">subscribers_async()</a>, <a href="./reference/send_transactional_email_async.html#listmonk.send_transactional_email_async" class="gdls-link gdls-code">send_transactional_email_async()</a>, …).</li>
 <li>✅ Fully type annotated and ships <code>py.typed</code>, so ty, mypy, and pyright type checking works out of the box.</li>
 </ul>
 </section>

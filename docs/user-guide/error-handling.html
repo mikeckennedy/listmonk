@@ -251,6 +251,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">In your web app</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/async.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Async</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -376,6 +382,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Bad news arrives in two shapes in this library. Some calls raise. Others hand you a <code>False</code> or a <code>None</code> and expect you to look. Knowing which shape a call uses is the difference between a <code>try/except</code> that works and one that never fires.</p>
+<p>Everything on this page holds for the <a href="../user-guide/async.html">async twins</a> too: <a href="../reference/subscriber_by_email_async.html#listmonk.subscriber_by_email_async" class="gdls-link gdls-code">subscriber_by_email_async()</a> raises and returns exactly what <a href="../reference/subscriber_by_email.html#listmonk.subscriber_by_email" class="gdls-link gdls-code">subscriber_by_email()</a> does.</p>
 <section id="calls-that-raise" class="level1">
 <h1>Calls that raise</h1>
 <p>Every data call checks the client state first and raises <a href="../reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">listmonk.errors.OperationNotAllowedError</a> if <a href="../reference/set_url_base.html"><code>set_url_base()</code></a> or a successful <a href="../reference/login.html"><code>login()</code></a> has not happened yet.</p>

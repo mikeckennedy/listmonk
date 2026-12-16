@@ -4,7 +4,7 @@ Get all mailing lists on the server.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L194-L223)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L251-L280)
 
 ``` python
 lists(timeout_config=None)
