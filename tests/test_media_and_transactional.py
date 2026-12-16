@@ -5,18 +5,17 @@ import json
 import pytest
 from factories import media_json
 
-import listmonk
 from listmonk.errors import ListmonkFileNotFoundError
 
 pytestmark = pytest.mark.usefixtures('logged_in')
 
 
-def test_upload_media_from_a_path(fake_server, tmp_path):
+def test_upload_media_from_a_path(fake_server, tmp_path, api):
     logo = tmp_path / 'logo.png'
     logo.write_bytes(b'\x89PNG fake image bytes')
     fake_server.respond('POST', '/api/media', json={'data': media_json()})
 
-    media = listmonk.upload_media(logo)
+    media = api.upload_media(logo)
 
     assert media.id == 11
     assert media.uri == '/uploads/logo.png'
@@ -28,10 +27,10 @@ def test_upload_media_from_a_path(fake_server, tmp_path):
     assert 'Content-Type' not in fake_server.last_request.headers
 
 
-def test_upload_media_from_bytes_with_a_filename(fake_server):
+def test_upload_media_from_bytes_with_a_filename(fake_server, api):
     fake_server.respond('POST', '/api/media', json={'data': media_json(filename='chart.png')})
 
-    media = listmonk.upload_media(b'raw image bytes', filename='chart.png')
+    media = api.upload_media(b'raw image bytes', filename='chart.png')
 
     assert media.filename == 'chart.png'
     _, (sent_name, sent_bytes) = fake_server.last_request.files[0]
@@ -39,30 +38,28 @@ def test_upload_media_from_bytes_with_a_filename(fake_server):
     assert sent_bytes == b'raw image bytes'
 
 
-def test_upload_media_bytes_require_a_filename(fake_server):
+def test_upload_media_bytes_require_a_filename(fake_server, api):
     with pytest.raises(ValueError):
-        listmonk.upload_media(b'raw image bytes')
+        api.upload_media(b'raw image bytes')
     assert fake_server.requests == []
 
 
-def test_upload_media_path_must_exist(fake_server, tmp_path):
+def test_upload_media_path_must_exist(fake_server, tmp_path, api):
     with pytest.raises(ListmonkFileNotFoundError):
-        listmonk.upload_media(tmp_path / 'missing.png')
+        api.upload_media(tmp_path / 'missing.png')
     assert fake_server.requests == []
 
 
-def test_upload_media_rejects_other_types(fake_server):
+def test_upload_media_rejects_other_types(fake_server, api):
     with pytest.raises(TypeError):
-        # Deliberately the wrong type: this asserts the runtime TypeError, so the
-        # checker is told to allow the call rather than the call being made valid.
-        listmonk.upload_media('/tmp/logo.png')  # ty: ignore[invalid-argument-type]
+        api.upload_media('/tmp/logo.png')  # deliberately the wrong type, to get the runtime TypeError
     assert fake_server.requests == []
 
 
-def test_send_transactional_email_posts_the_message(fake_server):
+def test_send_transactional_email_posts_the_message(fake_server, api):
     fake_server.respond('POST', '/api/tx', json={'data': True})
 
-    ok = listmonk.send_transactional_email(
+    ok = api.send_transactional_email(
         ' Person@Example.COM ',
         template_id=3,
         from_email='mk@talkpython.fm',
@@ -81,10 +78,10 @@ def test_send_transactional_email_posts_the_message(fake_server):
     assert payload['altbody'] == 'Plain text version'
 
 
-def test_send_transactional_email_omits_unset_optional_fields(fake_server):
+def test_send_transactional_email_omits_unset_optional_fields(fake_server, api):
     fake_server.respond('POST', '/api/tx', json={'data': True})
 
-    listmonk.send_transactional_email('person@example.com', template_id=3)
+    api.send_transactional_email('person@example.com', template_id=3)
 
     payload = fake_server.last_request.json
     assert 'from_email' not in payload
@@ -92,19 +89,19 @@ def test_send_transactional_email_omits_unset_optional_fields(fake_server):
     assert 'subscriber_mode' not in payload
 
 
-def test_send_transactional_email_forwards_subscriber_mode(fake_server):
+def test_send_transactional_email_forwards_subscriber_mode(fake_server, api):
     fake_server.respond('POST', '/api/tx', json={'data': True})
 
-    listmonk.send_transactional_email('person@example.com', template_id=3, subscriber_mode='external')
+    api.send_transactional_email('person@example.com', template_id=3, subscriber_mode='external')
 
     payload = fake_server.last_request.json
     assert payload['subscriber_mode'] == 'external'
 
 
-def test_send_transactional_email_sends_a_list_of_recipients(fake_server):
+def test_send_transactional_email_sends_a_list_of_recipients(fake_server, api):
     fake_server.respond('POST', '/api/tx', json={'data': True})
 
-    ok = listmonk.send_transactional_email(
+    ok = api.send_transactional_email(
         [' One@Example.COM ', 'two@example.com'],
         template_id=3,
         subscriber_mode='external',
@@ -117,53 +114,53 @@ def test_send_transactional_email_sends_a_list_of_recipients(fake_server):
     assert 'subscriber_email' not in payload
 
 
-def test_send_transactional_email_sends_a_single_address_as_the_singular_field(fake_server):
+def test_send_transactional_email_sends_a_single_address_as_the_singular_field(fake_server, api):
     fake_server.respond('POST', '/api/tx', json={'data': True})
 
-    listmonk.send_transactional_email('person@example.com', template_id=3)
+    api.send_transactional_email('person@example.com', template_id=3)
 
     payload = fake_server.last_request.json
     assert payload['subscriber_email'] == 'person@example.com'
     assert 'subscriber_emails' not in payload
 
 
-def test_send_transactional_email_accepts_a_one_item_list(fake_server):
+def test_send_transactional_email_accepts_a_one_item_list(fake_server, api):
     fake_server.respond('POST', '/api/tx', json={'data': True})
 
-    listmonk.send_transactional_email(['solo@example.com'], template_id=3)
+    api.send_transactional_email(['solo@example.com'], template_id=3)
 
     payload = fake_server.last_request.json
     assert payload['subscriber_emails'] == ['solo@example.com']
     assert 'subscriber_email' not in payload
 
 
-def test_send_transactional_email_requires_a_recipient(fake_server):
+def test_send_transactional_email_requires_a_recipient(fake_server, api):
     with pytest.raises(ValueError):
-        listmonk.send_transactional_email('   ', template_id=3)
+        api.send_transactional_email('   ', template_id=3)
     assert fake_server.requests == []
 
 
-def test_send_transactional_email_rejects_an_empty_recipient_list(fake_server):
+def test_send_transactional_email_rejects_an_empty_recipient_list(fake_server, api):
     with pytest.raises(ValueError):
-        listmonk.send_transactional_email([], template_id=3)
+        api.send_transactional_email([], template_id=3)
     with pytest.raises(ValueError):
-        listmonk.send_transactional_email(['  ', ''], template_id=3)
+        api.send_transactional_email(['  ', ''], template_id=3)
     assert fake_server.requests == []
 
 
-def test_send_transactional_email_attachments_must_exist(fake_server, tmp_path):
+def test_send_transactional_email_attachments_must_exist(fake_server, tmp_path, api):
     missing = tmp_path / 'missing.pdf'
     with pytest.raises(ListmonkFileNotFoundError):
-        listmonk.send_transactional_email('person@example.com', template_id=3, attachments=[missing])
+        api.send_transactional_email('person@example.com', template_id=3, attachments=[missing])
     assert fake_server.requests == []
 
 
-def test_send_transactional_email_with_attachment_switches_to_multipart(fake_server, tmp_path):
+def test_send_transactional_email_with_attachment_switches_to_multipart(fake_server, tmp_path, api):
     report = tmp_path / 'report.pdf'
     report.write_bytes(b'%PDF fake report')
     fake_server.respond('POST', '/api/tx', json={'data': True})
 
-    assert listmonk.send_transactional_email('person@example.com', template_id=3, attachments=[report]) is True
+    assert api.send_transactional_email('person@example.com', template_id=3, attachments=[report]) is True
 
     request = fake_server.last_request
     assert request.json is None  # the message moves into multipart form data

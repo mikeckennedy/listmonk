@@ -8,12 +8,14 @@ parsing, and error handling) without any network traffic.
 
 import dataclasses
 import functools
-from typing import Any, Optional
+from typing import Any, Callable, Coroutine, Optional
 from urllib.parse import parse_qsl, urlsplit
 
+import anyio
 import httpx2
 import pytest
 
+import listmonk
 from listmonk import impl
 
 BASE_URL = 'https://listmonk.unit.test'
@@ -96,11 +98,46 @@ class FakeListmonkServer:
 
 @pytest.fixture(autouse=True)
 def fake_server(monkeypatch: pytest.MonkeyPatch) -> FakeListmonkServer:
-    """Route all httpx2 traffic to a fresh fake server, so no test can hit the network."""
+    """Route all httpx2 traffic, sync and async, to a fresh fake server, so no test can hit the network."""
     server = FakeListmonkServer()
     for verb in ('get', 'post', 'put', 'delete'):
         monkeypatch.setattr(httpx2, verb, functools.partial(server.handle, verb.upper()))
+        monkeypatch.setattr(httpx2.AsyncClient, verb, async_client_verb(server, verb.upper()))
     return server
+
+
+def async_client_verb(server: FakeListmonkServer, method: str) -> Callable[..., Coroutine[Any, Any, httpx2.Response]]:
+    async def handle(client: httpx2.AsyncClient, url: str, **kwargs: Any) -> httpx2.Response:
+        return server.handle(method, url, **kwargs)
+
+    return handle
+
+
+class ListmonkApi:
+    """The public listmonk functions, called directly (sync) or as their awaited _async twins (async).
+
+    A test that takes the `api` fixture and calls `api.lists()` runs twice, so every
+    behavior the suite pins holds for both halves of the API.
+    """
+
+    def __init__(self, mode: str) -> None:
+        self.mode = mode
+
+    def __getattr__(self, name: str) -> Callable[..., Any]:
+        if self.mode == 'sync':
+            return getattr(listmonk, name)
+
+        async_function = getattr(listmonk, f'{name}_async')
+
+        def run(*args: Any, **kwargs: Any) -> Any:
+            return anyio.run(functools.partial(async_function, *args, **kwargs))
+
+        return run
+
+
+@pytest.fixture(params=['sync', 'async'])
+def api(request: pytest.FixtureRequest) -> ListmonkApi:
+    return ListmonkApi(request.param)
 
 
 @pytest.fixture(autouse=True)

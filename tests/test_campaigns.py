@@ -15,10 +15,10 @@ from listmonk.errors import OperationNotAllowedError
 pytestmark = pytest.mark.usefixtures('logged_in')
 
 
-def test_campaigns_returns_all_campaigns(fake_server):
+def test_campaigns_returns_all_campaigns(fake_server, api):
     fake_server.respond('GET', '/api/campaigns', json=page_json([campaign_json(), campaign_json(id=8, name='Promo')]))
 
-    result = listmonk.campaigns()
+    result = api.campaigns()
 
     assert [c.id for c in result] == [7, 8]
     assert all(isinstance(c, models.Campaign) for c in result)
@@ -29,27 +29,27 @@ def query_lists(url: str) -> dict[str, list[str]]:
     return parse_qs(urlsplit(url).query)
 
 
-def test_campaigns_without_filters_sends_only_the_paging_parameters(fake_server):
+def test_campaigns_without_filters_sends_only_the_paging_parameters(fake_server, api):
     fake_server.respond('GET', '/api/campaigns', json=page_json([campaign_json()]))
 
-    listmonk.campaigns()
+    api.campaigns()
 
     assert fake_server.last_request.url == f'{BASE_URL}/api/campaigns?page=1&per_page=1000000'
 
 
-def test_campaigns_still_accepts_the_timeout_positionally(fake_server):
+def test_campaigns_still_accepts_the_timeout_positionally(fake_server, api):
     fake_server.respond('GET', '/api/campaigns', json=page_json([campaign_json()]))
 
-    result = listmonk.campaigns(httpx2.Timeout(timeout=30))
+    result = api.campaigns(httpx2.Timeout(timeout=30))
 
     assert [c.id for c in result] == [7]
     assert fake_server.last_request.url == f'{BASE_URL}/api/campaigns?page=1&per_page=1000000'
 
 
-def test_campaigns_sends_every_filter_to_the_server(fake_server):
+def test_campaigns_sends_every_filter_to_the_server(fake_server, api):
     fake_server.respond('GET', '/api/campaigns', json=page_json([campaign_json()]))
 
-    listmonk.campaigns(
+    api.campaigns(
         query='June Newsletter',
         statuses=[models.CampaignStatuses.draft, models.CampaignStatuses.scheduled],
         tags=['newsletter', 'monthly'],
@@ -66,10 +66,10 @@ def test_campaigns_sends_every_filter_to_the_server(fake_server):
     }
 
 
-def test_campaigns_url_encodes_filter_values(fake_server):
+def test_campaigns_url_encodes_filter_values(fake_server, api):
     fake_server.respond('GET', '/api/campaigns', json=page_json([]))
 
-    listmonk.campaigns(query="Q&A: 50% off #1 'deal'", tags=['a&b=c', 'news letter'])
+    api.campaigns(query="Q&A: 50% off #1 'deal'", tags=['a&b=c', 'news letter'])
 
     url = fake_server.last_request.url
     # The raw characters never reach the URL unescaped, so they cannot start a new parameter.
@@ -80,21 +80,21 @@ def test_campaigns_url_encodes_filter_values(fake_server):
     assert query_lists(url)['tags'] == ['a&b=c', 'news letter']
 
 
-def test_campaigns_accepts_any_iterable_of_filters(fake_server):
+def test_campaigns_accepts_any_iterable_of_filters(fake_server, api):
     fake_server.respond('GET', '/api/campaigns', json=page_json([]))
     wanted = [models.CampaignStatuses.running, models.CampaignStatuses.paused]
 
-    listmonk.campaigns(statuses=(s for s in wanted), tags={'solo'})
+    api.campaigns(statuses=(s for s in wanted), tags={'solo'})
 
     params = query_lists(fake_server.last_request.url)
     assert params['status'] == ['running', 'paused']
     assert params['tags'] == ['solo']
 
 
-def test_campaigns_treats_empty_filters_as_no_filter(fake_server):
+def test_campaigns_treats_empty_filters_as_no_filter(fake_server, api):
     fake_server.respond('GET', '/api/campaigns', json=page_json([]))
 
-    listmonk.campaigns(query='', statuses=[], tags=[], include_body=True)
+    api.campaigns(query='', statuses=[], tags=[], include_body=True)
 
     assert fake_server.last_request.url == f'{BASE_URL}/api/campaigns?page=1&per_page=1000000'
 
@@ -107,21 +107,21 @@ def test_campaigns_treats_empty_filters_as_no_filter(fake_server):
         {'tags': 'newsletter'},
     ],
 )
-def test_campaigns_refuses_a_single_string_where_a_collection_belongs(fake_server, kwargs):
+def test_campaigns_refuses_a_single_string_where_a_collection_belongs(fake_server, kwargs, api):
     # A bare string is iterable, so without this check 'draft' would be sent as d, r, a, f, t.
     with pytest.raises(TypeError):
-        listmonk.campaigns(**kwargs)
+        api.campaigns(**kwargs)
     assert fake_server.requests == []
 
 
-def test_campaigns_refuses_an_unknown_status(fake_server):
+def test_campaigns_refuses_an_unknown_status(fake_server, api):
     with pytest.raises(ValueError):
-        listmonk.campaigns(statuses=['drafty'])  # ty: ignore[invalid-argument-type]  # deliberate bad status
+        api.campaigns(statuses=['drafty'])  # deliberate bad status
     assert fake_server.requests == []
 
 
 @pytest.mark.parametrize('omitted', [{'body': None, 'altbody': None}, {'body': '', 'altbody': ''}, 'missing'])
-def test_campaigns_without_body_still_validates(fake_server, omitted):
+def test_campaigns_without_body_still_validates(fake_server, omitted, api):
     raw = campaign_json()
     if omitted == 'missing':
         del raw['body']
@@ -130,14 +130,14 @@ def test_campaigns_without_body_still_validates(fake_server, omitted):
         raw.update(omitted)
     fake_server.respond('GET', '/api/campaigns', json=page_json([raw]))
 
-    result = listmonk.campaigns(include_body=False)
+    result = api.campaigns(include_body=False)
 
     assert [c.id for c in result] == [7]
     assert not result[0].body
     assert not result[0].altbody
 
 
-def test_campaigns_exact_name_match_is_left_to_the_caller(fake_server):
+def test_campaigns_exact_name_match_is_left_to_the_caller(fake_server, api):
     # query is a server-side search, so near misses come back too; the docstring's recipe filters them out.
     fake_server.respond(
         'GET',
@@ -145,7 +145,7 @@ def test_campaigns_exact_name_match_is_left_to_the_caller(fake_server):
         json=page_json([campaign_json(id=1, name='pb509'), campaign_json(id=2, name='pb5090')]),
     )
 
-    found = listmonk.campaigns(query='pb509', include_body=False)
+    found = api.campaigns(query='pb509', include_body=False)
     matches = [c for c in found if c.name == 'pb509']
 
     assert [c.id for c in found] == [1, 2]
@@ -176,33 +176,33 @@ def test_campaign_admin_url_requires_a_positive_int(bad_id):
         listmonk.campaign_admin_url(bad_id)
 
 
-def test_campaign_by_id_returns_the_campaign(fake_server):
+def test_campaign_by_id_returns_the_campaign(fake_server, api):
     fake_server.respond('GET', '/api/campaigns/7', json={'data': campaign_json()})
 
-    campaign = listmonk.campaign_by_id(7)
+    campaign = api.campaign_by_id(7)
 
     assert campaign is not None
     assert campaign.subject == 'Our June Update'
     assert campaign.status == 'draft'
 
 
-def test_campaign_by_id_returns_none_when_missing(fake_server):
+def test_campaign_by_id_returns_none_when_missing(fake_server, api):
     fake_server.respond('GET', '/api/campaigns/123', status_code=400, json={'message': 'Campaign not found.'})
-    assert listmonk.campaign_by_id(123) is None
+    assert api.campaign_by_id(123) is None
 
 
-def test_campaign_preview_returns_the_rendered_html(fake_server):
+def test_campaign_preview_returns_the_rendered_html(fake_server, api):
     fake_server.respond('GET', '/api/campaigns/7/preview', text='<h1>Big news</h1>')
 
-    preview = listmonk.campaign_preview_by_id(7)
+    preview = api.campaign_preview_by_id(7)
 
     assert preview.preview == '<h1>Big news</h1>'
 
 
-def test_create_campaign_posts_payload_with_defaults(fake_server):
+def test_create_campaign_posts_payload_with_defaults(fake_server, api):
     fake_server.respond('POST', '/api/campaigns', json={'data': campaign_json(id=9, name='Launch Day')})
 
-    campaign = listmonk.create_campaign('Launch Day', 'We are live!', content_type='markdown', body='# Live now')
+    campaign = api.create_campaign('Launch Day', 'We are live!', content_type='markdown', body='# Live now')
 
     assert campaign.id == 9
     payload = fake_server.last_request.json
@@ -214,37 +214,37 @@ def test_create_campaign_posts_payload_with_defaults(fake_server):
     assert payload['media'] == []
 
 
-def test_create_campaign_serializes_the_scheduled_send_time(fake_server):
+def test_create_campaign_serializes_the_scheduled_send_time(fake_server, api):
     fake_server.respond('POST', '/api/campaigns', json={'data': campaign_json()})
     send_at = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=7)
 
-    listmonk.create_campaign('Scheduled', 'Coming soon', send_at=send_at)
+    api.create_campaign('Scheduled', 'Coming soon', send_at=send_at)
 
     sent = fake_server.last_request.json['send_at']
     assert isinstance(sent, str)
     assert datetime.datetime.fromisoformat(sent) == send_at
 
 
-def test_create_campaign_keeps_the_from_address_as_written(fake_server):
+def test_create_campaign_keeps_the_from_address_as_written(fake_server, api):
     fake_server.respond('POST', '/api/campaigns', json={'data': campaign_json()})
 
-    listmonk.create_campaign('Launch', 'Live', from_email='  Talk Python <News@TalkPython.fm> ')
+    api.create_campaign('Launch', 'Live', from_email='  Talk Python <News@TalkPython.fm> ')
 
     assert fake_server.last_request.json['from_email'] == 'Talk Python <News@TalkPython.fm>'
 
 
 @pytest.mark.parametrize('name, subject', [('', 'Subject'), ('   ', 'Subject'), ('Name', ''), ('Name', '   ')])
-def test_create_campaign_requires_name_and_subject(fake_server, name, subject):
+def test_create_campaign_requires_name_and_subject(fake_server, name, subject, api):
     with pytest.raises(ValueError):
-        listmonk.create_campaign(name, subject)
+        api.create_campaign(name, subject)
     assert fake_server.requests == []
 
 
-def test_delete_campaign_deletes_an_existing_campaign(fake_server):
+def test_delete_campaign_deletes_an_existing_campaign(fake_server, api):
     fake_server.respond('GET', '/api/campaigns/7', json={'data': campaign_json()})
     fake_server.respond('DELETE', '/api/campaigns/7', json={'data': True})
 
-    assert listmonk.delete_campaign(7) is True
+    assert api.delete_campaign(7) is True
 
     assert [(r.method, r.path) for r in fake_server.requests] == [
         ('GET', '/api/campaigns/7'),
@@ -252,26 +252,26 @@ def test_delete_campaign_deletes_an_existing_campaign(fake_server):
     ]
 
 
-def test_delete_campaign_returns_false_when_missing(fake_server):
+def test_delete_campaign_returns_false_when_missing(fake_server, api):
     fake_server.respond('GET', '/api/campaigns/123', status_code=400, json={'message': 'Campaign not found.'})
 
-    assert listmonk.delete_campaign(123) is False
+    assert api.delete_campaign(123) is False
 
     assert [r.method for r in fake_server.requests] == ['GET']
 
 
-def test_delete_campaign_requires_an_id(fake_server):
+def test_delete_campaign_requires_an_id(fake_server, api):
     with pytest.raises(ValueError):
-        listmonk.delete_campaign(0)
+        api.delete_campaign(0)
 
 
-def test_update_campaign_keeps_existing_attachments_by_default(fake_server):
+def test_update_campaign_keeps_existing_attachments_by_default(fake_server, api):
     raw = campaign_json(media=[{'id': 5, 'filename': 'deck.pdf'}], lists=[{'id': 1}, {'id': 2}])
     campaign = models.Campaign(**raw)
     fake_server.respond('PUT', '/api/campaigns/7', json={'data': True})
     fake_server.respond('GET', '/api/campaigns/7', json={'data': campaign_json()})
 
-    updated = listmonk.update_campaign(campaign)
+    updated = api.update_campaign(campaign)
 
     put = next(r for r in fake_server.requests if r.method == 'PUT')
     assert put.json['media'] == [5]
@@ -280,36 +280,36 @@ def test_update_campaign_keeps_existing_attachments_by_default(fake_server):
     assert updated.id == 7
 
 
-def test_update_campaign_can_clear_attachments(fake_server):
+def test_update_campaign_can_clear_attachments(fake_server, api):
     campaign = models.Campaign(**campaign_json(media=[{'id': 5, 'filename': 'deck.pdf'}]))
     fake_server.respond('PUT', '/api/campaigns/7', json={'data': True})
     fake_server.respond('GET', '/api/campaigns/7', json={'data': campaign_json()})
 
-    listmonk.update_campaign(campaign, media_ids=[])
+    api.update_campaign(campaign, media_ids=[])
 
     put = next(r for r in fake_server.requests if r.method == 'PUT')
     assert put.json['media'] == []
 
 
-def test_update_campaign_drops_a_stale_send_time(fake_server):
+def test_update_campaign_drops_a_stale_send_time(fake_server, api):
     campaign = models.Campaign(**campaign_json(send_at='2020-01-01T00:00:00.000000Z', status='scheduled'))
     fake_server.respond('PUT', '/api/campaigns/7', json={'data': True})
     fake_server.respond('GET', '/api/campaigns/7', json={'data': campaign_json()})
 
-    listmonk.update_campaign(campaign)
+    api.update_campaign(campaign)
 
     put = next(r for r in fake_server.requests if r.method == 'PUT')
     assert put.json['send_at'] is None
 
 
-def test_update_campaign_keeps_the_content_type_and_template(fake_server):
+def test_update_campaign_keeps_the_content_type_and_template(fake_server, api):
     # A markdown campaign on a non-default template must not be reset to richtext or template 1 by an update.
     campaign = models.Campaign(**campaign_json(content_type='markdown', template_id=4))
     campaign.subject = 'A new subject'
     fake_server.respond('PUT', '/api/campaigns/7', json={'data': True})
     fake_server.respond('GET', '/api/campaigns/7', json={'data': campaign_json(content_type='markdown', template_id=4)})
 
-    listmonk.update_campaign(campaign)
+    api.update_campaign(campaign)
 
     put = next(r for r in fake_server.requests if r.method == 'PUT')
     assert put.json['content_type'] == 'markdown'
@@ -317,12 +317,12 @@ def test_update_campaign_keeps_the_content_type_and_template(fake_server):
     assert put.json['subject'] == 'A new subject'
 
 
-def test_update_campaign_requires_a_saved_campaign(fake_server):
+def test_update_campaign_requires_a_saved_campaign(fake_server, api):
     with pytest.raises(ValueError):
-        listmonk.update_campaign(models.Campaign(**campaign_json(id=0)))
+        api.update_campaign(models.Campaign(**campaign_json(id=0)))
 
 
-def test_test_campaign_posts_the_campaign_body_with_the_recipients(fake_server):
+def test_test_campaign_posts_the_campaign_body_with_the_recipients(fake_server, api):
     stored = campaign_json(
         lists=[{'id': 1}, {'id': 2}],
         altbody='Plain text twin',
@@ -332,7 +332,7 @@ def test_test_campaign_posts_the_campaign_body_with_the_recipients(fake_server):
     fake_server.respond('GET', '/api/campaigns/7', json={'data': stored})
     fake_server.respond('POST', '/api/campaigns/7/test', json={'data': True})
 
-    assert listmonk.test_campaign(7, ['pat@example.com', 'sam@example.com']) is True
+    assert api.test_campaign(7, ['pat@example.com', 'sam@example.com']) is True
 
     assert [(r.method, r.path) for r in fake_server.requests] == [
         ('GET', '/api/campaigns/7'),
@@ -351,7 +351,7 @@ def test_test_campaign_posts_the_campaign_body_with_the_recipients(fake_server):
     assert 'media' not in payload
 
 
-def test_test_campaign_surfaces_unknown_recipients_as_an_http_error(fake_server):
+def test_test_campaign_surfaces_unknown_recipients_as_an_http_error(fake_server, api):
     # Listmonk only tests to existing subscribers; when none of the addresses are known it
     # answers 400 rather than quietly sending nothing, and the client lets that propagate.
     fake_server.respond('GET', '/api/campaigns/7', json={'data': campaign_json()})
@@ -360,36 +360,36 @@ def test_test_campaign_surfaces_unknown_recipients_as_an_http_error(fake_server)
     )
 
     with pytest.raises(httpx2.HTTPStatusError) as excinfo:
-        listmonk.test_campaign(7, ['nobody@example.com'])
+        api.test_campaign(7, ['nobody@example.com'])
 
     assert excinfo.value.response.status_code == 400
 
 
-def test_test_campaign_returns_false_when_the_campaign_is_missing(fake_server):
+def test_test_campaign_returns_false_when_the_campaign_is_missing(fake_server, api):
     fake_server.respond('GET', '/api/campaigns/123', status_code=400, json={'message': 'Campaign not found.'})
 
-    assert listmonk.test_campaign(123, ['pat@example.com']) is False
+    assert api.test_campaign(123, ['pat@example.com']) is False
 
     assert [r.method for r in fake_server.requests] == ['GET']
 
 
-def test_test_campaign_requires_at_least_one_email(fake_server):
+def test_test_campaign_requires_at_least_one_email(fake_server, api):
     with pytest.raises(ValueError):
-        listmonk.test_campaign(7, [])
+        api.test_campaign(7, [])
     assert fake_server.requests == []
 
 
-def test_test_campaign_requires_an_id(fake_server):
+def test_test_campaign_requires_an_id(fake_server, api):
     with pytest.raises(ValueError):
-        listmonk.test_campaign(0, ['pat@example.com'])
+        api.test_campaign(0, ['pat@example.com'])
     assert fake_server.requests == []
 
 
-def test_set_campaign_status_puts_the_new_status(fake_server):
+def test_set_campaign_status_puts_the_new_status(fake_server, api):
     fake_server.respond('GET', '/api/campaigns/7', json={'data': campaign_json()})
     fake_server.respond('PUT', '/api/campaigns/7/status', json={'data': campaign_json(status='running')})
 
-    campaign = listmonk.set_campaign_status(7, models.CampaignStatuses.running)
+    campaign = api.set_campaign_status(7, models.CampaignStatuses.running)
 
     assert campaign is not None
     assert campaign.status == 'running'
@@ -398,23 +398,23 @@ def test_set_campaign_status_puts_the_new_status(fake_server):
     assert put.json == {'status': 'running'}
 
 
-def test_set_campaign_status_returns_none_when_the_campaign_is_missing(fake_server):
+def test_set_campaign_status_returns_none_when_the_campaign_is_missing(fake_server, api):
     fake_server.respond('GET', '/api/campaigns/123', status_code=400, json={'message': 'Campaign not found.'})
 
-    assert listmonk.set_campaign_status(123, models.CampaignStatuses.running) is None
+    assert api.set_campaign_status(123, models.CampaignStatuses.running) is None
 
     assert [r.method for r in fake_server.requests] == ['GET']
 
 
-def test_set_campaign_status_requires_an_id(fake_server):
+def test_set_campaign_status_requires_an_id(fake_server, api):
     with pytest.raises(ValueError):
-        listmonk.set_campaign_status(0, models.CampaignStatuses.running)
+        api.set_campaign_status(0, models.CampaignStatuses.running)
     assert fake_server.requests == []
 
 
-def test_set_campaign_status_rejects_an_unknown_status_before_any_request(fake_server):
+def test_set_campaign_status_rejects_an_unknown_status_before_any_request(fake_server, api):
     with pytest.raises(ValueError):
-        listmonk.set_campaign_status(7, 'sending')  # ty: ignore[invalid-argument-type]  # deliberate bad status
+        api.set_campaign_status(7, 'sending')  # deliberate bad status
     assert fake_server.requests == []
 
 
