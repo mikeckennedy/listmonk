@@ -4,7 +4,7 @@ Get the list of subscribers matching the given criteria, or all subscribers if n
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L277-L321)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L278-L322)
 
 ``` python
 subscribers(

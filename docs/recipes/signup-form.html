@@ -315,13 +315,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    sub <span class="op">=</span> listmonk.subscriber_by_email(email)</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> sub <span class="kw">is</span> <span class="va">None</span>:</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        listmonk.create_subscriber(email, name, list_ids<span class="op">=</span>{NEWSLETTER}, pre_confirm<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>                                   attribs<span class="op">=</span>{<span class="st">'signup_source'</span>: source})</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    sub.attribs[<span class="st">'signup_source'</span>] <span class="op">=</span> source</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># They asked again, so re-enable them even if they had unsubscribed before.</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    listmonk.update_subscriber(sub, add_to_lists<span class="op">=</span>{NEWSLETTER}, status<span class="op">=</span>SubscriberStatuses.enabled)</span></code></pre></div>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        listmonk.create_subscriber(</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>            email, name, list_ids<span class="op">=</span>{NEWSLETTER}, pre_confirm<span class="op">=</span><span class="va">True</span>, attribs<span class="op">=</span>{<span class="st">'signup_source'</span>: source}</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    sub.attribs[<span class="st">'signup_source'</span>] <span class="op">=</span> source</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># They asked again, so re-enable them even if they had unsubscribed before.</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    listmonk.update_subscriber(sub, add_to_lists<span class="op">=</span>{NEWSLETTER}, status<span class="op">=</span>SubscriberStatuses.enabled)</span></code></pre></div>
 <p><code>pre_confirm=True</code> because your form collected consent; drop it to let Listmonk run double opt-in instead. The explicit <code>status=</code> matters: without it <a href="../reference/update_subscriber.html#listmonk.update_subscriber" class="gdls-link gdls-code">update_subscriber()</a> keeps whatever status the person has, which is the right default everywhere except here. See <a href="../user-guide/subscribers.html">Subscribers</a> and <a href="../user-guide/lists.html#single-and-double-opt-in">Lists and segmentation</a>.</p>
 <p>Like every recipe, this assumes your app <a href="../user-guide/web-apps.html#give-listmonk-one-home-in-your-app">connected to Listmonk at startup</a>.</p>
 

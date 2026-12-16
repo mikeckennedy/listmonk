@@ -4,7 +4,7 @@ Update an existing template on the Listmonk instance.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2251-L2296)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2252-L2297)
 
 ``` python
 update_template(

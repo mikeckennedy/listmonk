@@ -29,6 +29,10 @@ exclude = [
     ".venv",
     "venv",
     "typings/**/*.pyi",
+    # Generated API reference: great-docs renders signatures with double quotes. The rest of
+    # docs/ stays in: its code blocks come from docs-source/ and README.md, so a flag there
+    # means a source code block needs formatting.
+    "docs/reference",
 ]
 lint.per-file-ignores = { }
 

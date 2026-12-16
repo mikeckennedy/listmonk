@@ -55,7 +55,8 @@ By default Listmonk will only send a transactional email to an address that alre
 ```python
 # 'external': no lookup at all. Any address works.
 listmonk.send_transactional_email(
-    'guest@example.com', template_id=3,
+    'guest@example.com',
+    template_id=3,
     subscriber_mode='external',
     template_data={'name': 'Sam', 'reset_url': 'https://app.example.com/reset/abc'},
 )

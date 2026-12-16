@@ -4,7 +4,7 @@ Delete a mailing list by its ID.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2424-L2461)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2425-L2462)
 
 ``` python
 delete_list(

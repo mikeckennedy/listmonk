@@ -4,7 +4,7 @@ Send a transactional email through Listmonk to one or more recipients.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1013-L1143)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1014-L1144)
 
 ``` python
 send_transactional_email(
@@ -12,8 +12,8 @@ send_transactional_email(
     template_id,
     from_email=None,
     template_data=None,
-    messenger_channel='email',
-    content_type='markdown',
+    messenger_channel="email",
+    content_type="markdown",
     altbody=None,
     attachments=None,
     email_headers=None,

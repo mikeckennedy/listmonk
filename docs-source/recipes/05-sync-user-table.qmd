@@ -21,7 +21,7 @@ def sync_customers(users: list[tuple[str, str]]) -> None:
         ids.append(sub.id)
 
     for start in range(0, len(ids), 500):
-        listmonk.add_subscribers_to_lists(ids[start:start + 500], [CUSTOMERS])
+        listmonk.add_subscribers_to_lists(ids[start : start + 500], [CUSTOMERS])
 ```
 
 `add_subscribers_to_lists()` takes IDs, de-duplicates them, and returns `False` rather than raising on an error, so check it if you need to. People already on the list are simply left there. This loop makes one lookup per user; for a very large table, pull everyone with `subscribers()` once and build a dict by email instead. See [Lists and segmentation](../user-guide/lists.qmd#membership).

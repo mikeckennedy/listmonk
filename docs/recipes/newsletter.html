@@ -316,13 +316,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> send_newsletter(subject: <span class="bu">str</span>, markdown_body: <span class="bu">str</span>, chart: Path) <span class="op">-&gt;</span> <span class="bu">int</span>:</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    media <span class="op">=</span> listmonk.upload_media(chart)</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    campaign <span class="op">=</span> listmonk.create_campaign(</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        name<span class="op">=</span>subject, subject<span class="op">=</span>subject, list_ids<span class="op">=</span>{NEWSLETTER},</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        content_type<span class="op">=</span><span class="st">'markdown'</span>, body<span class="op">=</span>markdown_body, media_ids<span class="op">=</span>[media.<span class="bu">id</span>],</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    listmonk.test_campaign(campaign.<span class="bu">id</span>, STAFF)</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">input</span>(<span class="ss">f'Test sent to </span><span class="sc">{</span>STAFF<span class="sc">}</span><span class="ss">. Press Enter to send campaign </span><span class="sc">{</span>campaign<span class="sc">.</span><span class="bu">id</span><span class="sc">}</span><span class="ss"> to the list...'</span>)</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    listmonk.start_campaign(campaign.<span class="bu">id</span>)</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> campaign.<span class="bu">id</span></span></code></pre></div>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        name<span class="op">=</span>subject,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        subject<span class="op">=</span>subject,</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        list_ids<span class="op">=</span>{NEWSLETTER},</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        content_type<span class="op">=</span><span class="st">'markdown'</span>,</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        body<span class="op">=</span>markdown_body,</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        media_ids<span class="op">=</span>[media.<span class="bu">id</span>],</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    listmonk.test_campaign(campaign.<span class="bu">id</span>, STAFF)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">input</span>(<span class="ss">f'Test sent to </span><span class="sc">{</span>STAFF<span class="sc">}</span><span class="ss">. Press Enter to send campaign </span><span class="sc">{</span>campaign<span class="sc">.</span><span class="bu">id</span><span class="sc">}</span><span class="ss"> to the list...'</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    listmonk.start_campaign(campaign.<span class="bu">id</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> campaign.<span class="bu">id</span></span></code></pre></div>
 <p>Swap the <code>input()</code> for whatever approval step fits your workflow. To schedule instead of sending now, pass <code>send_at=</code> to <a href="../reference/create_campaign.html#listmonk.create_campaign" class="gdls-link gdls-code">create_campaign()</a> and move the campaign to <code>CampaignStatuses.scheduled</code> with <a href="../reference/set_campaign_status.html#listmonk.set_campaign_status" class="gdls-link gdls-code">set_campaign_status()</a>. See <a href="../user-guide/campaigns.html">Campaigns</a>.</p>
 <p>Like every recipe, this assumes your app <a href="../user-guide/web-apps.html#give-listmonk-one-home-in-your-app">connected to Listmonk at startup</a>.</p>
 

@@ -4,7 +4,7 @@ Create a new subscriber on the Listmonk server.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L515-L576)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L516-L577)
 
 ``` python
 create_subscriber(

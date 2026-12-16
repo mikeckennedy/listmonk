@@ -4,13 +4,13 @@ Create a new mailing list on the server.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2350-L2415)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2351-L2416)
 
 ``` python
 create_list(
     list_name,
-    list_type='public',
-    optin='single',
+    list_type="public",
+    optin="single",
     tags=None,
     description=None,
     timeout_config=None,

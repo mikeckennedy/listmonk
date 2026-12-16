@@ -370,13 +370,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="the-one-rule" class="level1">
 <h1>The one rule</h1>
 <p>A campaign template’s body must contain the placeholder <code>{{ template "content" . }}</code> exactly where the message goes. Listmonk renders the campaign body into that spot. <a href="../reference/create_template.html"><code>create_template()</code></a> checks for it, allowing any spacing inside the braces as the server does, and raises <code>ValueError</code> before sending anything if it is missing. A template created without a <code>type</code> is checked as a campaign template. Transactional (<code>tx</code>) templates have no such slot: the template is the whole message, filled in from the data sent with it, so the check does not apply to them. Nor does it apply to <code>campaign_visual</code> templates, the ones Listmonk’s visual editor makes.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>body <span class="op">=</span> <span class="st">'''</span></span>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>body <span class="op">=</span> <span class="st">"""</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;html&gt;&lt;body&gt;</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="st">  &lt;header&gt;&lt;img src="https://example.com/logo.png" alt="Example"&gt;&lt;/header&gt;</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">  </span><span class="sc">{{</span><span class="st"> template "content" . </span><span class="sc">}}</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">  &lt;footer&gt;&lt;a href="</span><span class="sc">{{</span><span class="st"> UnsubscribeURL </span><span class="sc">}}</span><span class="st">"&gt;Unsubscribe&lt;/a&gt;&lt;/footer&gt;</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/body&gt;&lt;/html&gt;</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="st">'''</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.create_template(name<span class="op">=</span><span class="st">'Brand frame'</span>, body<span class="op">=</span>body, <span class="bu">type</span><span class="op">=</span><span class="st">'campaign'</span>)</span></code></pre></div>
 <p>Templates use Go’s template syntax, so it is <code>{{ .Subscriber.FirstName }}</code> and <code>{{ template "content" . }}</code>, not Jinja’s <code>{% %}</code> blocks. The <a href="https://listmonk.app/docs/templating/">Listmonk templating docs</a> list the functions and fields available.</p>
 </section>
@@ -396,7 +396,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tmpl <span class="kw">in</span> listmonk.templates():</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(tmpl.<span class="bu">id</span>, tmpl.<span class="bu">type</span>, tmpl.name, tmpl.is_default)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.template_by_id(<span class="dv">3</span>)          <span class="co"># Template or None</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.template_by_id(<span class="dv">3</span>)  <span class="co"># Template or None</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.template_by_name(<span class="st">'Welcome Email'</span>)  <span class="co"># Template or None</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>html <span class="op">=</span> listmonk.template_preview_by_id(<span class="dv">3</span>).preview</span></code></pre></div>
 <p><a href="../reference/templates.html"><code>templates()</code></a> returns both kinds in one request. <a href="../reference/template_by_name.html"><code>template_by_name()</code></a> matches the name exactly (case-sensitive, surrounding spaces in your argument ignored) across both kinds; Listmonk lets two templates share a name, and rather than guess it raises <a href="../reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">ValidationError</a> listing their IDs. <a href="../reference/template_preview_by_id.html"><code>template_preview_by_id()</code></a> renders the template with lorem-ipsum sample content so you can check the frame without sending anything.</p>
@@ -410,7 +410,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="the-default-template" class="level1">
 <h1>The default template</h1>
-<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>listmonk.set_default_template(<span class="dv">3</span>)   <span class="co"># True, or False if there is no template 3</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>listmonk.set_default_template(<span class="dv">3</span>)  <span class="co"># True, or False if there is no template 3</span></span></code></pre></div>
 <p><a href="../reference/set_default_template.html"><code>set_default_template()</code></a> marks a template as the default for its type. A campaign created with <code>template_id=None</code> renders with the default campaign template, so this is how you change the look of every campaign that does not pick one explicitly.</p>
 </section>
 <section id="deleting" class="level1">

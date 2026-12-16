@@ -306,8 +306,8 @@ Get the full details of a single mailing list by its ID.
 
 <code> [ValidationError]{.doc-parameter-annotation}</code>
 
-:   If the server returns an empty or invalid JSON response, or a
-    result set that does not contain the requested list_id (a workaround for a
+:   If the server returns an empty or invalid JSON response, no list,
+    or a result set that does not contain the requested list_id (a workaround for a
     known Listmonk server quirk).
 
 <code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
@@ -4217,10 +4217,7 @@ async def newsletter_status(email: str):
     on_list = (
         sub is not None
         and sub.status == 'enabled'
-        and any(
-            lst['id'] == mail.NEWSLETTER and lst.get('subscription_status') != 'unsubscribed'
-            for lst in sub.lists
-        )
+        and any(lst['id'] == mail.NEWSLETTER and lst.get('subscription_status') != 'unsubscribed' for lst in sub.lists)
     )
     return {'subscribed': on_list}
 ```
@@ -4376,13 +4373,13 @@ Because the whole record is sent, two callers updating the same subscriber at th
 People pause, people leave, and sometimes people ask to be forgotten. Those are three different operations.
 
 ```python
-sub = listmonk.disable_subscriber(sub)   # status 'disabled': delivery paused, reversible
-sub = listmonk.enable_subscriber(sub)    # status 'enabled': back on
+sub = listmonk.disable_subscriber(sub)  # status 'disabled': delivery paused, reversible
+sub = listmonk.enable_subscriber(sub)  # status 'enabled': back on
 
-sub = listmonk.block_subscriber(sub)     # status 'blocklisted': the real unsubscribe
-sub = listmonk.unblock_subscriber(sub)   # status 'enabled', lists confirmed again
+sub = listmonk.block_subscriber(sub)  # status 'blocklisted': the real unsubscribe
+sub = listmonk.unblock_subscriber(sub)  # status 'enabled', lists confirmed again
 
-listmonk.delete_subscriber('jane@example.com')            # gone, by email
+listmonk.delete_subscriber('jane@example.com')  # gone, by email
 listmonk.delete_subscriber(overriding_subscriber_id=201)  # gone, by ID, no lookup first
 ```
 
@@ -4518,7 +4515,8 @@ By default Listmonk will only send a transactional email to an address that alre
 ```python
 # 'external': no lookup at all. Any address works.
 listmonk.send_transactional_email(
-    'guest@example.com', template_id=3,
+    'guest@example.com',
+    template_id=3,
     subscriber_mode='external',
     template_data={'name': 'Sam', 'reset_url': 'https://app.example.com/reset/abc'},
 )
@@ -4571,7 +4569,7 @@ campaign = listmonk.create_campaign(
     body='# Big news\n\nHello there!',
     alt_body='Big news. Hello there!',
     tags=['newsletter'],
-    send_at=datetime.now() + timedelta(hours=1),   # optional: when to start, once scheduled
+    send_at=datetime.now() + timedelta(hours=1),  # optional: when to start, once scheduled
 )
 print(campaign.id, campaign.status)  # 42 draft
 ```
@@ -4633,10 +4631,10 @@ Every test address must already exist as a subscriber. Listmonk does not create 
 ```python
 from listmonk.models import CampaignStatuses
 
-listmonk.start_campaign(42)     # draft -> running
-listmonk.pause_campaign(42)     # running -> paused
-listmonk.start_campaign(42)     # paused -> running again
-listmonk.cancel_campaign(42)    # stop for good
+listmonk.start_campaign(42)  # draft -> running
+listmonk.pause_campaign(42)  # running -> paused
+listmonk.start_campaign(42)  # paused -> running again
+listmonk.cancel_campaign(42)  # stop for good
 
 listmonk.set_campaign_status(42, CampaignStatuses.scheduled)  # draft -> scheduled, fires at send_at
 ```
@@ -4692,13 +4690,13 @@ A template is the frame around every message: the header, the footer, the logo, 
 A campaign template's body must contain the placeholder `{{{ template "content" . }}}` exactly where the message goes. Listmonk renders the campaign body into that spot. [`create_template()`](../reference/create_template.qmd) checks for it, allowing any spacing inside the braces as the server does, and raises `ValueError` before sending anything if it is missing. A template created without a `type` is checked as a campaign template. Transactional (`tx`) templates have no such slot: the template is the whole message, filled in from the data sent with it, so the check does not apply to them. Nor does it apply to `campaign_visual` templates, the ones Listmonk's visual editor makes.
 
 ```python
-body = '''
+body = """
 <html><body>
   <header><img src="https://example.com/logo.png" alt="Example"></header>
   {{ template "content" . }}
   <footer><a href="{{ UnsubscribeURL }}">Unsubscribe</a></footer>
 </body></html>
-'''
+"""
 tmpl = listmonk.create_template(name='Brand frame', body=body, type='campaign')
 ```
 
@@ -4725,7 +4723,7 @@ The `tx` template's ID is what you pass to [`send_transactional_email()`](../ref
 for tmpl in listmonk.templates():
     print(tmpl.id, tmpl.type, tmpl.name, tmpl.is_default)
 
-tmpl = listmonk.template_by_id(3)          # Template or None
+tmpl = listmonk.template_by_id(3)  # Template or None
 tmpl = listmonk.template_by_name('Welcome Email')  # Template or None
 html = listmonk.template_preview_by_id(3).preview
 ```
@@ -4745,7 +4743,7 @@ tmpl = listmonk.update_template(tmpl)
 ## The default template
 
 ```python
-listmonk.set_default_template(3)   # True, or False if there is no template 3
+listmonk.set_default_template(3)  # True, or False if there is no template 3
 ```
 
 [`set_default_template()`](../reference/set_default_template.qmd) marks a template as the default for its type. A campaign created with `template_id=None` renders with the default campaign template, so this is how you change the look of every campaign that does not pick one explicitly.
@@ -4927,10 +4925,21 @@ Returning real `httpx2.Response` objects matters. The client calls `raise_for_st
 def test_signup_creates_a_new_subscriber(fake_listmonk):
     # Lookup finds nobody, then the create succeeds.
     fake_listmonk.respond('GET', '/api/subscribers', json={'data': {'results': [], 'total': 0}})
-    fake_listmonk.respond('POST', '/api/subscribers', json={'data': {
-        'id': 7, 'email': 'jane@example.com', 'name': 'Jane', 'status': 'enabled',
-        'created_at': '2026-01-01T00:00:00.000000Z', 'lists': [], 'attribs': {},
-    }})
+    fake_listmonk.respond(
+        'POST',
+        '/api/subscribers',
+        json={
+            'data': {
+                'id': 7,
+                'email': 'jane@example.com',
+                'name': 'Jane',
+                'status': 'enabled',
+                'created_at': '2026-01-01T00:00:00.000000Z',
+                'lists': [],
+                'attribs': {},
+            }
+        },
+    )
 
     subscribe_to_newsletter('jane@example.com', 'Jane', source='test')
 

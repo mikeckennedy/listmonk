@@ -4,7 +4,7 @@ Retrieve a single subscriber by their email address (e.g. "some_user@talkpython
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L353-L390)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L354-L391)
 
 ``` python
 subscriber_by_email(

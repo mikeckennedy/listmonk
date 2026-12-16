@@ -413,16 +413,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_signup_creates_a_new_subscriber(fake_listmonk):</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Lookup finds nobody, then the create succeeds.</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    fake_listmonk.respond(<span class="st">'GET'</span>, <span class="st">'/api/subscribers'</span>, json<span class="op">=</span>{<span class="st">'data'</span>: {<span class="st">'results'</span>: [], <span class="st">'total'</span>: <span class="dv">0</span>}})</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    fake_listmonk.respond(<span class="st">'POST'</span>, <span class="st">'/api/subscribers'</span>, json<span class="op">=</span>{<span class="st">'data'</span>: {</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">'id'</span>: <span class="dv">7</span>, <span class="st">'email'</span>: <span class="st">'jane@example.com'</span>, <span class="st">'name'</span>: <span class="st">'Jane'</span>, <span class="st">'status'</span>: <span class="st">'enabled'</span>,</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">'created_at'</span>: <span class="st">'2026-01-01T00:00:00.000000Z'</span>, <span class="st">'lists'</span>: [], <span class="st">'attribs'</span>: {},</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    }})</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    subscribe_to_newsletter(<span class="st">'jane@example.com'</span>, <span class="st">'Jane'</span>, source<span class="op">=</span><span class="st">'test'</span>)</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    post <span class="op">=</span> <span class="bu">next</span>(r <span class="cf">for</span> r <span class="kw">in</span> fake_listmonk.requests <span class="cf">if</span> r[<span class="st">'method'</span>] <span class="op">==</span> <span class="st">'POST'</span>)</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> post[<span class="st">'json'</span>][<span class="st">'email'</span>] <span class="op">==</span> <span class="st">'jane@example.com'</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> post[<span class="st">'json'</span>][<span class="st">'lists'</span>] <span class="op">==</span> [<span class="dv">7</span>]</span></code></pre></div>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    fake_listmonk.respond(</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">'POST'</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">'/api/subscribers'</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        json<span class="op">=</span>{</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>            <span class="st">'data'</span>: {</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>                <span class="st">'id'</span>: <span class="dv">7</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>                <span class="st">'email'</span>: <span class="st">'jane@example.com'</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>                <span class="st">'name'</span>: <span class="st">'Jane'</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>                <span class="st">'status'</span>: <span class="st">'enabled'</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>                <span class="st">'created_at'</span>: <span class="st">'2026-01-01T00:00:00.000000Z'</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>                <span class="st">'lists'</span>: [],</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>                <span class="st">'attribs'</span>: {},</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>            }</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        },</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    subscribe_to_newsletter(<span class="st">'jane@example.com'</span>, <span class="st">'Jane'</span>, source<span class="op">=</span><span class="st">'test'</span>)</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    post <span class="op">=</span> <span class="bu">next</span>(r <span class="cf">for</span> r <span class="kw">in</span> fake_listmonk.requests <span class="cf">if</span> r[<span class="st">'method'</span>] <span class="op">==</span> <span class="st">'POST'</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> post[<span class="st">'json'</span>][<span class="st">'email'</span>] <span class="op">==</span> <span class="st">'jane@example.com'</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> post[<span class="st">'json'</span>][<span class="st">'lists'</span>] <span class="op">==</span> [<span class="dv">7</span>]</span></code></pre></div>
 <p>Assert on the recorded request when the interesting part is what your code asked Listmonk to do, and on the return value when the interesting part is how your code reacted. Both are available.</p>
 </section>
 <section id="shapes-the-fake-has-to-produce" class="level1">
