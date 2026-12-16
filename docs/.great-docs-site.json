@@ -66,6 +66,8 @@
     "recipes/password-reset.md",
     "recipes/receipt-with-pdf.html",
     "recipes/receipt-with-pdf.md",
+    "recipes/signup-form-async.html",
+    "recipes/signup-form-async.md",
     "recipes/signup-form.html",
     "recipes/signup-form.md",
     "recipes/sync-user-table.html",

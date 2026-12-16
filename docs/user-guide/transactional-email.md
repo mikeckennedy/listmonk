@@ -2,6 +2,8 @@
 
 Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a password reset, a receipt, an invitation, a "your export is ready". You write a `tx` template in Listmonk once, then send it from code with the data that fills in the blanks.
 
+Every call on this page has an awaitable `_async` twin, such as `await listmonk.send_transactional_email_async(...)`, for async code. See [Async](async.md).
+
 ## Sending one
 
 ``` python

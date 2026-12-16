@@ -378,6 +378,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>A subscriber is a person: an email address, an optional name, a global status, a bag of custom attributes, and the lists they are on. Almost everything your app does with Listmonk starts here.</p>
+<p>Every call on this page has an awaitable <code>_async</code> twin, such as <code>await listmonk.create_subscriber_async(...)</code>, for async code. See <a href="../user-guide/async.html">Async</a>.</p>
 <section id="creating-one" class="level1">
 <h1>Creating one</h1>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>sub <span class="op">=</span> listmonk.create_subscriber(</span>

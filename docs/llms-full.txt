@@ -6743,6 +6743,8 @@ Find the thing you are trying to do, and the table gives you the call that does 
 
 Meet Jane. She has just signed up for your app. Over the next few scenes she will get onto a couple of lists, receive a password reset, be sent a newsletter, and eventually (sorry, Jane) be deleted. Each scene builds on the one before and shows the one or two calls that matter; the topic page linked at the end of each scene has the rest.
 
+The tour uses the sync calls. Every one of them except `set_url_base()` has an awaitable `_async` twin, such as `await listmonk.login_async(...)`, for async code. See [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html).
+
 ## Scene 1: Knock on the door
 
 Everything starts with two calls: where the server is, and who you are. Authentication is stored at module level, so you do this once at startup and every later call reuses it. Note that `login()` answers with a bool rather than an exception; a `False` means the server said no, or could not be reached at all.
@@ -7222,7 +7224,7 @@ async def newsletter_status(email: str):
     return {'found': sub is not None}
 ```
 
-The same pattern works in Starlette, Quart, Litestar, and async Django views: log in once when the app starts, await the `_async` functions in handlers. [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html) covers the rest of the wiring (where to keep the calls, failed logins at startup, sending email without making the visitor wait, health checks), and its FastAPI section shows the async version of each piece.
+The same pattern works in Starlette, Quart, Litestar, and async Django views: log in once when the app starts, await the `_async` functions in handlers. For a complete example to copy, see the recipe [Handle a signup form in an async app](https://mkennedy.codes/docs/listmonk/recipes/signup-form-async.html). [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html) covers the rest of the wiring (where to keep the calls, failed logins at startup, sending email without making the visitor wait, health checks), and its FastAPI section shows the async version of each piece.
 
 ## Running calls side by side
 
@@ -7289,6 +7291,8 @@ Before the twins existed, the way to call the client from async code was `await 
 ### Subscribers
 
 A subscriber is a person: an email address, an optional name, a global status, a bag of custom attributes, and the lists they are on. Almost everything your app does with Listmonk starts here.
+
+Every call on this page has an awaitable `_async` twin, such as `await listmonk.create_subscriber_async(...)`, for async code. See [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html).
 
 ## Creating one
 
@@ -7389,6 +7393,8 @@ A [`Subscriber`](https://mkennedy.codes/docs/listmonk/reference/models.Subscribe
 
 Lists are how Listmonk decides who gets what. A campaign targets one or more lists; a subscriber belongs to any number of them. Most apps have a handful (the newsletter, the product announcements, the beta testers) and manage membership from code as people sign up, upgrade, and leave.
 
+Every call on this page has an awaitable `_async` twin, such as `await listmonk.lists_async()`, for async code. See [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html).
+
 ## Reading lists
 
 ```python
@@ -7458,6 +7464,8 @@ Lists are the right tool when membership is a decision someone made or a stage t
 ### Transactional email
 
 Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a password reset, a receipt, an invitation, a "your export is ready". You write a `tx` template in Listmonk once, then send it from code with the data that fills in the blanks.
+
+Every call on this page has an awaitable `_async` twin, such as `await listmonk.send_transactional_email_async(...)`, for async code. See [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html).
 
 ## Sending one
 
@@ -7546,6 +7554,8 @@ Reach for transactional email when the trigger is an event in your app and the a
 ### Campaigns
 
 A campaign is one message aimed at one or more lists: the newsletter, the launch announcement, the "we changed our pricing" email. Unlike a transactional send it has a lifecycle, and the most important thing to know is that creating a campaign does not send it. Sending is a separate, deliberate step, with a test send in between so you can read the result in your own inbox first.
+
+Every call on this page that talks to Listmonk has an awaitable `_async` twin, such as `await listmonk.start_campaign_async(campaign_id)`, for async code; `campaign_admin_url()` makes no request and has none. See [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html).
 
 ## The lifecycle
 
@@ -7679,6 +7689,8 @@ listmonk.delete_campaign(42)  # True, or False if there was no such campaign
 ### Templates
 
 A template is the frame around every message: the header, the footer, the logo, the colours, the unsubscribe link. Campaigns are rendered inside a campaign template, transactional emails inside a `tx` template. You usually design them in Listmonk's editor, but creating and maintaining them from code is useful when you deploy the same look to several instances or keep your templates in version control.
+
+Every call on this page has an awaitable `_async` twin, such as `await listmonk.create_template_async(...)`, for async code. See [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.html).
 
 ## The one rule
 
@@ -8097,7 +8109,63 @@ def subscribe_to_newsletter(email: str, name: str, source: str) -> None:
 
 `pre_confirm=True` because your form collected consent; drop it to let Listmonk run double opt-in instead. For someone Listmonk already knows, [unblock_subscriber()](https://mkennedy.codes/docs/listmonk/reference/unblock_subscriber.md#listmonk.unblock_subscriber) sets them `enabled`, saves the changed attributes, and confirms the newsletter subscription, including one they had unsubscribed from. `update_subscriber(sub, add_to_lists={NEWSLETTER})` would not do that last part: it leaves an `unsubscribed` subscription unsubscribed, which is the right default everywhere except a fresh signup. Two side effects come with it. It re-enables anyone `disabled` or `blocklisted`, including someone an admin blocked or Listmonk blocklisted after bounces, so check `sub.status` first if your app should refuse those. And a returning person is confirmed directly, along with any other pending double opt-ins they have, because the update is sent with Listmonk's `preconfirm_subscriptions` flag; `pre_confirm` only decides the opt-in flow for new people. See [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.md) and [Lists and segmentation](https://mkennedy.codes/docs/listmonk/user-guide/lists.md#single-and-double-opt-in).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app). For an async app, [Handle a signup form in an async app](https://mkennedy.codes/docs/listmonk/recipes/signup-form-async.md) is this recipe written with the `_async` calls.
+
+
+### Handle a signup form in an async app
+
+The same job as [Handle a signup form](https://mkennedy.codes/docs/listmonk/recipes/signup-form.md), for an app built on FastAPI, Starlette, Quart, Litestar, or async Django views. The logic is identical. Each call is the `_async` twin, awaited, so the event loop keeps serving other visitors while Listmonk answers.
+
+``` python
+import os
+from contextlib import asynccontextmanager
+
+import listmonk
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+NEWSLETTER = 7
+
+
+async def subscribe_to_newsletter(email: str, name: str, source: str) -> None:
+    sub = await listmonk.subscriber_by_email_async(email)
+
+    if sub is None:
+        await listmonk.create_subscriber_async(
+            email, name, list_ids={NEWSLETTER}, pre_confirm=True, attribs={'signup_source': source}
+        )
+        return
+
+    sub.attribs['signup_source'] = source
+    # They asked again, so enable them and confirm the newsletter even if they had unsubscribed before.
+    await listmonk.unblock_subscriber_async(sub, list_ids={NEWSLETTER})
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    listmonk.set_url_base(os.environ['LISTMONK_URL'])
+    if not await listmonk.login_async(os.environ['LISTMONK_USER'], os.environ['LISTMONK_TOKEN']):
+        print('Listmonk rejected the credentials or is unreachable; signups will fail until it is back.')
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
+
+class Signup(BaseModel):
+    email: str
+    name: str
+
+
+@app.post('/newsletter')
+async def newsletter_signup(form: Signup):
+    await subscribe_to_newsletter(form.email, form.name, source='footer-form')
+    return {'ok': True}
+```
+
+Everything the [sync recipe](https://mkennedy.codes/docs/listmonk/recipes/signup-form.md) says about `pre_confirm=True` and [unblock_subscriber()](https://mkennedy.codes/docs/listmonk/reference/unblock_subscriber.md#listmonk.unblock_subscriber) holds here too: a new person is created already confirmed, and a returning one is enabled and confirmed on the newsletter even if they had unsubscribed. The login happens once per worker, in the lifespan handler; [set_url_base()](https://mkennedy.codes/docs/listmonk/reference/set_url_base.md#listmonk.set_url_base) makes no request, so it has no twin and is called directly.
+
+If Listmonk is unreachable or answers with an error status, the lookup or the create raises an `httpx2.HTTPError` out of the view, and the visitor gets a 500. To accept the signup anyway and add them later, catch it around `subscribe_to_newsletter()` and queue a retry. [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#fastapi) shows the pattern, and [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.md) covers the twins in full.
 
 
 ### Handle an unsubscribe link
@@ -8122,7 +8190,7 @@ def unsubscribe(email: str, list_id: int | None = None) -> bool:
 
 For one list, the subscription stays on record as `unsubscribed`, which is what Listmonk's own unsubscribe link does. That record is what keeps a later sync from signing them back up (the [sync recipe](https://mkennedy.codes/docs/listmonk/recipes/sync-user-table.md) skips anyone with a membership on the list); `update_subscriber(sub, remove_from_lists={list_id})` would delete the membership instead and lose it. [block_subscriber()](https://mkennedy.codes/docs/listmonk/reference/block_subscriber.md#listmonk.block_subscriber) keeps the record with a `blocklisted` status, so a later import or sync cannot accidentally resurrect them. Use [delete_subscriber()](https://mkennedy.codes/docs/listmonk/reference/delete_subscriber.md#listmonk.delete_subscriber) only for a genuine "forget me" request. See [Pausing, unsubscribing, and deleting](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.md#pausing-unsubscribing-and-deleting).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.md).
 
 
 ### Send a receipt with a PDF
@@ -8151,7 +8219,7 @@ def send_receipt(email: str, order_id: int, total: str, pdf_path: Path) -> bool:
 
 In external mode only `{{ .Subscriber.Email }}` is available, so the template reads the order number as `{{ .Tx.Data.order_id }}`. See [Transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.md#people-who-are-not-subscribers).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.md).
 
 
 ### Send a password reset
@@ -8176,7 +8244,7 @@ def send_password_reset(email: str, reset_url: str) -> bool:
 
 Remember that in `fallback` mode the subscriber fields other than the email are empty when the lookup fails, so write the template to work with `{{ .Tx.Data.reset_url }}` and a generic greeting.
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.md).
 
 
 ### Sync your user table into a list
@@ -8206,7 +8274,7 @@ def sync_customers(users: list[tuple[str, str]]) -> None:
 
 [add_subscribers_to_lists()](https://mkennedy.codes/docs/listmonk/reference/add_subscribers_to_lists.md#listmonk.add_subscribers_to_lists) takes IDs, de-duplicates them, and returns `False` rather than raising on an error, so check it if you need to. It also sets every subscription it touches to `confirmed`, including one the person had unsubscribed from, so the loop skips anyone who already has a membership on the list (confirmed, unconfirmed, or unsubscribed) and anyone blocklisted. Passing them would quietly sign people back up who asked to leave. This loop makes one lookup per user; for a very large table, pull everyone with [subscribers()](https://mkennedy.codes/docs/listmonk/reference/subscribers.md#listmonk.subscribers) once and build a dict by email instead. See [Lists and segmentation](https://mkennedy.codes/docs/listmonk/user-guide/lists.md#membership).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.md).
 
 
 ### Send a newsletter from code
@@ -8240,7 +8308,7 @@ def send_newsletter(subject: str, markdown_body: str, chart: Path) -> int:
 
 Swap the `input()` for whatever approval step fits your workflow. To schedule instead of sending now, pass `send_at=` to [create_campaign()](https://mkennedy.codes/docs/listmonk/reference/create_campaign.md#listmonk.create_campaign) and move the campaign to `CampaignStatuses.scheduled` with [set_campaign_status()](https://mkennedy.codes/docs/listmonk/reference/set_campaign_status.md#listmonk.set_campaign_status). See [Campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.md).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.md).
 
 
 ### Add a health check to your app
@@ -8258,4 +8326,4 @@ def listmonk_ok() -> bool:
 
 [is_healthy()](https://mkennedy.codes/docs/listmonk/reference/is_healthy.md#listmonk.is_healthy) never raises; it returns `False` for an unreachable server, a rejected credential, or a client that was never configured, so it is safe to call from a readiness probe. The short timeout keeps the probe fast when the mail server is down. See [Errors and troubleshooting](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.md#timeouts).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](https://mkennedy.codes/docs/listmonk/user-guide/async.md).

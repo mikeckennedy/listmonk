@@ -23,6 +23,7 @@
 ### Recipes
 
 - [Handle a signup form](https://mkennedy.codes/docs/listmonk/recipes/signup-form.html): Subscribe someone from your signup form, whether they are new, already known, or coming back after unsubscribing.
+- [Handle a signup form in an async app](https://mkennedy.codes/docs/listmonk/recipes/signup-form-async.html): The signup form recipe for FastAPI and other async frameworks, written with the awaitable _async calls.
 - [Handle an unsubscribe link](https://mkennedy.codes/docs/listmonk/recipes/unsubscribe-link.html): Take someone off one list, or stop emailing them entirely, from your own unsubscribe page.
 - [Send a receipt with a PDF](https://mkennedy.codes/docs/listmonk/recipes/receipt-with-pdf.html): Email a receipt, PDF attached, to whoever paid, subscriber or not.
 - [Send a password reset](https://mkennedy.codes/docs/listmonk/recipes/password-reset.html): Send a reset link to anyone who asks, with their name when Listmonk knows them.

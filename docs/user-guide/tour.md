@@ -2,6 +2,8 @@
 
 Meet Jane. She has just signed up for your app. Over the next few scenes she will get onto a couple of lists, receive a password reset, be sent a newsletter, and eventually (sorry, Jane) be deleted. Each scene builds on the one before and shows the one or two calls that matter; the topic page linked at the end of each scene has the rest.
 
+The tour uses the sync calls. Every one of them except [set_url_base()](../reference/set_url_base.md#listmonk.set_url_base) has an awaitable `_async` twin, such as `await listmonk.login_async(...)`, for async code. See [Async](async.md).
+
 ## Scene 1: Knock on the door
 
 Everything starts with two calls: where the server is, and who you are. Authentication is stored at module level, so you do this once at startup and every later call reuses it. Note that [login()](../reference/login.md#listmonk.login) answers with a bool rather than an exception; a `False` means the server said no, or could not be reached at all.

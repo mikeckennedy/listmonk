@@ -63,7 +63,7 @@ async def newsletter_status(email: str):
     return {'found': sub is not None}
 ```
 
-The same pattern works in Starlette, Quart, Litestar, and async Django views: log in once when the app starts, await the `_async` functions in handlers. [In your web app](web-apps.md) covers the rest of the wiring (where to keep the calls, failed logins at startup, sending email without making the visitor wait, health checks), and its FastAPI section shows the async version of each piece.
+The same pattern works in Starlette, Quart, Litestar, and async Django views: log in once when the app starts, await the `_async` functions in handlers. For a complete example to copy, see the recipe [Handle a signup form in an async app](../recipes/signup-form-async.md). [In your web app](web-apps.md) covers the rest of the wiring (where to keep the calls, failed logins at startup, sending email without making the visitor wait, health checks), and its FastAPI section shows the async version of each piece.
 
 ## Running calls side by side
 

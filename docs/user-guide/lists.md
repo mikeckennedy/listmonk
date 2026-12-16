@@ -2,6 +2,8 @@
 
 Lists are how Listmonk decides who gets what. A campaign targets one or more lists; a subscriber belongs to any number of them. Most apps have a handful (the newsletter, the product announcements, the beta testers) and manage membership from code as people sign up, upgrade, and leave.
 
+Every call on this page has an awaitable `_async` twin, such as `await listmonk.lists_async()`, for async code. See [Async](async.md).
+
 ## Reading lists
 
 ``` python

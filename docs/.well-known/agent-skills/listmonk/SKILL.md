@@ -117,7 +117,7 @@ The `query=` in the URL means a SQL-filtered lookup, so the 403 is the missing `
 - Async (the `_async` twins, FastAPI, running calls side by side, testing): <https://mkennedy.codes/docs/listmonk/user-guide/async.html>
 - I want to… (goals mapped to calls): <https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html>
 - Errors and troubleshooting: <https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html>
-- Recipes, one page each (signup form, unsubscribe link, receipt with PDF, password reset, user sync, newsletter, health check): <https://mkennedy.codes/docs/listmonk/recipes/>
+- Recipes, one page each (signup form, async signup form in FastAPI, unsubscribe link, receipt with PDF, password reset, user sync, newsletter, health check): <https://mkennedy.codes/docs/listmonk/recipes/>
 - llms.txt: <https://mkennedy.codes/docs/listmonk/llms.txt>
 - llms-full.txt: <https://mkennedy.codes/docs/listmonk/llms-full.txt>
 - Source: <https://github.com/mikeckennedy/listmonk>

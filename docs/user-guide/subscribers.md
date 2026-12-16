@@ -2,6 +2,8 @@
 
 A subscriber is a person: an email address, an optional name, a global status, a bag of custom attributes, and the lists they are on. Almost everything your app does with Listmonk starts here.
 
+Every call on this page has an awaitable `_async` twin, such as `await listmonk.create_subscriber_async(...)`, for async code. See [Async](async.md).
+
 ## Creating one
 
 ``` python

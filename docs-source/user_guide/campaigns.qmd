@@ -5,6 +5,8 @@ description: "Take a campaign from draft to sent: create, preview, test, schedul
 
 A campaign is one message aimed at one or more lists: the newsletter, the launch announcement, the "we changed our pricing" email. Unlike a transactional send it has a lifecycle, and the most important thing to know is that creating a campaign does not send it. Sending is a separate, deliberate step, with a test send in between so you can read the result in your own inbox first.
 
+Every call on this page that talks to Listmonk has an awaitable `_async` twin, such as `await listmonk.start_campaign_async(campaign_id)`, for async code; `campaign_admin_url()` makes no request and has none. See [Async](async.qmd).
+
 ## The lifecycle
 
 A campaign is born a `draft`. From there it can become `scheduled` (it will start itself at `send_at`) or `running` (it is sending now). A running campaign can be `paused` and resumed, or `cancelled` for good. When every message has gone out it is `finished`. Those six values are the [`CampaignStatuses`](../reference/models.CampaignStatuses.qmd) enum, and Listmonk only permits certain moves between them: draft to scheduled or running, scheduled back to draft, running to paused or cancelled, paused to running. Ask for anything else and the server answers 400.

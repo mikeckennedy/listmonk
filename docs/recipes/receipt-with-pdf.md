@@ -24,4 +24,4 @@ def send_receipt(email: str, order_id: int, total: str, pdf_path: Path) -> bool:
 
 In external mode only `{{ .Subscriber.Email }}` is available, so the template reads the order number as `{{ .Tx.Data.order_id }}`. See [Transactional email](../user-guide/transactional-email.md#people-who-are-not-subscribers).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](../user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](../user-guide/web-apps.md#give-listmonk-one-home-in-your-app). In async code, await the `_async` twin of each call; see [Async](../user-guide/async.md).
