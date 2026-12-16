@@ -1,6 +1,6 @@
 [project]
 name = "listmonk"
-version = "1.0.36"
+version = "1.0.37"
 description = "Listmonk Email API Client for Python"
 readme = "README.md"
 license = "MIT"

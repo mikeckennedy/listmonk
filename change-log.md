@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [1.0.37] - 2026-12-15
+
+### Added
 * A logo and banner. The README opens with the banner ("The Python client for Listmonk"), and the docs site uses the logo in the navbar and as its favicon, the banner on the home page, and the banner as the link preview image
 * The user guide covers `unblock_subscriber()`, the `campaigns()` filters (`query`, `statuses`, `tags`, `include_body`), `campaign_admin_url()`, and `template_by_name()`, and the errors guide lists every call that returns `None` instead of raising, now including `enable_subscriber()`, `disable_subscriber()`, `block_subscriber()`, and `unblock_subscriber()`
 * A user guide page, "I want to…", that maps about 35 everyday goals, in an app developer's words, to the call that does each and the guide section that explains it. It sits right after getting started in the Get started section, and the README and getting started link to it
@@ -24,11 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * New sections: the templates guide explains Listmonk's built-in `{{ UnsubscribeURL }}` link (and the blocklisting and `List-Unsubscribe` settings behind it), the lists guide explains what a person sees on a double opt-in list and that single opt-in subscribers get campaigns while still `unconfirmed`, and the subscribers guide covers changing an email to one another subscriber already has (`update_subscriber()` raises, so check first). "I want to…" and the skill gained matching rows and rules
 * `scripts/build_docs.py` finishes the site in `docs-source/_site/` before replacing `docs/`, so a failing step can no longer leave a half-finished `docs/` behind, and it stops the build if it cannot find where a guide page starts in `llms-full.txt`
 * The home page banner has alt text ("listmonk: the Python client for Listmonk") instead of "Logo"
+* The sdist ships only the package and its build files. It no longer includes the docs sources (`docs-source/`), the Great Docs cache, `scripts/`, `dev-docs/`, editor settings, the agent notes (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`), or the requirements files; the wheel was already just the package
 * CLAUDE.md documents running ruff and ty from the venv (`ty check --python venv`), the new docs layout, and keeping the README, user guide, skill, and changelog in step with public changes
-
-### Deprecated
-
-### Removed
 
 ### Fixed
 * `list_by_id()` (and so `delete_list()`) let other errors escape for unexpected answers: pydantic's own `ValidationError` for an empty list object, an empty or null page of results, or a list missing required fields, and `AttributeError` for a null `data`, none of which `except listmonk.errors.ValidationError` catches. It also returned a different list without complaint if the server answered with one. All of these now raise the library's `ValidationError`, as a page without the requested list already did, and the `delete_list()` docstring no longer says a missing list raises only `httpx2.HTTPStatusError`
@@ -48,8 +59,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * The lists guide said a single opt-in list confirms a subscription the moment it is made. New subscriptions start `unconfirmed` on both kinds of list unless pre-confirmed; on a single opt-in list that is enough to receive campaigns
 * The transactional email guide, the skill, and the `send_transactional_email()` docstring said `fallback` mode fills in only the email. That is true for recipients who are not subscribers; one who is gets the full subscriber record
 * Smaller corrections: the testing guide said the campaign status endpoint returns `{'data': true}` (it returns the campaign), the subscribers guide said `update_subscriber()` relies on `Subscriber.model_dump()`, the README said every lookup returns `None` on no match (`list_by_id()` raises), the tour called double opt-in confirmation "single-opt-ins", the templates guide and "I want to…" implied `set_default_template()` restyles existing campaigns, getting started, "How it works", and the skill said every function raises `OperationNotAllowedError` before login (`is_healthy()`, `verify_login()`, `get_base_url()`, and `campaign_admin_url()` do not), the `subscribers:sql_query` notes left out `delete_subscriber()`, the 403 example URL in the errors guide and the skill was not the one the client sends, the User-Agent example in "How it works" showed a specific version (it now shows the form), getting started now lists ty among the type checkers, and the templates guide mentions that `campaign_visual` templates skip the placeholder check
-
-### Security
 
 ## [1.0.36] - 2026-12-15
 
@@ -237,7 +246,9 @@ listmonk 1.0. The client now covers the Listmonk work most apps need (subscriber
 - Non-string to string types in `__all__` exports
 - Type inference error in code fragments
 
-[unreleased]: https://github.com/mikeckennedy/listmonk/compare/v1.0.35...HEAD
+[unreleased]: https://github.com/mikeckennedy/listmonk/compare/v1.0.37...HEAD
+[1.0.37]: https://github.com/mikeckennedy/listmonk/compare/v1.0.36...v1.0.37
+[1.0.36]: https://github.com/mikeckennedy/listmonk/compare/v1.0.35...v1.0.36
 [1.0.35]: https://github.com/mikeckennedy/listmonk/compare/v0.8.34...v1.0.35
 [0.8.34]: https://github.com/mikeckennedy/listmonk/compare/v0.7.33...v0.8.34
 [0.7.33]: https://github.com/mikeckennedy/listmonk/compare/v0.6.32...v0.7.33
