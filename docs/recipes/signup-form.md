@@ -13,8 +13,9 @@ def subscribe_to_newsletter(email: str, name: str, source: str) -> None:
     sub = listmonk.subscriber_by_email(email)
 
     if sub is None:
-        listmonk.create_subscriber(email, name, list_ids={NEWSLETTER}, pre_confirm=True,
-                                   attribs={'signup_source': source})
+        listmonk.create_subscriber(
+            email, name, list_ids={NEWSLETTER}, pre_confirm=True, attribs={'signup_source': source}
+        )
         return
 
     sub.attribs['signup_source'] = source

@@ -63,13 +63,13 @@ Because the whole record is sent, two callers updating the same subscriber at th
 People pause, people leave, and sometimes people ask to be forgotten. Those are three different operations.
 
 ``` python
-sub = listmonk.disable_subscriber(sub)   # status 'disabled': delivery paused, reversible
-sub = listmonk.enable_subscriber(sub)    # status 'enabled': back on
+sub = listmonk.disable_subscriber(sub)  # status 'disabled': delivery paused, reversible
+sub = listmonk.enable_subscriber(sub)  # status 'enabled': back on
 
-sub = listmonk.block_subscriber(sub)     # status 'blocklisted': the real unsubscribe
-sub = listmonk.unblock_subscriber(sub)   # status 'enabled', lists confirmed again
+sub = listmonk.block_subscriber(sub)  # status 'blocklisted': the real unsubscribe
+sub = listmonk.unblock_subscriber(sub)  # status 'enabled', lists confirmed again
 
-listmonk.delete_subscriber('jane@example.com')            # gone, by email
+listmonk.delete_subscriber('jane@example.com')  # gone, by email
 listmonk.delete_subscriber(overriding_subscriber_id=201)  # gone, by ID, no lookup first
 ```
 

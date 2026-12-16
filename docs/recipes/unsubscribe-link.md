@@ -12,9 +12,9 @@ def unsubscribe(email: str, list_id: int | None = None) -> bool:
         return False
 
     if list_id is not None:
-        listmonk.update_subscriber(sub, remove_from_lists={list_id})   # just this list
+        listmonk.update_subscriber(sub, remove_from_lists={list_id})  # just this list
     else:
-        listmonk.block_subscriber(sub)                                  # everything, for good
+        listmonk.block_subscriber(sub)  # everything, for good
     return True
 ```
 

@@ -137,10 +137,7 @@ async def newsletter_status(email: str):
     on_list = (
         sub is not None
         and sub.status == 'enabled'
-        and any(
-            lst['id'] == mail.NEWSLETTER and lst.get('subscription_status') != 'unsubscribed'
-            for lst in sub.lists
-        )
+        and any(lst['id'] == mail.NEWSLETTER and lst.get('subscription_status') != 'unsubscribed' for lst in sub.lists)
     )
     return {'subscribed': on_list}
 ```

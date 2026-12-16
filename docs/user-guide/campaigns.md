@@ -19,7 +19,7 @@ campaign = listmonk.create_campaign(
     body='# Big news\n\nHello there!',
     alt_body='Big news. Hello there!',
     tags=['newsletter'],
-    send_at=datetime.now() + timedelta(hours=1),   # optional: when to start, once scheduled
+    send_at=datetime.now() + timedelta(hours=1),  # optional: when to start, once scheduled
 )
 print(campaign.id, campaign.status)  # 42 draft
 ```
@@ -81,10 +81,10 @@ Every test address must already exist as a subscriber. Listmonk does not create 
 ``` python
 from listmonk.models import CampaignStatuses
 
-listmonk.start_campaign(42)     # draft -> running
-listmonk.pause_campaign(42)     # running -> paused
-listmonk.start_campaign(42)     # paused -> running again
-listmonk.cancel_campaign(42)    # stop for good
+listmonk.start_campaign(42)  # draft -> running
+listmonk.pause_campaign(42)  # running -> paused
+listmonk.start_campaign(42)  # paused -> running again
+listmonk.cancel_campaign(42)  # stop for good
 
 listmonk.set_campaign_status(42, CampaignStatuses.scheduled)  # draft -> scheduled, fires at send_at
 ```

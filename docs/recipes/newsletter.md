@@ -14,8 +14,12 @@ STAFF = ['you@example.com']
 def send_newsletter(subject: str, markdown_body: str, chart: Path) -> int:
     media = listmonk.upload_media(chart)
     campaign = listmonk.create_campaign(
-        name=subject, subject=subject, list_ids={NEWSLETTER},
-        content_type='markdown', body=markdown_body, media_ids=[media.id],
+        name=subject,
+        subject=subject,
+        list_ids={NEWSLETTER},
+        content_type='markdown',
+        body=markdown_body,
+        media_ids=[media.id],
     )
     listmonk.test_campaign(campaign.id, STAFF)
     input(f'Test sent to {STAFF}. Press Enter to send campaign {campaign.id} to the list...')
