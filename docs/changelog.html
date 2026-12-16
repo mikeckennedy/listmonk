@@ -130,7 +130,7 @@ ul.task-list li input[type="checkbox"] {
     <img src="./listmonk-logo.png" alt="listmonk" class="navbar-logo dark-content">
     </a>
     <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">Listmonk `&lt;span class="version-badge" title="Released 2026-12-16"&gt;v1.0.37&lt;/span&gt;`{=html}</span>
+    <span class="navbar-title">Listmonk `&lt;span class="version-badge" title="Released 2026-12-16"&gt;v1.1.38&lt;/span&gt;`{=html}</span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -177,7 +177,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Releases</h2>
    
   <ul>
-  <li><a href="#v1.0.37" id="toc-v1.0.37" class="nav-link active" data-scroll-target="#v1.0.37">v1.0.37</a></li>
+  <li><a href="#v1.1.38" id="toc-v1.1.38" class="nav-link active" data-scroll-target="#v1.1.38">v1.1.38</a></li>
+  <li><a href="#v1.0.37" id="toc-v1.0.37" class="nav-link" data-scroll-target="#v1.0.37">v1.0.37</a></li>
   </ul>
 </nav>
     </div>
@@ -204,11 +205,31 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>This changelog is generated automatically from <a href="https://github.com/mikeckennedy/listmonk/releases">GitHub Releases</a>.</p>
+<section id="v1.1.38" class="level1 changelog-version">
+<h1 class="changelog-version">v1.1.38</h1>
+<p><em>2026-12-16</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v1.1.38">GitHub</a></p>
+<section id="added" class="level3">
+<h3 class="anchored" data-anchor-id="added">Added</h3>
+<ul>
+<li>Async support: every function that makes a request has an awaitable twin with an <code>_async</code> suffix (<code>login_async()</code>, <code>subscribers_async()</code>, <code>send_transactional_email_async()</code>, and 39 more), with the same parameters, return values, and errors as its sync function, and full documentation of its own. The twins share the module-level login state, so one <code>login()</code> or <code>login_async()</code> serves both halves of the API. The three functions that make no request, <code>set_url_base()</code>, <code>get_base_url()</code>, and <code>campaign_admin_url()</code>, have no twin</li>
+<li>Each async call opens its own short-lived <code>httpx2.AsyncClient</code>, the way each sync call goes through <code>httpx2.get()</code> and friends, so there is no pool to close and nothing tied to one event loop. To fake the server in tests, patch <code>get</code>, <code>post</code>, <code>put</code>, and <code>delete</code> on <code>httpx2.AsyncClient</code> alongside the module-level functions</li>
+<li>A user guide page, “Async”, covering the twins, logging in once for both, FastAPI, running calls side by side with <code>asyncio.gather()</code> and a semaphore, timeouts and errors, connections, and testing. The API reference lists each twin right after its sync function</li>
+<li>A recipe, “Handle a signup form in an async app”: the signup form recipe in FastAPI with the <code>_async</code> calls. The other recipes, the five task pages, and the tour each say in one line that their calls have async twins, and link to the Async page</li>
+</ul>
+</section>
+<section id="changed" class="level3">
+<h3 class="anchored" data-anchor-id="changed">Changed</h3>
+<ul>
+<li>“In your web app” uses the async twins for FastAPI and async views instead of <code>asyncio.to_thread()</code>, which it still mentions for sync code of your own. The README, getting started, “I want to…”, “How it works”, errors, testing, and the agent skill describe the twins, and the README no longer says async is planned</li>
+<li>Request building and response parsing moved out of the public functions into plain helpers in <code>listmonk.impl</code> that each sync function and its async twin both call, so the two cannot drift apart. None of the helpers are exported</li>
+</ul>
+</section>
+</section>
 <section id="v1.0.37" class="level1 changelog-version">
 <h1 class="changelog-version">v1.0.37</h1>
 <p><em>2026-12-16</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v1.0.37">GitHub</a></p>
-<section id="added" class="level3">
-<h3 class="anchored" data-anchor-id="added">Added</h3>
+<section id="added-1" class="level3">
+<h3 class="anchored" data-anchor-id="added-1">Added</h3>
 <ul>
 <li>A logo and banner. The README opens with the banner (“The Python client for Listmonk”), and the docs site uses the logo in the navbar and as its favicon, the banner on the home page, and the banner as the link preview image</li>
 <li>The user guide covers <code>unblock_subscriber()</code>, the <code>campaigns()</code> filters (<code>query</code>, <code>statuses</code>, <code>tags</code>, <code>include_body</code>), <code>campaign_admin_url()</code>, and <code>template_by_name()</code>, and the errors guide lists every call that returns <code>None</code> instead of raising, now including <code>enable_subscriber()</code>, <code>disable_subscriber()</code>, <code>block_subscriber()</code>, and <code>unblock_subscriber()</code></li>
@@ -216,8 +237,8 @@ ul.task-list li input[type="checkbox"] {
 <li>A user guide page, “In your web app”, covering where to connect in Flask, FastAPI, and Django, keeping email failures and slow responses out of the request, several worker processes, health checks, and calling the sync client from async views with <code>asyncio.to_thread()</code>, <code>def</code> routes, or <code>BackgroundTasks</code>. The README, getting started, “How it works”, and the agent skill link to it</li>
 </ul>
 </section>
-<section id="changed" class="level3">
-<h3 class="anchored" data-anchor-id="changed">Changed</h3>
+<section id="changed-1" class="level3">
+<h3 class="anchored" data-anchor-id="changed-1">Changed</h3>
 <ul>
 <li>The README, which is also the docs home page, is about 80 lines instead of 380. It keeps the opening, adds a short snippet of the whole library in use, and replaces the error-handling section and FAQ with a short summary and links to the matching entries on the errors page. Installation is now a code block above the documentation links, and the seven-scene Jane tour moved unchanged to a new user guide page, “A tour with Jane”</li>
 <li>The user guide sidebar is regrouped into Get started (getting started, I want to…, the tour, web apps), Everyday jobs (subscribers, lists, transactional email, campaigns, templates), Help (errors, testing), and Background (how it works); errors no longer sit in Get started</li>
