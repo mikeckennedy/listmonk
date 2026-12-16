@@ -4,7 +4,7 @@ Get the rendered preview of a campaign with the given ID.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1453-L1478)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1457-L1482)
 
 ``` python
 campaign_preview_by_id(

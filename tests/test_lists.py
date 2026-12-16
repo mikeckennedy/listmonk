@@ -52,13 +52,34 @@ def test_list_by_id_raises_when_the_list_is_missing(fake_server):
         listmonk.list_by_id(99)
 
 
-@pytest.mark.parametrize('payload', [{'data': {}}, {'data': {'results': []}}, {}])
+@pytest.mark.parametrize(
+    'payload',
+    [
+        {'data': {}},
+        {'data': {'results': []}},
+        {},
+        {'data': None},
+        {'data': {'results': None}},
+    ],
+)
 def test_list_by_id_raises_the_library_error_for_an_empty_answer(fake_server, payload):
-    # An empty object or an empty page used to reach the model and raise pydantic's own
-    # ValidationError, which `except listmonk.errors.ValidationError` does not catch.
+    # These used to reach the model or the results lookup and raise pydantic's own
+    # ValidationError or an AttributeError, which `except listmonk.errors.ValidationError` misses.
     fake_server.respond('GET', '/api/lists/99', json=payload)
     with pytest.raises(errors.ValidationError, match='99 not found'):
         listmonk.list_by_id(99)
+
+
+def test_list_by_id_raises_the_library_error_for_a_list_it_cannot_parse(fake_server):
+    fake_server.respond('GET', '/api/lists/99', json={'data': {'id': 99, 'name': 'Missing most fields'}})
+    with pytest.raises(errors.ValidationError, match='cannot read'):
+        listmonk.list_by_id(99)
+
+
+def test_list_by_id_raises_when_the_server_answers_with_another_list(fake_server):
+    fake_server.respond('GET', '/api/lists/7', json={'data': mailing_list_json(id=3)})
+    with pytest.raises(errors.ValidationError, match='7 not found'):
+        listmonk.list_by_id(7)
 
 
 def test_create_list_posts_payload_and_returns_the_new_list(fake_server):

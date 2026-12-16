@@ -4,7 +4,7 @@ Delete a mailing list by its ID.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2425-L2462)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2429-L2467)
 
 ``` python
 delete_list(
@@ -39,10 +39,10 @@ If the base URL is not set or you are not logged in.
 If list_id is missing or falsy.
 
 `ValidationError`  
-If the server returns an empty or invalid JSON response.
+If the server returns an empty or invalid JSON response, or the existence check finds no list with the given ID.
 
 `httpx2.HTTPStatusError`  
-If the server responds with a 4xx or 5xx status, including when the existence check finds no list with the given ID.
+If the server responds with a 4xx or 5xx status, which is how some Listmonk versions answer the existence check for a missing list.
 
 ## Examples
 

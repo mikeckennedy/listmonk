@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Final, Literal, Optional, Union
 
 import httpx2
+import pydantic
 
 from listmonk import models, urls
 from listmonk.errors import ListmonkFileNotFoundError, OperationNotAllowedError, ValidationError
@@ -242,8 +243,8 @@ def list_by_id(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) ->
     Raises:
         OperationNotAllowedError: If the base URL is not set or you are not logged in.
         ValidationError: If the server returns an empty or invalid JSON response, no list,
-            or a result set that does not contain the requested list_id (a workaround for a
-            known Listmonk server quirk).
+            a different list, a list it cannot parse, or a result set that does not contain
+            the requested list_id (a workaround for a known Listmonk server quirk).
         httpx2.HTTPStatusError: If the server responds with a 4xx or 5xx status.
 
     Examples:
@@ -256,18 +257,21 @@ def list_by_id(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) ->
 
     resp = api_get(urls.lst.format(list_id=list_id), timeout_config)
     data = parsed_json(resp)
-    lst_data = data.get('data', {})
+    lst_data: dict[str, Any] = data.get('data') or {}
 
     # Some Listmonk versions answer with a page of lists rather than the one asked for:
     # https://github.com/knadh/listmonk/issues/2117
-    results: Optional[list[dict[str, Any]]] = lst_data.get('results')
-    if results is not None:
-        lst_data = next((lst for lst in results if lst.get('id') == list_id), None)
+    if 'results' in lst_data:
+        results: list[dict[str, Any]] = lst_data['results'] or []
+        lst_data = next((lst for lst in results if lst.get('id') == list_id), {})
 
-    if not lst_data:
+    if lst_data.get('id') != list_id:
         raise ValidationError(f'List with ID {list_id} not found.')
 
-    return models.MailingList(**lst_data)
+    try:
+        return models.MailingList(**lst_data)
+    except pydantic.ValidationError as e:
+        raise ValidationError(f'List with ID {list_id} came back in a shape the client cannot read: {e}') from e
 
 
 # endregion
@@ -2441,9 +2445,10 @@ def delete_list(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) -
     Raises:
         OperationNotAllowedError: If the base URL is not set or you are not logged in.
         ValueError: If list_id is missing or falsy.
-        ValidationError: If the server returns an empty or invalid JSON response.
-        httpx2.HTTPStatusError: If the server responds with a 4xx or 5xx status,
-            including when the existence check finds no list with the given ID.
+        ValidationError: If the server returns an empty or invalid JSON response, or the
+            existence check finds no list with the given ID.
+        httpx2.HTTPStatusError: If the server responds with a 4xx or 5xx status, which is
+            how some Listmonk versions answer the existence check for a missing list.
 
     Examples:
         >>> import listmonk

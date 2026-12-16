@@ -307,8 +307,8 @@ Get the full details of a single mailing list by its ID.
 <code> [ValidationError]{.doc-parameter-annotation}</code>
 
 :   If the server returns an empty or invalid JSON response, no list,
-    or a result set that does not contain the requested list_id (a workaround for a
-    known Listmonk server quirk).
+    a different list, a list it cannot parse, or a result set that does not contain
+    the requested list_id (a workaround for a known Listmonk server quirk).
 
 <code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
 
@@ -535,12 +535,13 @@ list does not exist.
 
 <code> [ValidationError]{.doc-parameter-annotation}</code>
 
-:   If the server returns an empty or invalid JSON response.
+:   If the server returns an empty or invalid JSON response, or the
+    existence check finds no list with the given ID.
 
 <code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
 
-:   If the server responds with a 4xx or 5xx status,
-    including when the existence check finds no list with the given ID.
+:   If the server responds with a 4xx or 5xx status, which is
+    how some Listmonk versions answer the existence check for a missing list.
 :::
 
 ## Examples {.doc-examples}
