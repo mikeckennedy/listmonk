@@ -8,7 +8,7 @@
 
 - [Getting started](https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html): Install the client, create a Listmonk API user, connect, and make your first call.
 - [I want to…](https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html): Everyday goals, in an app developer's words, mapped to the call that does each one and the page that explains it.
-- [A tour with Jane](https://mkennedy.codes/docs/listmonk/user-guide/tour.html): Follow one subscriber from signup to goodbye in seven short scenes that touch most of the library.
+- [A tour with Jane](https://mkennedy.codes/docs/listmonk/user-guide/tour.html): Follow one subscriber from signup to goodbye in seven short scenes that touch each part of the library.
 - [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html): Where the Listmonk calls go in Flask, FastAPI, and Django, and how to call the sync client from async views.
 - [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html): Create, find, update, pause, unsubscribe, and delete subscribers, and query them by custom attributes.
 - [Lists and segmentation](https://mkennedy.codes/docs/listmonk/user-guide/lists.html): Create and reshape lists, manage membership in bulk, and handle single and double opt-in.

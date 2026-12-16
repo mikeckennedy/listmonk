@@ -65,7 +65,7 @@ Email addresses are unique in Listmonk, which matters when a user changes theirs
 
 ```python
 existing = listmonk.subscriber_by_email(new_email)
-if existing is None:
+if existing is None or existing.id == sub.id:
     sub.email = new_email
     sub = listmonk.update_subscriber(sub)
 else:
@@ -91,7 +91,7 @@ listmonk.delete_subscriber(overriding_subscriber_id=201)  # gone, by ID, no look
 
 [`disable_subscriber()`](../reference/disable_subscriber.qmd) and [`enable_subscriber()`](../reference/enable_subscriber.qmd) toggle delivery without touching anything else. [`block_subscriber()`](../reference/block_subscriber.qmd) is the proper unsubscribe: the record stays, so a later import cannot accidentally resurrect the person, but nothing is sent to them again. Listmonk also marks every one of their list subscriptions `unsubscribed`, so `enable_subscriber()` alone does not undo a block: the subscriber comes back enabled but on no list that sends to them. [`unblock_subscriber()`](../reference/unblock_subscriber.qmd) enables them and confirms their lists again (their current lists by default, or the `list_ids` you pass). [`delete_subscriber()`](../reference/delete_subscriber.qmd) removes the record entirely and returns `False` if the email matched nobody.
 
-If you only want to take someone off one list while leaving the others alone, that is not a status change at all; use `update_subscriber(sub, remove_from_lists={list_id})`.
+If someone wants off one list but not the others, that is not a change to their global status at all. Mark that one subscription unsubscribed with `add_subscribers_to_lists([sub.id], [list_id], status='unsubscribed')`, as Listmonk's own unsubscribe link does. `update_subscriber(sub, remove_from_lists={list_id})` deletes the membership instead, which also deletes the record that they chose to leave, so a later bulk add or sync can sign them back up.
 
 Every `update_subscriber()` call, and so every wrapper above, confirms the subscriber's `unconfirmed` subscriptions, because it is sent with Listmonk's `preconfirm_subscriptions` flag. An update that only changes a name or an attribute will therefore confirm a pending double opt-in. It does not touch `unsubscribed` subscriptions; to put someone back on a list they left, use `add_subscribers_to_lists([sub.id], {list_id}, status='confirmed')`. For someone who blocked everything or is coming back through a signup form, [`unblock_subscriber(sub, list_ids=...)`](../reference/unblock_subscriber.qmd) enables them and confirms those lists in one call, as the [signup recipe](../recipes/signup-form.qmd) shows.
 

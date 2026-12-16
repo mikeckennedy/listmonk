@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Follow one subscriber from signup to goodbye in seven short scenes that touch most of the library.">
+<meta name="description" content="Follow one subscriber from signup to goodbye in seven short scenes that touch each part of the library.">
 
 <title>A tour with Jane | Listmonk</title>
 <meta property="og:type" content="website">
@@ -146,11 +146,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="A tour with Jane | Listmonk">
-<meta property="og:description" content="Follow one subscriber from signup to goodbye in seven short scenes that touch most of the library.">
+<meta property="og:description" content="Follow one subscriber from signup to goodbye in seven short scenes that touch each part of the library.">
 <meta property="og:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta property="og:site_name" content="Listmonk">
 <meta name="twitter:title" content="A tour with Jane | Listmonk">
-<meta name="twitter:description" content="Follow one subscriber from signup to goodbye in seven short scenes that touch most of the library.">
+<meta name="twitter:description" content="Follow one subscriber from signup to goodbye in seven short scenes that touch each part of the library.">
 <meta name="twitter:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -338,8 +338,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#scene-1-knock-on-the-door" id="toc-scene-1-knock-on-the-door" class="nav-link active" data-scroll-target="#scene-1-knock-on-the-door">Scene 1: Knock on the door</a></li>
   <li><a href="#scene-2-the-guest-lists" id="toc-scene-2-the-guest-lists" class="nav-link" data-scroll-target="#scene-2-the-guest-lists">Scene 2: The guest lists</a></li>
   <li><a href="#scene-3-jane-signs-up" id="toc-scene-3-jane-signs-up" class="nav-link" data-scroll-target="#scene-3-jane-signs-up">Scene 3: Jane signs up</a></li>
-  <li><a href="#scene-4-the-password-reset-that-cannot-wait" id="toc-scene-4-the-password-reset-that-cannot-wait" class="nav-link" data-scroll-target="#scene-4-the-password-reset-that-cannot-wait">Scene 4: The password reset that cannot wait</a></li>
-  <li><a href="#scene-5-dressing-it-up" id="toc-scene-5-dressing-it-up" class="nav-link" data-scroll-target="#scene-5-dressing-it-up">Scene 5: Dressing it up</a></li>
+  <li><a href="#scene-4-dressing-it-up" id="toc-scene-4-dressing-it-up" class="nav-link" data-scroll-target="#scene-4-dressing-it-up">Scene 4: Dressing it up</a></li>
+  <li><a href="#scene-5-the-password-reset-that-cannot-wait" id="toc-scene-5-the-password-reset-that-cannot-wait" class="nav-link" data-scroll-target="#scene-5-the-password-reset-that-cannot-wait">Scene 5: The password reset that cannot wait</a></li>
   <li><a href="#scene-6-the-newsletter" id="toc-scene-6-the-newsletter" class="nav-link" data-scroll-target="#scene-6-the-newsletter">Scene 6: The newsletter</a></li>
   <li><a href="#scene-7-jane-changes-her-mind" id="toc-scene-7-jane-changes-her-mind" class="nav-link" data-scroll-target="#scene-7-jane-changes-her-mind">Scene 7: Jane changes her mind</a></li>
   </ul>
@@ -355,7 +355,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    Follow one subscriber from signup to goodbye in seven short scenes that touch most of the library.
+    Follow one subscriber from signup to goodbye in seven short scenes that touch each part of the library.
   </div>
 </div>
 
@@ -405,39 +405,39 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>jane <span class="op">=</span> listmonk.update_subscriber(jane, add_to_lists<span class="op">=</span>{beta.<span class="bu">id</span>})</span></code></pre></div>
 <p>More in <a href="../user-guide/subscribers.html">Subscribers</a>.</p>
 </section>
-<section id="scene-4-the-password-reset-that-cannot-wait" class="level1">
-<h1>Scene 4: The password reset that cannot wait</h1>
-<p>Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a reset link, a receipt, an invite. You write a <code>tx</code> template in Listmonk once, then send it with the data that fills in the blanks. Listmonk templates are Go templates, so the data shows up in the template as <code>{{ .Tx.Data.reset_url }}</code>, not Jinja.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ok: <span class="bu">bool</span> <span class="op">=</span> listmonk.send_transactional_email(</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">'jane@example.com'</span>,</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    template_id<span class="op">=</span><span class="dv">3</span>,  <span class="co"># the ID of a tx template in Listmonk</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    template_data<span class="op">=</span>{<span class="st">'name'</span>: <span class="st">'Jane'</span>, <span class="st">'reset_url'</span>: <span class="st">'https://app.example.com/reset/abc123'</span>},</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
-<p>Here is the twist. By default Listmonk will only send a transactional email to someone who is already a subscriber. That is fine for Jane, but what about the colleague she just invited, who has no account yet? Pass <code>subscriber_mode='external'</code> and Listmonk skips the lookup and sends to anyone. The price is that only <code>{{ .Subscriber.Email }}</code> is available inside the template, so anything else it needs has to ride along in <code>template_data</code>.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>listmonk.send_transactional_email(</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">'sam@example.com'</span>,</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    template_id<span class="op">=</span><span class="dv">4</span>,  <span class="co"># an invitation tx template</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    subscriber_mode<span class="op">=</span><span class="st">'external'</span>,</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    template_data<span class="op">=</span>{<span class="st">'inviter'</span>: <span class="st">'Jane'</span>, <span class="st">'invite_url'</span>: <span class="st">'https://app.example.com/invite/xyz789'</span>},</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
-<p>More, including attachments and a plain-text twin, in <a href="../user-guide/transactional-email.html">Transactional email</a>.</p>
-</section>
-<section id="scene-5-dressing-it-up" class="level1">
-<h1>Scene 5: Dressing it up</h1>
+<section id="scene-4-dressing-it-up" class="level1">
+<h1>Scene 4: Dressing it up</h1>
 <p>Templates are the frame around every message: the header, the footer, the brand colours. There are two kinds, <code>campaign</code> and <code>tx</code>. A campaign template has one hard rule: the body must contain <code>{{ template "content" . }}</code> exactly where the campaign body goes, or the client refuses to create it before a single byte reaches the server. A <code>tx</code> template has no such slot, because it is the whole message, filled in from the data you send with it.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>newsletter_frame <span class="op">=</span> listmonk.create_template(</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">'Newsletter'</span>,</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    body<span class="op">=</span><span class="st">'&lt;header&gt;Our app&lt;/header&gt; </span><span class="sc">{{</span><span class="st"> template "content" . </span><span class="sc">}}</span><span class="st"> &lt;footer&gt;Thanks for reading&lt;/footer&gt;'</span>,</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">type</span><span class="op">=</span><span class="st">'campaign'</span>,</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>reset_email <span class="op">=</span> listmonk.create_template(</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">'Password reset'</span>,</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    subject<span class="op">=</span><span class="st">'Reset your password'</span>,</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    body<span class="op">=</span><span class="st">'&lt;p&gt;Hi </span><span class="sc">{{</span><span class="st"> .Tx.Data.name </span><span class="sc">}}</span><span class="st">, &lt;a href="</span><span class="sc">{{</span><span class="st"> .Tx.Data.reset_url </span><span class="sc">}}</span><span class="st">"&gt;reset your password&lt;/a&gt;.&lt;/p&gt;'</span>,</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">type</span><span class="op">=</span><span class="st">'tx'</span>,</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>newsletter_frame <span class="op">=</span> listmonk.create_template(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">'Newsletter'</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    body<span class="op">=</span><span class="st">'&lt;header&gt;Our app&lt;/header&gt; </span><span class="sc">{{</span><span class="st"> template "content" . </span><span class="sc">}}</span><span class="st"> &lt;footer&gt;Thanks for reading&lt;/footer&gt;'</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">type</span><span class="op">=</span><span class="st">'campaign'</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>reset_email <span class="op">=</span> listmonk.create_template(</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">'Password reset'</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    subject<span class="op">=</span><span class="st">'Reset your password'</span>,</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    body<span class="op">=</span><span class="st">'&lt;p&gt;Hi </span><span class="sc">{{</span><span class="st"> .Tx.Data.name </span><span class="sc">}}</span><span class="st">, &lt;a href="</span><span class="sc">{{</span><span class="st"> .Tx.Data.reset_url </span><span class="sc">}}</span><span class="st">"&gt;reset your password&lt;/a&gt;.&lt;/p&gt;'</span>,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">type</span><span class="op">=</span><span class="st">'tx'</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 <p>More in <a href="../user-guide/templates.html">Templates</a>.</p>
+</section>
+<section id="scene-5-the-password-reset-that-cannot-wait" class="level1">
+<h1>Scene 5: The password reset that cannot wait</h1>
+<p>Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a reset link, a receipt, an invite. You write a <code>tx</code> template once (you made <code>reset_email</code> in the last scene), then send it with the data that fills in the blanks. Listmonk templates are Go templates, so the data shows up in the template as <code>{{ .Tx.Data.reset_url }}</code>, not Jinja.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>ok: <span class="bu">bool</span> <span class="op">=</span> listmonk.send_transactional_email(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">'jane@example.com'</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    template_id<span class="op">=</span>reset_email.<span class="bu">id</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    template_data<span class="op">=</span>{<span class="st">'name'</span>: <span class="st">'Jane'</span>, <span class="st">'reset_url'</span>: <span class="st">'https://app.example.com/reset/abc123'</span>},</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Here is the twist. By default Listmonk will only send a transactional email to someone who is already a subscriber. That is fine for Jane, but what about the colleague she just invited, who has no account yet? Pass <code>subscriber_mode='external'</code> and Listmonk skips the lookup and sends to anyone. The price is that only <code>{{ .Subscriber.Email }}</code> is available inside the template, so anything else it needs has to ride along in <code>template_data</code>.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>listmonk.send_transactional_email(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">'sam@example.com'</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    template_id<span class="op">=</span><span class="dv">4</span>,  <span class="co"># the ID of an invitation tx template made in Listmonk's editor</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    subscriber_mode<span class="op">=</span><span class="st">'external'</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    template_data<span class="op">=</span>{<span class="st">'inviter'</span>: <span class="st">'Jane'</span>, <span class="st">'invite_url'</span>: <span class="st">'https://app.example.com/invite/xyz789'</span>},</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>More, including attachments and a plain-text twin, in <a href="../user-guide/transactional-email.html">Transactional email</a>.</p>
 </section>
 <section id="scene-6-the-newsletter" class="level1">
 <h1>Scene 6: The newsletter</h1>

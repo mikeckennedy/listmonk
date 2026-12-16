@@ -47,7 +47,7 @@ Every campaign needs a way out, and Listmonk has one built in. Put `{{{ Unsubscr
 </footer>
 ```
 
-Listmonk fills in a link unique to each subscriber and campaign. It leads to Listmonk's own unsubscribe page, which takes the person off that campaign's lists. If "Allow blocklisting" is on in Listmonk's privacy settings, the page also offers to block all future email, which is the same as [`block_subscriber()`](../reference/block_subscriber.qmd). Turn on the `List-Unsubscribe` header setting there too, and mail clients show their own unsubscribe button that uses the same link. `{{{ ManageURL }}}` is the related link to a page where people manage their lists themselves.
+Listmonk fills in a link unique to each subscriber and campaign. It leads to Listmonk's own unsubscribe page, which takes the person off that campaign's lists. If "Allow blocklisting" is on in Listmonk's privacy settings, the page also offers to block all future email, which is the same as [`block_subscriber()`](../reference/block_subscriber.qmd). Turn on the `List-Unsubscribe` header setting there too, and many mail clients show their own unsubscribe button that uses the same link. `{{{ ManageURL }}}` is the related link to a page where people manage their lists themselves.
 
 These are campaign functions; a `tx` template has no campaign to unsubscribe from. If you would rather keep unsubscribing inside your own app, link to your page instead and use the [unsubscribe recipe](../recipes/unsubscribe-link.qmd).
 

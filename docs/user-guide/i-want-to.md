@@ -10,7 +10,7 @@ Find the thing you are trying to do, and the table gives you the call that does 
 | Sign someone up who might already be in Listmonk | [subscriber_by_email()](../reference/subscriber_by_email.md#listmonk.subscriber_by_email), then [create_subscriber()](../reference/create_subscriber.md#listmonk.create_subscriber) or [update_subscriber()](../reference/update_subscriber.md#listmonk.update_subscriber) | [Recipe](../recipes/signup-form.md) |
 | Look someone up by their email | `subscriber_by_email(email)`, which returns `None` if there's no match | [Subscribers](subscribers.md#finding-one) |
 | Store my app's data on a person (plan, signup source) | `attribs={...}` on create, or change `sub.attribs` and call `update_subscriber(sub)` | [Subscribers](subscribers.md#changing-one) |
-| Change someone's email address | Check `subscriber_by_email(new_email)` is `None`, then set `sub.email` and `update_subscriber(sub)` | [Subscribers](subscribers.md#changing-one) |
+| Change someone's email address | Check `subscriber_by_email(new_email)` is `None` (or the same person), then set `sub.email` and `update_subscriber(sub)` | [Subscribers](subscribers.md#changing-one) |
 | Find everyone on the pro plan, or in Portland | `subscribers(query_text="subscribers.attribs->>'plan' = 'pro'")` | [Subscribers](subscribers.md#finding-many) |
 | Stop emailing someone who clicked unsubscribe | `block_subscriber(sub)` | [Subscribers](subscribers.md#pausing-unsubscribing-and-deleting) |
 | Pause someone's email without unsubscribing them | `disable_subscriber(sub)`, and `enable_subscriber(sub)` to resume | [Subscribers](subscribers.md#pausing-unsubscribing-and-deleting) |
@@ -25,7 +25,7 @@ Find the thing you are trying to do, and the table gives you the call that does 
 | Put many existing people on a list | `add_subscribers_to_lists(subscriber_ids, [list_id])`; it re-confirms anyone who had unsubscribed, so filter them out | [Lists](lists.md#membership) |
 | Put someone back on a list they left | `add_subscribers_to_lists([sub.id], [list_id])` | [Lists](lists.md#membership) |
 | Keep a list in step with my user table | [subscriber_by_email()](../reference/subscriber_by_email.md#listmonk.subscriber_by_email) per user, then [add_subscribers_to_lists()](../reference/add_subscribers_to_lists.md#listmonk.add_subscribers_to_lists) in batches | [Recipe](../recipes/sync-user-table.md) |
-| Take someone off one list but leave the others | `update_subscriber(sub, remove_from_lists={list_id})` | [Recipe](../recipes/unsubscribe-link.md) |
+| Unsubscribe someone from one list but leave the others | `add_subscribers_to_lists([sub.id], [list_id], status='unsubscribed')` | [Recipe](../recipes/unsubscribe-link.md) |
 | Confirm a double opt-in from my own confirmation page | `confirm_optin(sub.uuid, the_list.uuid)` | [Lists](lists.md#single-and-double-opt-in) |
 | Skip the confirmation email because my form already asked | `create_subscriber(..., pre_confirm=True)` | [Lists](lists.md#single-and-double-opt-in) |
 

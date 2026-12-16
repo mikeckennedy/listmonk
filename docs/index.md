@@ -43,7 +43,7 @@ It needs Python 3.10 or newer. You need two things from your Listmonk instance: 
 - 🎯 [I want to…](https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html): everyday goals (unsubscribe someone, email a non-subscriber, schedule a newsletter) mapped to the call that does each.
 - 🍳 [Recipes](https://mkennedy.codes/docs/listmonk/recipes/): copy-ready code for whole jobs, one page each, from a signup form to a nightly user sync.
 
-🤖 Using a coding agent? Point it at the [Agent Skill](https://mkennedy.codes/docs/listmonk/skills.html) (a cheat sheet of the rules of this package) or at [llms-full.txt](https://mkennedy.codes/docs/listmonk/llms-full.txt), which holds the whole documentation, API reference, guide, and recipes, in one file.
+🤖 Using a coding agent? Point it at the [Agent Skill](https://mkennedy.codes/docs/listmonk/skills.html) (a cheat sheet of the rules of this package) or at [llms-full.txt](https://mkennedy.codes/docs/listmonk/llms-full.txt), which holds the whole documentation (the API reference, guide, and recipes) in one file.
 
 ### Core Features
 

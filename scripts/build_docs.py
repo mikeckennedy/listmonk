@@ -93,6 +93,8 @@ def main() -> int:
 
 def finish_llms_full(llms_full: Path) -> None:
     text = unescape_go_braces(llms_full.read_text())
+    if RECIPES_BANNER in text:
+        raise SystemExit('llms-full.txt already has the recipes; rebuild so Great Docs writes it fresh')
     guide_start = text.index(GUIDE_BANNER)
     reference, guide = text[:guide_start], text[guide_start:]
 

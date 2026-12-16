@@ -48,7 +48,7 @@ In a test suite, patch the module-level `httpx2.get`, `httpx2.post`, `httpx2.put
 - `template_by_name()` is an exact, case-sensitive match (argument stripped) and raises `ValidationError` listing the IDs when two templates share the name.
 - Custom email headers are a list of single-entry dicts, `[{'X-Priority': '1'}]`, never one dict.
 - `create_subscriber()` lowercases and strips the email and always creates the subscriber as `enabled`. `update_subscriber()` sends the whole record, recomputes list membership as existing minus `remove_from_lists` plus `add_to_lists`, confirms `unconfirmed` subscriptions but leaves `unsubscribed` ones unsubscribed (even for lists in `add_to_lists`), and keeps the subscriber's current status unless you pass `status=`.
-- Emails are unique. `create_subscriber()` with a known email raises `httpx2.HTTPStatusError` (409), so look the person up first. Changing `sub.email` to an address another subscriber has makes `update_subscriber()` raise `httpx2.HTTPStatusError` (a 500 on current Listmonk), so check `subscriber_by_email(new_email) is None` first.
+- Emails are unique. `create_subscriber()` with a known email raises `httpx2.HTTPStatusError` (409), so look the person up first. Changing `sub.email` to an address another subscriber has makes `update_subscriber()` raise `httpx2.HTTPStatusError` (a 500 on current Listmonk), so first check that `subscriber_by_email(new_email)` is `None` or the same subscriber.
 - Every call is synchronous and blocks until Listmonk answers or a timeout trips (10-second timeouts by default). In an `async def` view, never call `listmonk.*` directly: use `await asyncio.to_thread(listmonk.fn, *args)`, a plain `def` route in FastAPI (run in its threadpool), or FastAPI `BackgroundTasks` for fire-and-forget email.
 - Auth is module-level global state: one Listmonk instance per process, and credential changes are not thread-safe.
 
@@ -58,6 +58,7 @@ In a test suite, patch the module-level `httpx2.get`, `httpx2.post`, `httpx2.put
 | ---- | --- |
 | Look up one subscriber | `subscriber_by_email(email)`, `subscriber_by_id(id)`, `subscriber_by_uuid(uuid)` |
 | Filter subscribers by a custom attribute | `subscribers(query_text="subscribers.attribs->>'city' = 'Portland'")` |
+| Unsubscribe from one list only | `add_subscribers_to_lists([sub.id], [list_id], status='unsubscribed')`, not `remove_from_lists` (which deletes the membership and the record that they left) |
 | Unsubscribe but keep the record | `block_subscriber(sub)`; `disable_subscriber(sub)` to pause instead |
 | Unsubscribe link in a campaign | `{{ UnsubscribeURL }}` in the campaign template (Listmonk's own page; campaign templates only) |
 | Erase a subscriber | `delete_subscriber(email)` or `delete_subscriber(overriding_subscriber_id=id)` |

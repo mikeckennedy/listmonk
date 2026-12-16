@@ -3736,7 +3736,7 @@ That is the shape of most work with this library: look something up, get a Pydan
 
 ## Where to go next
 
-New to the library? [A tour with Jane](https://mkennedy.codes/docs/listmonk/user-guide/tour.html) follows one subscriber from signup to goodbye and touches most of it in seven short scenes. Looking for one specific job? [I want to…](https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html) maps everyday goals to the call that does them. Or read by topic:
+New to the library? [A tour with Jane](https://mkennedy.codes/docs/listmonk/user-guide/tour.html) follows one subscriber from signup to goodbye and touches each part of it in seven short scenes. Looking for one specific job? [I want to…](https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html) maps everyday goals to the call that does them. Or read by topic:
 
 - [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html): where the calls go in Flask, FastAPI, and Django, and how to use the sync client from async views.
 - [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html): create, find, update, pause, unsubscribe, and delete people, and query them by custom attributes.
@@ -3763,7 +3763,7 @@ Find the thing you are trying to do, and the table gives you the call that does 
 | Sign someone up who might already be in Listmonk | `subscriber_by_email()`, then `create_subscriber()` or `update_subscriber()` | [Recipe](https://mkennedy.codes/docs/listmonk/recipes/signup-form.html) |
 | Look someone up by their email | `subscriber_by_email(email)`, which returns `None` if there's no match | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#finding-one) |
 | Store my app's data on a person (plan, signup source) | `attribs={...}` on create, or change `sub.attribs` and call `update_subscriber(sub)` | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#changing-one) |
-| Change someone's email address | Check `subscriber_by_email(new_email)` is `None`, then set `sub.email` and `update_subscriber(sub)` | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#changing-one) |
+| Change someone's email address | Check `subscriber_by_email(new_email)` is `None` (or the same person), then set `sub.email` and `update_subscriber(sub)` | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#changing-one) |
 | Find everyone on the pro plan, or in Portland | `subscribers(query_text="subscribers.attribs->>'plan' = 'pro'")` | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#finding-many) |
 | Stop emailing someone who clicked unsubscribe | `block_subscriber(sub)` | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#pausing-unsubscribing-and-deleting) |
 | Pause someone's email without unsubscribing them | `disable_subscriber(sub)`, and `enable_subscriber(sub)` to resume | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#pausing-unsubscribing-and-deleting) |
@@ -3778,7 +3778,7 @@ Find the thing you are trying to do, and the table gives you the call that does 
 | Put many existing people on a list | `add_subscribers_to_lists(subscriber_ids, [list_id])`; it re-confirms anyone who had unsubscribed, so filter them out | [Lists](https://mkennedy.codes/docs/listmonk/user-guide/lists.html#membership) |
 | Put someone back on a list they left | `add_subscribers_to_lists([sub.id], [list_id])` | [Lists](https://mkennedy.codes/docs/listmonk/user-guide/lists.html#membership) |
 | Keep a list in step with my user table | `subscriber_by_email()` per user, then `add_subscribers_to_lists()` in batches | [Recipe](https://mkennedy.codes/docs/listmonk/recipes/sync-user-table.html) |
-| Take someone off one list but leave the others | `update_subscriber(sub, remove_from_lists={list_id})` | [Recipe](https://mkennedy.codes/docs/listmonk/recipes/unsubscribe-link.html) |
+| Unsubscribe someone from one list but leave the others | `add_subscribers_to_lists([sub.id], [list_id], status='unsubscribed')` | [Recipe](https://mkennedy.codes/docs/listmonk/recipes/unsubscribe-link.html) |
 | Confirm a double opt-in from my own confirmation page | `confirm_optin(sub.uuid, the_list.uuid)` | [Lists](https://mkennedy.codes/docs/listmonk/user-guide/lists.html#single-and-double-opt-in) |
 | Skip the confirmation email because my form already asked | `create_subscriber(..., pre_confirm=True)` | [Lists](https://mkennedy.codes/docs/listmonk/user-guide/lists.html#single-and-double-opt-in) |
 
@@ -3868,32 +3868,7 @@ jane = listmonk.update_subscriber(jane, add_to_lists={beta.id})
 
 More in [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html).
 
-## Scene 4: The password reset that cannot wait
-
-Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a reset link, a receipt, an invite. You write a `tx` template in Listmonk once, then send it with the data that fills in the blanks. Listmonk templates are Go templates, so the data shows up in the template as `{{ .Tx.Data.reset_url }}`, not Jinja.
-
-```python
-ok: bool = listmonk.send_transactional_email(
-    'jane@example.com',
-    template_id=3,  # the ID of a tx template in Listmonk
-    template_data={'name': 'Jane', 'reset_url': 'https://app.example.com/reset/abc123'},
-)
-```
-
-Here is the twist. By default Listmonk will only send a transactional email to someone who is already a subscriber. That is fine for Jane, but what about the colleague she just invited, who has no account yet? Pass `subscriber_mode='external'` and Listmonk skips the lookup and sends to anyone. The price is that only `{{ .Subscriber.Email }}` is available inside the template, so anything else it needs has to ride along in `template_data`.
-
-```python
-listmonk.send_transactional_email(
-    'sam@example.com',
-    template_id=4,  # an invitation tx template
-    subscriber_mode='external',
-    template_data={'inviter': 'Jane', 'invite_url': 'https://app.example.com/invite/xyz789'},
-)
-```
-
-More, including attachments and a plain-text twin, in [Transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html).
-
-## Scene 5: Dressing it up
+## Scene 4: Dressing it up
 
 Templates are the frame around every message: the header, the footer, the brand colours. There are two kinds, `campaign` and `tx`. A campaign template has one hard rule: the body must contain `{{ template "content" . }}` exactly where the campaign body goes, or the client refuses to create it before a single byte reaches the server. A `tx` template has no such slot, because it is the whole message, filled in from the data you send with it.
 
@@ -3913,6 +3888,31 @@ reset_email = listmonk.create_template(
 ```
 
 More in [Templates](https://mkennedy.codes/docs/listmonk/user-guide/templates.html).
+
+## Scene 5: The password reset that cannot wait
+
+Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a reset link, a receipt, an invite. You write a `tx` template once (you made `reset_email` in the last scene), then send it with the data that fills in the blanks. Listmonk templates are Go templates, so the data shows up in the template as `{{ .Tx.Data.reset_url }}`, not Jinja.
+
+```python
+ok: bool = listmonk.send_transactional_email(
+    'jane@example.com',
+    template_id=reset_email.id,
+    template_data={'name': 'Jane', 'reset_url': 'https://app.example.com/reset/abc123'},
+)
+```
+
+Here is the twist. By default Listmonk will only send a transactional email to someone who is already a subscriber. That is fine for Jane, but what about the colleague she just invited, who has no account yet? Pass `subscriber_mode='external'` and Listmonk skips the lookup and sends to anyone. The price is that only `{{ .Subscriber.Email }}` is available inside the template, so anything else it needs has to ride along in `template_data`.
+
+```python
+listmonk.send_transactional_email(
+    'sam@example.com',
+    template_id=4,  # the ID of an invitation tx template made in Listmonk's editor
+    subscriber_mode='external',
+    template_data={'inviter': 'Jane', 'invite_url': 'https://app.example.com/invite/xyz789'},
+)
+```
+
+More, including attachments and a plain-text twin, in [Transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html).
 
 ## Scene 6: The newsletter
 
@@ -4250,7 +4250,7 @@ Email addresses are unique in Listmonk, which matters when a user changes theirs
 
 ```python
 existing = listmonk.subscriber_by_email(new_email)
-if existing is None:
+if existing is None or existing.id == sub.id:
     sub.email = new_email
     sub = listmonk.update_subscriber(sub)
 else:
@@ -4276,7 +4276,7 @@ listmonk.delete_subscriber(overriding_subscriber_id=201)  # gone, by ID, no look
 
 [`disable_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/disable_subscriber.html) and [`enable_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/enable_subscriber.html) toggle delivery without touching anything else. [`block_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/block_subscriber.html) is the proper unsubscribe: the record stays, so a later import cannot accidentally resurrect the person, but nothing is sent to them again. Listmonk also marks every one of their list subscriptions `unsubscribed`, so `enable_subscriber()` alone does not undo a block: the subscriber comes back enabled but on no list that sends to them. [`unblock_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/unblock_subscriber.html) enables them and confirms their lists again (their current lists by default, or the `list_ids` you pass). [`delete_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/delete_subscriber.html) removes the record entirely and returns `False` if the email matched nobody.
 
-If you only want to take someone off one list while leaving the others alone, that is not a status change at all; use `update_subscriber(sub, remove_from_lists={list_id})`.
+If someone wants off one list but not the others, that is not a change to their global status at all. Mark that one subscription unsubscribed with `add_subscribers_to_lists([sub.id], [list_id], status='unsubscribed')`, as Listmonk's own unsubscribe link does. `update_subscriber(sub, remove_from_lists={list_id})` deletes the membership instead, which also deletes the record that they chose to leave, so a later bulk add or sync can sign them back up.
 
 Every `update_subscriber()` call, and so every wrapper above, confirms the subscriber's `unconfirmed` subscriptions, because it is sent with Listmonk's `preconfirm_subscriptions` flag. An update that only changes a name or an attribute will therefore confirm a pending double opt-in. It does not touch `unsubscribed` subscriptions; to put someone back on a list they left, use `add_subscribers_to_lists([sub.id], {list_id}, status='confirmed')`. For someone who blocked everything or is coming back through a signup form, [`unblock_subscriber(sub, list_ids=...)`](https://mkennedy.codes/docs/listmonk/reference/unblock_subscriber.html) enables them and confirms those lists in one call, as the [signup recipe](https://mkennedy.codes/docs/listmonk/recipes/signup-form.html) shows.
 
@@ -4336,7 +4336,7 @@ Every list is one or the other, set with `optin='single'` or `'double'` on [`cre
 
 On a single opt-in list, `unconfirmed` is enough: the person receives campaigns sent to the list straight away.
 
-On a double opt-in list, campaigns go only to `confirmed` subscribers, so here is what the person sees. Listmonk emails them a confirmation message right after they are added (its "opt-in" system template, as long as "Send opt-in confirmation" is on in Listmonk's settings). The message has a link to Listmonk's opt-in page, which confirms the subscription, after a "Confirm subscription" button if Listmonk is set to ask. Their subscription to the list becomes `confirmed`, and the next campaign reaches them. Until they click, it stays `unconfirmed` and they get nothing from that list.
+On a double opt-in list, campaigns go only to `confirmed` subscribers, so here is what the person sees. When a subscriber is created on such a list, by `create_subscriber()` without `pre_confirm` or through Listmonk's own signup form or admin, Listmonk emails them a confirmation message (its "opt-in" system template, as long as "Send opt-in confirmation" is on in Listmonk's settings). The message has a link to Listmonk's opt-in page, which confirms the subscription, after a "Confirm subscription" button if Listmonk is set to ask. Their subscription to the list becomes `confirmed`, and the next campaign reaches them. Until they click, it stays `unconfirmed` and they get nothing from that list.
 
 When your own app has already collected consent (a checkbox on your signup form, say) you can skip the email by passing `pre_confirm=True` to `create_subscriber()`, and `update_subscriber()` confirms the subscriber's `unconfirmed` memberships (but never brings back an `unsubscribed` one). When you want Listmonk to run the confirmation flow, leave `pre_confirm` off.
 
@@ -4622,7 +4622,7 @@ Every campaign needs a way out, and Listmonk has one built in. Put `{{ Unsubscri
 </footer>
 ```
 
-Listmonk fills in a link unique to each subscriber and campaign. It leads to Listmonk's own unsubscribe page, which takes the person off that campaign's lists. If "Allow blocklisting" is on in Listmonk's privacy settings, the page also offers to block all future email, which is the same as [`block_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/block_subscriber.html). Turn on the `List-Unsubscribe` header setting there too, and mail clients show their own unsubscribe button that uses the same link. `{{ ManageURL }}` is the related link to a page where people manage their lists themselves.
+Listmonk fills in a link unique to each subscriber and campaign. It leads to Listmonk's own unsubscribe page, which takes the person off that campaign's lists. If "Allow blocklisting" is on in Listmonk's privacy settings, the page also offers to block all future email, which is the same as [`block_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/block_subscriber.html). Turn on the `List-Unsubscribe` header setting there too, and many mail clients show their own unsubscribe button that uses the same link. `{{ ManageURL }}` is the related link to a page where people manage their lists themselves.
 
 These are campaign functions; a `tx` template has no campaign to unsubscribe from. If you would rather keep unsubscribing inside your own app, link to your page instead and use the [unsubscribe recipe](https://mkennedy.codes/docs/listmonk/recipes/unsubscribe-link.html).
 
@@ -4974,13 +4974,13 @@ def unsubscribe(email: str, list_id: int | None = None) -> bool:
         return False
 
     if list_id is not None:
-        listmonk.update_subscriber(sub, remove_from_lists={list_id})  # just this list
+        listmonk.add_subscribers_to_lists([sub.id], [list_id], status='unsubscribed')  # just this list
     else:
         listmonk.block_subscriber(sub)  # everything, for good
     return True
 ```
 
-[block_subscriber()](https://mkennedy.codes/docs/listmonk/reference/block_subscriber.md#listmonk.block_subscriber) keeps the record with a `blocklisted` status, so a later import or sync cannot accidentally resurrect them. Use [delete_subscriber()](https://mkennedy.codes/docs/listmonk/reference/delete_subscriber.md#listmonk.delete_subscriber) only for a genuine "forget me" request. See [Pausing, unsubscribing, and deleting](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.md#pausing-unsubscribing-and-deleting).
+For one list, the subscription stays on record as `unsubscribed`, which is what Listmonk's own unsubscribe link does. That record is what keeps a later sync from signing them back up (the [sync recipe](https://mkennedy.codes/docs/listmonk/recipes/sync-user-table.md) skips anyone with a membership on the list); `update_subscriber(sub, remove_from_lists={list_id})` would delete the membership instead and lose it. [block_subscriber()](https://mkennedy.codes/docs/listmonk/reference/block_subscriber.md#listmonk.block_subscriber) keeps the record with a `blocklisted` status, so a later import or sync cannot accidentally resurrect them. Use [delete_subscriber()](https://mkennedy.codes/docs/listmonk/reference/delete_subscriber.md#listmonk.delete_subscriber) only for a genuine "forget me" request. See [Pausing, unsubscribing, and deleting](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.md#pausing-unsubscribing-and-deleting).
 
 Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
 

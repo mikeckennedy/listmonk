@@ -50,32 +50,7 @@ jane = listmonk.update_subscriber(jane, add_to_lists={beta.id})
 
 More in [Subscribers](subscribers.md).
 
-## Scene 4: The password reset that cannot wait
-
-Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a reset link, a receipt, an invite. You write a `tx` template in Listmonk once, then send it with the data that fills in the blanks. Listmonk templates are Go templates, so the data shows up in the template as `{{ .Tx.Data.reset_url }}`, not Jinja.
-
-``` python
-ok: bool = listmonk.send_transactional_email(
-    'jane@example.com',
-    template_id=3,  # the ID of a tx template in Listmonk
-    template_data={'name': 'Jane', 'reset_url': 'https://app.example.com/reset/abc123'},
-)
-```
-
-Here is the twist. By default Listmonk will only send a transactional email to someone who is already a subscriber. That is fine for Jane, but what about the colleague she just invited, who has no account yet? Pass `subscriber_mode='external'` and Listmonk skips the lookup and sends to anyone. The price is that only `{{ .Subscriber.Email }}` is available inside the template, so anything else it needs has to ride along in `template_data`.
-
-``` python
-listmonk.send_transactional_email(
-    'sam@example.com',
-    template_id=4,  # an invitation tx template
-    subscriber_mode='external',
-    template_data={'inviter': 'Jane', 'invite_url': 'https://app.example.com/invite/xyz789'},
-)
-```
-
-More, including attachments and a plain-text twin, in [Transactional email](transactional-email.md).
-
-## Scene 5: Dressing it up
+## Scene 4: Dressing it up
 
 Templates are the frame around every message: the header, the footer, the brand colours. There are two kinds, `campaign` and `tx`. A campaign template has one hard rule: the body must contain `{{ template "content" . }}` exactly where the campaign body goes, or the client refuses to create it before a single byte reaches the server. A `tx` template has no such slot, because it is the whole message, filled in from the data you send with it.
 
@@ -95,6 +70,31 @@ reset_email = listmonk.create_template(
 ```
 
 More in [Templates](templates.md).
+
+## Scene 5: The password reset that cannot wait
+
+Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a reset link, a receipt, an invite. You write a `tx` template once (you made `reset_email` in the last scene), then send it with the data that fills in the blanks. Listmonk templates are Go templates, so the data shows up in the template as `{{ .Tx.Data.reset_url }}`, not Jinja.
+
+``` python
+ok: bool = listmonk.send_transactional_email(
+    'jane@example.com',
+    template_id=reset_email.id,
+    template_data={'name': 'Jane', 'reset_url': 'https://app.example.com/reset/abc123'},
+)
+```
+
+Here is the twist. By default Listmonk will only send a transactional email to someone who is already a subscriber. That is fine for Jane, but what about the colleague she just invited, who has no account yet? Pass `subscriber_mode='external'` and Listmonk skips the lookup and sends to anyone. The price is that only `{{ .Subscriber.Email }}` is available inside the template, so anything else it needs has to ride along in `template_data`.
+
+``` python
+listmonk.send_transactional_email(
+    'sam@example.com',
+    template_id=4,  # the ID of an invitation tx template made in Listmonk's editor
+    subscriber_mode='external',
+    template_data={'inviter': 'Jane', 'invite_url': 'https://app.example.com/invite/xyz789'},
+)
+```
+
+More, including attachments and a plain-text twin, in [Transactional email](transactional-email.md).
 
 ## Scene 6: The newsletter
 

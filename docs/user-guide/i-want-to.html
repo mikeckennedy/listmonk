@@ -368,7 +368,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td>Change someone’s email address</td>
-<td>Check <code>subscriber_by_email(new_email)</code> is <code>None</code>, then set <code>sub.email</code> and <code>update_subscriber(sub)</code></td>
+<td>Check <code>subscriber_by_email(new_email)</code> is <code>None</code> (or the same person), then set <code>sub.email</code> and <code>update_subscriber(sub)</code></td>
 <td><a href="../user-guide/subscribers.html#changing-one">Subscribers</a></td>
 </tr>
 <tr class="even">
@@ -431,8 +431,8 @@ ul.task-list li input[type="checkbox"] {
 <td><a href="../recipes/sync-user-table.html">Recipe</a></td>
 </tr>
 <tr class="odd">
-<td>Take someone off one list but leave the others</td>
-<td><code>update_subscriber(sub, remove_from_lists={list_id})</code></td>
+<td>Unsubscribe someone from one list but leave the others</td>
+<td><code>add_subscribers_to_lists([sub.id], [list_id], status='unsubscribed')</code></td>
 <td><a href="../recipes/unsubscribe-link.html">Recipe</a></td>
 </tr>
 <tr class="even">
