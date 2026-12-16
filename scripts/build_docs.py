@@ -17,10 +17,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-_SCRIPTS = Path(__file__).resolve().parent
-PKG_DIR = _SCRIPTS.parent  # dir with pyproject.toml + great-docs.yml — also the git root here
-REPO_ROOT = PKG_DIR  # the package lives at the git root, so docs/ is committed alongside it
-SITE = PKG_DIR / 'great-docs' / '_site'
+REPO_ROOT = Path(__file__).resolve().parent.parent  # holds pyproject.toml and great-docs.yml
+SITE = REPO_ROOT / 'great-docs' / '_site'
 DEST = REPO_ROOT / 'docs'
 
 # Files the published site must contain for agents and crawlers; see great-docs.yml.
@@ -41,7 +39,7 @@ def main() -> int:
     # build uses the same interpreter where `listmonk` is importable for introspection.
     great_docs = Path(sys.executable).with_name('great-docs')
     cmd = [str(great_docs) if great_docs.exists() else 'great-docs', 'build']
-    if subprocess.run(cmd, cwd=PKG_DIR).returncode != 0:
+    if subprocess.run(cmd, cwd=REPO_ROOT).returncode != 0:
         return 1
 
     if not SITE.is_dir():

@@ -13,7 +13,6 @@ def test_set_url_base_stores_and_strips_trailing_slash():
 
 
 def test_set_url_base_strips_whitespace_before_the_trailing_slash():
-    # Whitespace used to be stripped after the slash check, leaving the slash in place.
     listmonk.set_url_base('  https://lm.example.com/  ')
     assert listmonk.get_base_url() == 'https://lm.example.com'
 

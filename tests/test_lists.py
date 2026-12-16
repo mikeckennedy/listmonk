@@ -37,7 +37,6 @@ def test_list_by_id_returns_the_list(fake_server):
 
 def test_list_by_id_picks_the_requested_list_from_results(fake_server):
     # Some listmonk versions return several lists here; the client must pick the right one.
-    # See https://github.com/knadh/listmonk/issues/2117
     payload = {'data': {'results': [mailing_list_json(), mailing_list_json(id=7, name='Special')]}}
     fake_server.respond('GET', '/api/lists/7', json=payload)
 

@@ -45,7 +45,7 @@ class FakeListmonkServer:
     """
 
     def __init__(self) -> None:
-        self._routes: dict[tuple[str, str], list[tuple[int, Optional[Any], Optional[str]]]] = {}
+        self.routes: dict[tuple[str, str], list[tuple[int, Optional[Any], Optional[str]]]] = {}
         self.requests: list[RecordedRequest] = []
 
     def respond(
@@ -57,7 +57,7 @@ class FakeListmonkServer:
         text: Optional[str] = None,
         status_code: int = 200,
     ) -> None:
-        self._routes.setdefault((method.upper(), path), []).append((status_code, json, text))
+        self.routes.setdefault((method.upper(), path), []).append((status_code, json, text))
 
     @property
     def last_request(self) -> RecordedRequest:
@@ -79,9 +79,9 @@ class FakeListmonkServer:
             )
         )
 
-        queue = self._routes.get((method, parts.path))
+        queue = self.routes.get((method, parts.path))
         if not queue:
-            registered = sorted(self._routes) or 'nothing'
+            registered = sorted(self.routes) or 'nothing'
             raise AssertionError(f'Unexpected request: {method} {parts.path} (registered: {registered})')
 
         status_code, json_body, text = queue.pop(0) if len(queue) > 1 else queue[0]

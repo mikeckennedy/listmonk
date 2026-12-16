@@ -143,8 +143,7 @@ class Subscriber(BaseModel):
     def serialize_date_times(self, fld: Optional[datetime.datetime], _info: Any) -> Optional[str]:
         if fld is None:
             return None
-        formatted_string = fld.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
-        return formatted_string
+        return fld.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
 
     @field_serializer('lists')
     def serialize_lists(self, fld: list[dict[str, Any] | int] | set[int], _info: Any) -> list[int]:
@@ -300,10 +299,9 @@ class CreateCampaignModel(BaseModel):
     media: list[int] = pydantic.Field(default_factory=list)
 
     @field_serializer('send_at')
-    def serialize_date_times(self, fld: datetime.datetime, _info: Any) -> Optional[str]:
+    def serialize_date_times(self, fld: Optional[datetime.datetime], _info: Any) -> Optional[str]:
         if fld:
-            formatted_string = fld.astimezone().isoformat()
-            return formatted_string
+            return fld.astimezone().isoformat()
         return None
 
 
@@ -325,18 +323,7 @@ class UpdateCampaignModel(CreateCampaignModel):
     # noinspection PyMethodParameters
     @field_validator('send_at', mode='before')
     def validate_send_at(cls, fld: datetime.datetime) -> Optional[datetime.datetime]:
-        """
-        Drop a send_at value that is already in the past.
-
-        Listmonk rejects updates whose scheduled send time has passed, so a past
-        send_at is replaced with None (unscheduling the campaign).
-
-        Args:
-            fld: The incoming send_at value.
-
-        Returns:
-            The original datetime, or None if it is in the past.
-        """
+        """Listmonk rejects an update whose scheduled send time has passed, so a past send_at becomes None."""
         if isinstance(fld, datetime.datetime):
             now = datetime.datetime.now(datetime.timezone.utc)
             if fld < now:

@@ -29,8 +29,7 @@ def query_lists(url: str) -> dict[str, list[str]]:
     return parse_qs(urlsplit(url).query)
 
 
-def test_campaigns_without_filters_sends_the_same_request_as_before(fake_server):
-    # Pin the 0.7.33 request: adding the keyword-only filters must not change the default call.
+def test_campaigns_without_filters_sends_only_the_paging_parameters(fake_server):
     fake_server.respond('GET', '/api/campaigns', json=page_json([campaign_json()]))
 
     listmonk.campaigns()

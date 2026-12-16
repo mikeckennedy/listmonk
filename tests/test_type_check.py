@@ -18,16 +18,8 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-def _find_ty() -> str | None:
-    """Locate the ty binary, preferring the project's venv over whatever is on PATH."""
-    for candidate in (REPO_ROOT / 'venv' / 'bin' / 'ty', REPO_ROOT / 'venv' / 'Scripts' / 'ty.exe'):
-        if candidate.exists():
-            return str(candidate)
-    return shutil.which('ty')
-
-
 def test_ty_reports_no_diagnostics():
-    ty = _find_ty()
+    ty = find_ty()
     if ty is None:
         pytest.skip('ty is not installed; run `pip install -e .[dev]` to enable the type-check gate')
 
@@ -50,3 +42,11 @@ def test_ty_reports_no_diagnostics():
         f'`# ty: ignore[rule]` with a one-line justification if it is a checker limitation.\n\n'
         f'{result.stdout}{result.stderr}'
     )
+
+
+def find_ty() -> str | None:
+    """Locate the ty binary, preferring the project's venv over whatever is on PATH."""
+    for candidate in (REPO_ROOT / 'venv' / 'bin' / 'ty', REPO_ROOT / 'venv' / 'Scripts' / 'ty.exe'):
+        if candidate.exists():
+            return str(candidate)
+    return shutil.which('ty')

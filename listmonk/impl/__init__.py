@@ -5,16 +5,15 @@ import typing
 import urllib.parse
 from importlib.metadata import version
 from pathlib import Path
-from typing import Any, Literal, Optional, Tuple, Union
+from typing import Any, Final, Literal, Optional, Union
 
 import httpx2
 
 from listmonk import models, urls
-
-__version__ = version('listmonk')
-
 from listmonk.errors import ListmonkFileNotFoundError, OperationNotAllowedError, ValidationError
 from listmonk.models import SubscriberStatuses
+
+__version__ = version('listmonk')
 
 # region global vars
 url_base: Optional[str] = None
@@ -33,53 +32,10 @@ core_headers: dict[str, str] = {
     'User-Agent': user_agent,
 }
 
+default_timeout: Final[httpx2.Timeout] = httpx2.Timeout(timeout=10)
+
 
 # endregion
-
-
-def _validate_and_parse_json_response(resp: httpx2.Response) -> dict[str, Any]:
-    """
-    Internal helper to validate HTTP response and parse JSON with proper error handling.
-
-    Args:
-        resp: The httpx2 Response object
-
-    Returns:
-        Parsed JSON data as dictionary
-
-    Raises:
-        httpx2.HTTPStatusError: If the response status is 4xx or 5xx.
-        ValidationError: If response is empty or contains invalid JSON
-    """
-    resp.raise_for_status()
-
-    if not resp.content:
-        raise ValidationError('Empty response from server')
-
-    try:
-        return resp.json()
-    except (ValueError, json.JSONDecodeError) as e:
-        raise ValidationError(f'Invalid JSON response from server: {e}')
-
-
-def _subscriber_filter(column: str, value: str) -> str:
-    """
-    Build the ``query=`` parameter for an exact match on one subscribers column.
-
-    Listmonk runs the ``query`` parameter as a raw SQL expression, so the value is
-    quoted as a SQL string literal (embedded single quotes doubled) and the whole
-    expression is URL-encoded. Without that, a value like ``x' OR true --`` would
-    match the first subscriber on the server instead of nobody.
-
-    Args:
-        column: The column to compare, e.g. ``'email'`` or ``'uuid'``.
-        value: The exact value to match.
-
-    Returns:
-        A ``query=...`` string ready to append to the subscribers URL.
-    """
-    literal = value.replace("'", "''")
-    return urllib.parse.urlencode({'query': f"subscribers.{column}='{literal}'"})
 
 
 # region def get_base_url() -> Optional[str]
@@ -184,7 +140,6 @@ def login(user_name: str, pw: str, timeout_config: Optional[httpx2.Timeout] = No
         >>> listmonk.login('admin', 'super-secret')
         True
     """
-
     global has_logged_in, username, password
 
     if not url_base or not url_base.strip():
@@ -193,14 +148,37 @@ def login(user_name: str, pw: str, timeout_config: Optional[httpx2.Timeout] = No
     validate_login(user_name, pw)
     username = user_name
     password = pw
-
-    # Reset so repeat login() calls re-validate the new credentials against the
-    # server instead of hitting the has_logged_in short-circuit in
-    # test_user_pw_on_server().
-    has_logged_in = False
-    has_logged_in = test_user_pw_on_server(timeout_config)
+    has_logged_in = server_accepts_credentials(timeout_config)
 
     return has_logged_in
+
+
+# endregion
+
+# region def validate_login(user_name: str, pw: str) -> None
+
+
+def validate_login(user_name: str, pw: str) -> None:
+    if not user_name:
+        raise ValidationError('Username cannot be empty')
+    if not pw:
+        raise ValidationError('Password cannot be empty')
+
+
+# endregion
+
+# region def server_accepts_credentials(timeout_config: Optional[httpx2.Timeout] = None) -> bool
+
+
+def server_accepts_credentials(timeout_config: Optional[httpx2.Timeout] = None) -> bool:
+    """Never raises: login() reports a rejected or unreachable server as False."""
+    # noinspection PyBroadException
+    try:
+        resp = api_get(urls.health, timeout_config)
+        resp.raise_for_status()
+        return True
+    except Exception:
+        return False
 
 
 # endregion
@@ -233,21 +211,11 @@ def lists(timeout_config: Optional[httpx2.Timeout] = None) -> list[models.Mailin
         ...     print(lst.id, lst.name, lst.subscriber_count)
         1 Main Newsletter 1250
     """
-    # noinspection DuplicatedCode
-    validate_state(url=True)
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
+    require_login()
 
-    url = f'{url_base}{urls.lists}?page=1&per_page=1000000'
-    resp = httpx2.get(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    data = _validate_and_parse_json_response(resp)
-    list_of_lists = [models.MailingList(**d) for d in data.get('data', {}).get('results', [])]
-    return list_of_lists
+    resp = api_get(f'{urls.lists}?page=1&per_page=1000000', timeout_config)
+    data = parsed_json(resp)
+    return [models.MailingList(**d) for d in data.get('data', {}).get('results', [])]
 
 
 # endregion
@@ -269,10 +237,10 @@ def list_by_id(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) ->
 
     Raises:
         OperationNotAllowedError: If the base URL is not set or you are not logged in.
-        ValidationError: If the server returns an empty or invalid JSON response.
+        ValidationError: If the server returns an empty or invalid JSON response, or a
+            result set that does not contain the requested list_id (a workaround for a
+            known Listmonk server quirk).
         httpx2.HTTPStatusError: If the server responds with a 4xx or 5xx status.
-        ValidationError: If the server returns a result set that does not contain the
-            requested list_id (a workaround for a known Listmonk server quirk).
 
     Examples:
         >>> import listmonk
@@ -280,36 +248,18 @@ def list_by_id(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) ->
         >>> lst.name, lst.optin
         ('Course Announcements', 'double')
     """
-    # noinspection DuplicatedCode
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
-    url = f'{url_base}{urls.lst}'
-    url = url.format(list_id=list_id)
-
-    resp = httpx2.get(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    data = _validate_and_parse_json_response(resp)
+    resp = api_get(urls.lst.format(list_id=list_id), timeout_config)
+    data = parsed_json(resp)
     lst_data = data.get('data', {})
 
-    # This seems to be a bug, and we'll just work around it until listmonk fixes it
-    # See https://github.com/knadh/listmonk/issues/2117
+    # Some Listmonk versions answer with a page of lists rather than the one asked for:
+    # https://github.com/knadh/listmonk/issues/2117
     results: list[dict[str, Any]] = lst_data.get('results', [])
     if results:
-        found = False
-        for lst in results:
-            if lst['id'] == list_id:
-                lst_data = lst
-                found = True
-                break
-
-        if not found:
+        lst_data = next((lst for lst in results if lst['id'] == list_id), None)
+        if lst_data is None:
             raise ValidationError(f'List with ID {list_id} not found.')
 
     return models.MailingList(**lst_data)
@@ -353,69 +303,42 @@ def subscribers(
         >>> len(on_list), len(in_portland)
         (1250, 42)
     """
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
-    raw_results = []
-    page_num = 1
-    partial_results, more = _fragment_of_subscribers(page_num, list_id, query_text, timeout_config)
-    raw_results.extend(partial_results)
-    # Logging someday: print(f"subscribers(): Got {len(raw_results)} so far, more? {more}")
+    raw_results: list[dict[str, Any]] = []
+    page_num = 0
+    more = True
     while more:
         page_num += 1
-        partial_results, more = _fragment_of_subscribers(page_num, list_id, query_text, timeout_config)
-        raw_results.extend(partial_results)
+        page_results, more = subscriber_page(page_num, list_id, query_text, timeout_config)
+        raw_results.extend(page_results)
         # Logging someday: print(f"subscribers(): Got {len(raw_results)} so far on page {page_num}, more? {more}")
 
-    subscriber_list = [models.Subscriber(**d) for d in raw_results]
-
-    return subscriber_list
+    return [models.Subscriber(**d) for d in raw_results]
 
 
 # endregion
 
-# region def _fragment_of_subscribers(page_num: int, list_id: Optional[int], query_text: Optional[str], timeout_config: Optional[httpx2.Timeout] = None) -> Tuple[list[dict[str, Any]], bool]  # noqa: E501
+# region def subscriber_page(page_num: int, list_id: Optional[int], query_text: Optional[str], timeout_config: Optional[httpx2.Timeout] = None) -> tuple[list[dict[str, Any]], bool]  # noqa: E501
 
 
-def _fragment_of_subscribers(
+def subscriber_page(
     page_num: int, list_id: Optional[int], query_text: Optional[str], timeout_config: Optional[httpx2.Timeout] = None
-) -> Tuple[list[dict[str, Any]], bool]:
-    """
-    Internal use only.
-
-    Returns:
-        Tuple of partial_results, more_to_retrieve
-    """
+) -> tuple[list[dict[str, Any]], bool]:
+    """Fetch one page of subscribers, and whether more pages follow it."""
     per_page = 500
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
 
-    url = f'{url_base}{urls.subscribers}?page={page_num}&per_page={per_page}&order_by=updated_at&order=DESC'
-
+    path = f'{urls.subscribers}?page={page_num}&per_page={per_page}&order_by=updated_at&order=DESC'
     if list_id:
-        url += f'&list_id={list_id}'
-
+        path += f'&list_id={list_id}'
     if query_text:
-        url += f'&{urllib.parse.urlencode({"query": query_text})}'
+        path += f'&{urllib.parse.urlencode({"query": query_text})}'
 
-    resp = httpx2.get(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    # For paging:
-    # data: {"total":55712,"per_page":10,"page":1, ...}
-    raw_data = _validate_and_parse_json_response(resp)
-    data = raw_data['data']
+    resp = api_get(path, timeout_config)
+    data = parsed_json(resp)['data']
 
-    total = data.get('total', 0)
-    retrieved = per_page * page_num
-    more = retrieved < total
-
-    local_results = data.get('results', [])
-    return local_results, more
+    more = per_page * page_num < data.get('total', 0)
+    return data.get('results', []), more
 
 
 # endregion
@@ -449,21 +372,10 @@ def subscriber_by_email(email: str, timeout_config: Optional[httpx2.Timeout] = N
         >>> sub.id if sub else None
         201
     """
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
-    # noinspection DuplicatedCode
-    url = f'{url_base}{urls.subscribers}?page=1&per_page=100&{_subscriber_filter("email", email)}'
-
-    resp = httpx2.get(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    raw_data = _validate_and_parse_json_response(resp)
+    resp = api_get(f'{urls.subscribers}?page=1&per_page=100&{subscriber_filter("email", email)}', timeout_config)
+    raw_data = parsed_json(resp)
     results: list[dict[str, Any]] = raw_data['data']['results']
 
     if not results:
@@ -508,25 +420,13 @@ def subscriber_by_id(
         >>> sub.email if sub else None
         'some_user@talkpython.fm'
     """
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
-    url = f'{url_base}{urls.subscriber.format(subscriber_id=subscriber_id)}'
-
-    # noinspection DuplicatedCode
-    resp = httpx2.get(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
+    resp = api_get(urls.subscriber.format(subscriber_id=subscriber_id), timeout_config)
     if resp.status_code == 400:
-        # Listmonk reports an unknown subscriber ID as 400 Bad Request, not 404.
         return None
 
-    raw_data = _validate_and_parse_json_response(resp)
+    raw_data = parsed_json(resp)
     sub_data = raw_data.get('data')
     if not sub_data:
         return None
@@ -543,14 +443,14 @@ def subscriber_by_uuid(
     subscriber_uuid: str, timeout_config: Optional[httpx2.Timeout] = None
 ) -> Optional[models.Subscriber]:
     """
-    Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740adpcm6ed").
+    Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740a8cd6a7ed").
 
     The UUID is matched against ``subscribers.uuid`` on the server and the first matching
     subscriber is returned. The value is sent as a quoted SQL literal, so a malformed UUID
     matches nothing rather than widening the filter.
 
     Args:
-        subscriber_uuid: UUID of the subscriber to look up (e.g. "c37786af-e6ab-4260-9b49-740adpcm6ed").
+        subscriber_uuid: UUID of the subscriber to look up (e.g. "c37786af-e6ab-4260-9b49-740a8cd6a7ed").
         timeout_config: Optional per-request timeout; defaults to 10 seconds.
 
     Returns:
@@ -567,27 +467,34 @@ def subscriber_by_uuid(
         >>> sub.email if sub else None
         'some_user@talkpython.fm'
     """
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
-    # noinspection DuplicatedCode
-    url = f'{url_base}{urls.subscribers}?page=1&per_page=100&{_subscriber_filter("uuid", subscriber_uuid)}'
-
-    resp = httpx2.get(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    raw_data = _validate_and_parse_json_response(resp)
+    path = f'{urls.subscribers}?page=1&per_page=100&{subscriber_filter("uuid", subscriber_uuid)}'
+    resp = api_get(path, timeout_config)
+    raw_data = parsed_json(resp)
     results: list[dict[str, Any]] = raw_data['data']['results']
 
     if not results:
         return None
 
     return models.Subscriber(**results[0])
+
+
+# endregion
+
+# region def subscriber_filter(column: str, value: str) -> str
+
+
+def subscriber_filter(column: str, value: str) -> str:
+    """
+    Build the URL-encoded ``query=`` parameter for an exact match on one subscribers column.
+
+    Listmonk runs ``query`` as raw SQL, so the value is quoted as a SQL string literal with
+    embedded single quotes doubled. Otherwise ``x' OR true --`` would match the first
+    subscriber on the server instead of nobody.
+    """
+    literal = value.replace("'", "''")
+    return urllib.parse.urlencode({'query': f"subscribers.{column}='{literal}'"})
 
 
 # endregion
@@ -644,35 +551,22 @@ def create_subscriber(
         >>> sub.id
         201
     """
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
     email = (email or '').lower().strip()
     name = (name or '').strip()
     if not email:
         raise ValueError('Email is required')
     model = models.CreateSubscriberModel(
         email=email,
-        name=name or '',
+        name=name,
         status='enabled',
         lists=list(list_ids or []),
         preconfirm_subscriptions=pre_confirm,
         attribs=attribs or {},
     )
 
-    # noinspection DuplicatedCode
-    url = f'{url_base}{urls.subscribers}'
-    resp = httpx2.post(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        json=model.model_dump(),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    raw_data = _validate_and_parse_json_response(resp)
-    sub_data = raw_data['data']
-    return models.Subscriber(**sub_data)
+    resp = api_post(urls.subscribers, timeout_config, json=model.model_dump())
+    return models.Subscriber(**parsed_json(resp)['data'])
 
 
 # endregion
@@ -714,9 +608,7 @@ def delete_subscriber(
         >>> listmonk.delete_subscriber(overriding_subscriber_id=201)
         True
     """
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
     email = (email or '').lower().strip()
     if not email and not overriding_subscriber_id:
         raise ValueError('Email is required')
@@ -728,17 +620,8 @@ def delete_subscriber(
             return False
         subscriber_id = subscriber.id
 
-    # noinspection DuplicatedCode
-    url = f'{url_base}{urls.subscriber.format(subscriber_id=subscriber_id)}'
-    resp = httpx2.delete(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    raw_data = _validate_and_parse_json_response(resp)
-    return bool(raw_data.get('data'))  # Looks like {'data': True}
+    resp = api_delete(urls.subscriber.format(subscriber_id=subscriber_id), timeout_config)
+    return bool(parsed_json(resp).get('data'))
 
 
 # endregion
@@ -774,30 +657,18 @@ def confirm_optin(subscriber_uuid: str, list_uuid: str, timeout_config: Optional
         >>> listmonk.confirm_optin(sub.uuid, lst.uuid)
         True
     """
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
     if not subscriber_uuid:
         raise ValueError('subscriber_uuid is required')
     if not list_uuid:
         raise ValueError('list_uuid is required')
 
-    #
-    # If there is a better endpoint / API for this, please let me know.
-    # We're reduced to basically submitting the form via web scraping.
-    #
+    # There is no JSON API for this, so it submits the public opt-in form, without the JSON headers.
     payload = {
         'l': list_uuid,
         'confirm': 'true',
     }
-    url = f'{url_base}{urls.opt_in.format(subscriber_uuid=subscriber_uuid)}'
-    resp = httpx2.post(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        data=payload,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
+    resp = api_post(urls.opt_in.format(subscriber_uuid=subscriber_uuid), timeout_config, data=payload, headers={})
     try:
         resp.raise_for_status()
     except httpx2.HTTPStatusError:
@@ -839,9 +710,7 @@ def add_subscribers_to_lists(
         >>> listmonk.add_subscribers_to_lists([201, 202], [4, 6])
         True
     """
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
     unique_subscriber_ids = set(subscriber_ids)
     unique_list_ids = set(list_ids)
@@ -859,16 +728,7 @@ def add_subscribers_to_lists(
         'status': status,
     }
 
-    url = f'{url_base}{urls.subscriber_lists}'
-
-    resp = httpx2.put(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        json=payload,
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
+    resp = api_put(urls.subscriber_lists, timeout_config, json=payload)
 
     try:
         resp.raise_for_status()
@@ -928,9 +788,7 @@ def update_subscriber(
         >>> sub.attribs['rating']
         7
     """
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
     if subscriber is None or not subscriber.id:
         raise ValueError('Subscriber is required')
 
@@ -955,15 +813,7 @@ def update_subscriber(
         attribs=subscriber.attribs,
     )
 
-    url = f'{url_base}{urls.subscriber.format(subscriber_id=subscriber.id)}'
-    resp = httpx2.put(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        json=update_model.model_dump(),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
+    resp = api_put(urls.subscriber.format(subscriber_id=subscriber.id), timeout_config, json=update_model.model_dump())
     resp.raise_for_status()
 
     return subscriber_by_id(subscriber.id, timeout_config)
@@ -1160,9 +1010,7 @@ def send_transactional_email(
         ... )
         True
     """
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
     # A single address and a list of them map to two different server fields, which
     # the API rejects if sent together, so one parameter accepting either keeps the
     # two mutually exclusive by construction.
@@ -1178,7 +1026,6 @@ def send_transactional_email(
     if not recipients:
         raise ValueError('Email is required')
 
-    # Verify attachments
     if attachments is not None:
         for attachment in attachments:
             if not attachment.exists() or not attachment.is_file():
@@ -1203,50 +1050,17 @@ def send_transactional_email(
     if subscriber_mode is not None:
         body_data['subscriber_mode'] = subscriber_mode
 
-    try:
-        url = f'{url_base}{urls.send_tx}'
+    if attachments:
+        # Bytes rather than open file objects, so nothing is left open after the request.
+        files = [('file', (attachment.name, attachment.read_bytes())) for attachment in attachments]
+        # With attachments, Listmonk reads the message from a form field named 'data':
+        # https://listmonk.app/docs/apis/transactional/#file-attachments
+        data = {'data': json.dumps(body_data, ensure_ascii=False).encode('utf-8')}
+        resp = api_post(urls.send_tx, timeout_config, data=data, files=files, headers=multipart_headers())
+    else:
+        resp = api_post(urls.send_tx, timeout_config, json=body_data)
 
-        # Depending on existence of attachments, we need to send data in different ways
-        if attachments:
-            # Multiple files can be uploaded in one go as per the advanced httpx docs
-            # https://www.python-httpx.org/advanced/clients/#multipart-file-encoding
-            # Read the bytes up front rather than handing open file objects to httpx2, so
-            # nothing is left open after the request (or after an exception).
-            files = [('file', (attachment.name, attachment.read_bytes())) for attachment in attachments]
-            # Data has to be sent as form field named data as per the listmonk API docs
-            # https://listmonk.app/docs/apis/transactional/#file-attachments
-            data = {
-                'data': json.dumps(body_data, ensure_ascii=False).encode('utf-8'),
-            }
-            # Need to remove content type header as it should not be JSON and is set
-            # automatically by httpx2 including the correct boundary parameter
-            headers = core_headers.copy()
-            headers.pop('Content-Type')
-
-            resp = httpx2.post(
-                url,
-                auth=httpx2.BasicAuth(username or '', password or ''),
-                data=data,
-                files=files,
-                headers=headers,
-                follow_redirects=True,
-                timeout=timeout_config,
-            )
-        else:
-            resp = httpx2.post(
-                url,
-                auth=httpx2.BasicAuth(username or '', password or ''),
-                json=body_data,
-                headers=core_headers,
-                follow_redirects=True,
-                timeout=timeout_config,
-            )
-
-        raw_data = _validate_and_parse_json_response(resp)
-        return bool(raw_data.get('data'))  # {'data': True}
-    except Exception:
-        # Maybe some logging here at some point.
-        raise
+    return bool(parsed_json(resp).get('data'))
 
 
 # endregion
@@ -1288,9 +1102,7 @@ def upload_media(
         >>> media = listmonk.upload_media(Path('/path/to/chart.png'))
         >>> campaign = listmonk.create_campaign('Report', 'This month in numbers', media_ids=[media.id])
     """
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
     if isinstance(file, Path):
         if not file.exists() or not file.is_file():
@@ -1304,23 +1116,8 @@ def upload_media(
     else:
         raise TypeError(f'file must be a Path or bytes, got {type(file).__name__}')
 
-    url = f'{url_base}{urls.media}'
-    # Content-Type must not be JSON here; httpx2 sets the multipart type and boundary itself.
-    headers = core_headers.copy()
-    headers.pop('Content-Type')
-
-    resp = httpx2.post(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        files=[('file', (filename, file_bytes))],
-        headers=headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-
-    raw_data = _validate_and_parse_json_response(resp)
-    media_data = raw_data['data']
-    return models.Media(**media_data)
+    resp = api_post(urls.media, timeout_config, files=[('file', (filename, file_bytes))], headers=multipart_headers())
+    return models.Media(**parsed_json(resp)['data'])
 
 
 # endregion
@@ -1352,18 +1149,9 @@ def is_healthy(timeout_config: Optional[httpx2.Timeout] = None) -> bool:
     """
     # noinspection PyBroadException
     try:
-        validate_state(url=True)
-        timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-
-        url = f'{url_base}{urls.health}'
-        resp = httpx2.get(
-            url,
-            auth=httpx2.BasicAuth(username or '', password or ''),
-            headers=core_headers,
-            follow_redirects=True,
-            timeout=timeout_config,
-        )
-        data = _validate_and_parse_json_response(resp)
+        require_login()
+        resp = api_get(urls.health, timeout_config)
+        data = parsed_json(resp)
         return data.get('data', False)
     except Exception:
         return False
@@ -1371,8 +1159,9 @@ def is_healthy(timeout_config: Optional[httpx2.Timeout] = None) -> bool:
 
 # endregion
 
-
 # region def verify_login(timeout_config: Optional[httpx2.Timeout] = None) -> bool
+
+
 def verify_login(timeout_config: Optional[httpx2.Timeout] = None) -> bool:
     """
     Verify that the stored login credentials are still valid at the server.
@@ -1394,94 +1183,6 @@ def verify_login(timeout_config: Optional[httpx2.Timeout] = None) -> bool:
         True
     """
     return is_healthy(timeout_config=timeout_config)
-
-
-# endregion
-
-# region def validate_login(user_name: str, pw: str) -> None
-
-
-def validate_login(user_name: str, pw: str) -> None:
-    """
-    Validate that login credentials are non-empty (internal use only).
-
-    Args:
-        user_name: The username to check.
-        pw: The password to check.
-
-    Raises:
-        ValidationError: If user_name is empty, or if pw is empty.
-    """
-    if not user_name:
-        raise ValidationError('Username cannot be empty')
-    if not pw:
-        raise ValidationError('Password cannot be empty')
-
-
-# endregion
-
-# region def validate_state(url: bool = False) -> None
-
-
-def validate_state(url: bool = False) -> None:
-    """
-    Ensure the client is ready to make an authenticated request (internal use only).
-
-    Args:
-        url: If True, also require that the base URL has been set; defaults to
-            False.
-
-    Raises:
-        OperationNotAllowedError: If url is True and the base URL has not been
-            set, or if the client has not logged in successfully.
-    """
-    if url and not url_base:
-        raise OperationNotAllowedError('URL Base must be set to proceed.')
-
-    if not has_logged_in:
-        raise OperationNotAllowedError('You must login before proceeding.')
-
-
-# endregion
-
-# region def test_user_pw_on_server(timeout_config: Optional[httpx2.Timeout] = None) -> bool
-
-
-def test_user_pw_on_server(timeout_config: Optional[httpx2.Timeout] = None) -> bool:
-    """
-    Test whether the cached username/password are valid on the server (internal use only).
-
-    Returns True immediately if a successful login has already been recorded.
-    Otherwise issues an authenticated request to the health endpoint; any error
-    is caught and reported as False, so it never raises.
-
-    Args:
-        timeout_config: Optional per-request timeout; defaults to 10 seconds.
-
-    Returns:
-        True if the credentials are valid (or login was already established),
-        False otherwise.
-    """
-    if has_logged_in:
-        return True
-
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-
-    # noinspection PyBroadException
-    try:
-        url = f'{url_base}{urls.health}'
-        resp = httpx2.get(
-            url,
-            auth=httpx2.BasicAuth(username or '', password or ''),
-            headers=core_headers,
-            follow_redirects=True,
-            timeout=timeout_config,
-        )
-        resp.raise_for_status()
-
-        return True
-    except Exception:
-        return False
 
 
 # endregion
@@ -1556,8 +1257,7 @@ def campaigns(
         >>> [c.id for c in matches]
         [7]
     """
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
     params: dict[str, Any] = {'page': 1, 'per_page': 1000000}
     if query:
@@ -1577,17 +1277,9 @@ def campaigns(
     if not include_body:
         params['no_body'] = 'true'
 
-    url = f'{url_base}{urls.campaigns}?{urllib.parse.urlencode(params, doseq=True)}'
-    resp = httpx2.get(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    data = _validate_and_parse_json_response(resp)
-    list_of_campaigns = [models.Campaign(**d) for d in data.get('data', {}).get('results', [])]
-    return list_of_campaigns
+    resp = api_get(f'{urls.campaigns}?{urllib.parse.urlencode(params, doseq=True)}', timeout_config)
+    data = parsed_json(resp)
+    return [models.Campaign(**d) for d in data.get('data', {}).get('results', [])]
 
 
 # endregion
@@ -1621,7 +1313,7 @@ def campaign_admin_url(campaign_id: int) -> str:
     """
     if isinstance(campaign_id, bool) or not isinstance(campaign_id, int) or campaign_id <= 0:
         raise ValueError(f'campaign_id must be a positive int, got {campaign_id!r}')
-    # Not validate_state(): it also demands a login, and building a link needs none.
+    # Not require_login(): it also demands a login, and building a link needs none.
     if not url_base:
         raise OperationNotAllowedError('URL Base must be set to proceed.')
 
@@ -1656,22 +1348,10 @@ def campaign_by_id(campaign_id: int, timeout_config: Optional[httpx2.Timeout] = 
         >>> campaign.status if campaign else None
         'draft'
     """
-    # noinspection DuplicatedCode
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
-    url = f'{url_base}{urls.campaign_id}'
-    url = url.format(campaign_id=campaign_id)
-
-    resp = httpx2.get(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    data = _validate_and_parse_json_response(resp)
+    resp = api_get(urls.campaign_id.format(campaign_id=campaign_id), timeout_config)
+    data = parsed_json(resp)
     campaign_data = data.get('data', {})
     if not campaign_data:
         return None
@@ -1706,25 +1386,11 @@ def campaign_preview_by_id(campaign_id: int, timeout_config: Optional[httpx2.Tim
         >>> listmonk.campaign_preview_by_id(7).preview[:15]
         '<!doctype html>'
     """
-    # noinspection DuplicatedCode
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
-    url = f'{url_base}{urls.campaign_id_preview}'
-    url = url.format(campaign_id=campaign_id)
-
-    resp = httpx2.get(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
+    resp = api_get(urls.campaign_id_preview.format(campaign_id=campaign_id), timeout_config)
     resp.raise_for_status()
-    preview = resp.text
-
-    return models.CampaignPreview(preview=preview)
+    return models.CampaignPreview(preview=resp.text)
 
 
 # endregion
@@ -1802,8 +1468,7 @@ def create_campaign(
     if tags is None:
         tags = []
 
-    validate_state(url=True)
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
+    require_login()
     # Only strip: a display-name form like 'Newsletter <news@example.com>' keeps its case.
     from_email = (from_email or '').strip()
     name = (name or '').strip()
@@ -1811,7 +1476,7 @@ def create_campaign(
         raise ValueError('Name is required')
     if not subject:
         raise ValueError('Subject is required')
-    if list_ids is None:  # The Default list is 1.
+    if list_ids is None:
         list_ids = {1}
 
     model = models.CreateCampaignModel(
@@ -1830,19 +1495,8 @@ def create_campaign(
         headers=headers,
         media=media_ids or [],
     )
-    # noinspection DuplicatedCode
-    url = f'{url_base}{urls.campaigns}'
-    resp = httpx2.post(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        json=model.model_dump(),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    raw_data = _validate_and_parse_json_response(resp)
-    campaign_data = raw_data['data']
-    return models.Campaign(**campaign_data)
+    resp = api_post(urls.campaigns, timeout_config, json=model.model_dump())
+    return models.Campaign(**parsed_json(resp)['data'])
 
 
 # endregion
@@ -1876,28 +1530,17 @@ def delete_campaign(campaign_id: int, timeout_config: Optional[httpx2.Timeout] =
         >>> listmonk.delete_campaign(7)
         True
     """
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
     if not campaign_id:
         raise ValueError('Campaign ID is required')
 
     campaign = campaign_by_id(campaign_id, timeout_config)
-    # noinspection DuplicatedCode
     if not campaign:
         return False
 
-    url = f'{url_base}{urls.campaign_id.format(campaign_id=campaign_id)}'
-    resp = httpx2.delete(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    raw_data = _validate_and_parse_json_response(resp)
-    return bool(raw_data.get('data'))  # Looks like {'data': True}
+    resp = api_delete(urls.campaign_id.format(campaign_id=campaign_id), timeout_config)
+    return bool(parsed_json(resp).get('data'))
 
 
 # endregion
@@ -1945,13 +1588,9 @@ def update_campaign(
         >>> listmonk.update_campaign(campaign).subject
         'An even better subject'
     """
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
     if campaign is None or not campaign.id:
         raise ValueError('Campaign is required')
-
-    update_lists = [item['id'] if isinstance(item, dict) else item for item in campaign.lists]
 
     if media_ids is None:
         # Listmonk replaces the attachment set on every update, so default to the
@@ -1961,7 +1600,7 @@ def update_campaign(
     update_model = models.UpdateCampaignModel(
         name=campaign.name,
         subject=campaign.subject,
-        lists=list(update_lists),  # Convert to list to ensure type is known
+        lists=campaign_list_ids(campaign),
         from_email=campaign.from_email,
         type=campaign.type,
         content_type=campaign.content_type,
@@ -1975,18 +1614,19 @@ def update_campaign(
         media=media_ids,
     )
 
-    url = f'{url_base}{urls.campaign_id.format(campaign_id=campaign.id)}'
-    resp = httpx2.put(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        json=update_model.model_dump(),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
+    resp = api_put(urls.campaign_id.format(campaign_id=campaign.id), timeout_config, json=update_model.model_dump())
     resp.raise_for_status()
 
     return campaign_by_id(campaign.id, timeout_config)
+
+
+# endregion
+
+# region def campaign_list_ids(campaign: models.Campaign) -> list[int]
+
+
+def campaign_list_ids(campaign: models.Campaign) -> list[int]:
+    return [item['id'] if isinstance(item, dict) else item for item in campaign.lists]
 
 
 # endregion
@@ -2028,10 +1668,7 @@ def set_campaign_status(
         >>> from listmonk.models import CampaignStatuses
         >>> listmonk.set_campaign_status(42, CampaignStatuses.running)
     """
-    # noinspection DuplicatedCode
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
     if not campaign_id:
         raise ValueError('Campaign ID is required')
@@ -2040,16 +1677,9 @@ def set_campaign_status(
     if not campaign:
         return None
 
-    url = f'{url_base}{urls.campaign_id_status.format(campaign_id=campaign_id)}'
-    resp = httpx2.put(
-        url,
-        json={'status': str(models.CampaignStatuses(status))},
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    raw_data = _validate_and_parse_json_response(resp)
+    path = urls.campaign_id_status.format(campaign_id=campaign_id)
+    resp = api_put(path, timeout_config, json={'status': str(models.CampaignStatuses(status))})
+    raw_data = parsed_json(resp)
     campaign_data = raw_data.get('data', {})
     if not campaign_data:
         return None
@@ -2202,10 +1832,7 @@ def test_campaign(
         >>> listmonk.test_campaign(42, ['you@example.com'])
         True
     """
-    # noinspection DuplicatedCode
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
     if not campaign_id:
         raise ValueError('Campaign ID is required')
@@ -2226,7 +1853,7 @@ def test_campaign(
         'subscribers': emails,
         'name': campaign.name,
         'subject': campaign.subject,
-        'lists': [item['id'] if isinstance(item, dict) else item for item in campaign.lists],
+        'lists': campaign_list_ids(campaign),
         'from_email': campaign.from_email,
         'content_type': campaign.content_type,
         'messenger': campaign.messenger or 'email',
@@ -2237,17 +1864,8 @@ def test_campaign(
         'template_id': campaign.template_id,
     }
 
-    url = f'{url_base}{urls.campaign_id_test.format(campaign_id=campaign_id)}'
-    resp = httpx2.post(
-        url,
-        json=data,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    raw_data = _validate_and_parse_json_response(resp)
-    return bool(raw_data.get('data'))
+    resp = api_post(urls.campaign_id_test.format(campaign_id=campaign_id), timeout_config, json=data)
+    return bool(parsed_json(resp).get('data'))
 
 
 # endregion
@@ -2280,21 +1898,11 @@ def templates(timeout_config: Optional[httpx2.Timeout] = None) -> list[models.Te
         >>> [(t.id, t.type) for t in listmonk.templates()]
         [(1, 'campaign'), (3, 'tx')]
     """
-    # noinspection DuplicatedCode
-    validate_state(url=True)
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
+    require_login()
 
-    url = f'{url_base}{urls.templates}?page=1&per_page=1000000'
-    resp = httpx2.get(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    data = _validate_and_parse_json_response(resp)
-    list_of_templates = [models.Template(**d) for d in data.get('data', [])]
-    return list_of_templates
+    resp = api_get(f'{urls.templates}?page=1&per_page=1000000', timeout_config)
+    data = parsed_json(resp)
+    return [models.Template(**d) for d in data.get('data', [])]
 
 
 # endregion
@@ -2344,8 +1952,7 @@ def create_template(
         >>> tmpl.id
         7
     """
-    validate_state(url=True)
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
+    require_login()
     name = (name or '').strip()
     if not name:
         raise ValueError('Name is required')
@@ -2362,19 +1969,8 @@ def create_template(
         is_default=is_default,
     )
 
-    # noinspection DuplicatedCode
-    url = f'{url_base}{urls.templates}'
-    resp = httpx2.post(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        json=model.model_dump(),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    raw_data = _validate_and_parse_json_response(resp)
-    template_data = raw_data['data']
-    return models.Template(**template_data)
+    resp = api_post(urls.templates, timeout_config, json=model.model_dump())
+    return models.Template(**parsed_json(resp)['data'])
 
 
 # endregion
@@ -2406,22 +2002,10 @@ def template_by_id(template_id: int, timeout_config: Optional[httpx2.Timeout] = 
         >>> tmpl.type if tmpl else None
         'tx'
     """
-    # noinspection DuplicatedCode
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
-    url = f'{url_base}{urls.template_id}'
-    url = url.format(template_id=template_id)
-
-    resp = httpx2.get(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    data = _validate_and_parse_json_response(resp)
+    resp = api_get(urls.template_id.format(template_id=template_id), timeout_config)
+    data = parsed_json(resp)
     template_data = data.get('data', {})
     if not template_data:
         return None
@@ -2468,7 +2052,7 @@ def template_by_name(name: str, timeout_config: Optional[httpx2.Timeout] = None)
         >>> tmpl.id if tmpl else None
         3
     """
-    validate_state(url=True)
+    require_login()
     name = (name or '').strip()
     if not name:
         raise ValueError('Name is required')
@@ -2513,25 +2097,11 @@ def template_preview_by_id(template_id: int, timeout_config: Optional[httpx2.Tim
         >>> listmonk.template_preview_by_id(3).preview[:15]
         '<!doctype html>'
     """
-    # noinspection DuplicatedCode
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
-    url = f'{url_base}{urls.template_id_preview}'
-    url = url.format(template_id=template_id)
-
-    resp = httpx2.get(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
+    resp = api_get(urls.template_id_preview.format(template_id=template_id), timeout_config)
     resp.raise_for_status()
-    preview = resp.text
-
-    return models.TemplatePreview(preview=preview)
+    return models.TemplatePreview(preview=resp.text)
 
 
 # endregion
@@ -2566,10 +2136,7 @@ def delete_template(template_id: int, timeout_config: Optional[httpx2.Timeout] =
         >>> listmonk.delete_template(3)
         True
     """
-    # noinspection DuplicatedCode
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
     if not template_id:
         raise ValueError('Template ID is required')
@@ -2578,16 +2145,8 @@ def delete_template(template_id: int, timeout_config: Optional[httpx2.Timeout] =
     if not template:
         return False
 
-    url = f'{url_base}{urls.template_id.format(template_id=template_id)}'
-    resp = httpx2.delete(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    raw_data = _validate_and_parse_json_response(resp)
-    return bool(raw_data.get('data'))  # Looks like {'data': True}
+    resp = api_delete(urls.template_id.format(template_id=template_id), timeout_config)
+    return bool(parsed_json(resp).get('data'))
 
 
 # endregion
@@ -2627,9 +2186,7 @@ def update_template(
         >>> listmonk.update_template(tmpl).name
         'Welcome v2'
     """
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
     if template is None or not template.id:
         raise ValueError('Template is required')
 
@@ -2640,15 +2197,7 @@ def update_template(
         type=template.type,
     )
 
-    url = f'{url_base}{urls.template_id.format(template_id=template.id)}'
-    resp = httpx2.put(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        json=update_model.model_dump(),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
+    resp = api_put(urls.template_id.format(template_id=template.id), timeout_config, json=update_model.model_dump())
     resp.raise_for_status()
 
     return template_by_id(template.id, timeout_config)
@@ -2686,10 +2235,7 @@ def set_default_template(template_id: int, timeout_config: Optional[httpx2.Timeo
         >>> listmonk.set_default_template(3)
         True
     """
-    # noinspection DuplicatedCode
-    global core_headers
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
-    validate_state(url=True)
+    require_login()
 
     if not template_id:
         raise ValueError('Template ID is required')
@@ -2698,16 +2244,8 @@ def set_default_template(template_id: int, timeout_config: Optional[httpx2.Timeo
     if not template:
         return False
 
-    url = f'{url_base}{urls.template_id_default.format(template_id=template_id)}'
-    resp = httpx2.put(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    raw_data = _validate_and_parse_json_response(resp)
-    return bool(raw_data.get('data'))  # Looks like {'data': True}
+    resp = api_put(urls.template_id_default.format(template_id=template_id), timeout_config)
+    return bool(parsed_json(resp).get('data'))
 
 
 # endregion
@@ -2756,10 +2294,7 @@ def create_list(
         >>> new_list.id
         7
     """
-    global core_headers
-
-    validate_state(url=True)
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
+    require_login()
     list_name = (list_name or '').strip()
 
     if not list_name:
@@ -2783,20 +2318,8 @@ def create_list(
     if description is not None:
         payload['description'] = description
 
-    url = f'{url_base}{urls.lists}'
-
-    resp = httpx2.post(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        json=payload,
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    raw_data = _validate_and_parse_json_response(resp)
-    list_data = raw_data['data']
-
-    return models.MailingList(**list_data)
+    resp = api_post(urls.lists, timeout_config, json=payload)
+    return models.MailingList(**parsed_json(resp)['data'])
 
 
 # endregion
@@ -2834,31 +2357,15 @@ def delete_list(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) -
         True
     """
 
-    global core_headers
-
-    validate_state(url=True)
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
+    require_login()
 
     if not list_id:
         raise ValueError('List ID is required to delete a list.')
 
-    # Pre-flight existence check: list_by_id raises if the list doesn't exist.
-    list_by_id(list_id, timeout_config)
+    list_by_id(list_id, timeout_config)  # Raises if there is no such list.
 
-    url = f'{url_base}{urls.lst}'
-    url = url.format(list_id=list_id)
-
-    resp = httpx2.delete(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        headers=core_headers,
-        follow_redirects=True,
-        timeout=timeout_config,
-    )
-    raw_data = _validate_and_parse_json_response(resp)
-
-    # Expecting {'data': True} on success
-    return raw_data.get('data', False)
+    resp = api_delete(urls.lst.format(list_id=list_id), timeout_config)
+    return parsed_json(resp).get('data', False)
 
 
 # endregion
@@ -2909,10 +2416,7 @@ def update_list(
         >>> lst.name, lst.optin
         ('Course News', 'double')
     """
-    global core_headers
-
-    validate_state(url=True)
-    timeout_config = timeout_config or httpx2.Timeout(timeout=10)
+    require_login()
 
     if not list_id:
         raise ValueError('List ID is required')
@@ -2929,8 +2433,7 @@ def update_list(
     payload: dict[str, Any] = {}
 
     if list_name is not None:
-        list_name = (list_name or '').strip()
-        payload['name'] = list_name
+        payload['name'] = list_name.strip()
 
     if list_type is not None:
         payload['type'] = list_type
@@ -2947,21 +2450,98 @@ def update_list(
     if description is not None:
         payload['description'] = description
 
-    url = f'{url_base}{urls.lst}'
-    url = url.format(list_id=list_id)
+    resp = api_put(urls.lst.format(list_id=list_id), timeout_config, json=payload)
+    return models.MailingList(**parsed_json(resp)['data'])
 
-    resp = httpx2.put(
-        url,
-        auth=httpx2.BasicAuth(username or '', password or ''),
-        json=payload,
+
+# endregion
+
+
+# region request helpers
+
+
+def require_login() -> None:
+    if not url_base:
+        raise OperationNotAllowedError('URL Base must be set to proceed.')
+
+    if not has_logged_in:
+        raise OperationNotAllowedError('You must login before proceeding.')
+
+
+# The verbs are looked up on httpx2 at call time, so a test (ours, or a user's per the
+# docs) can patch httpx2.get and friends without needing a client to inject.
+def api_get(path: str, timeout_config: Optional[httpx2.Timeout]) -> httpx2.Response:
+    return httpx2.get(
+        f'{url_base}{path}',
+        auth=basic_auth(),
         headers=core_headers,
         follow_redirects=True,
-        timeout=timeout_config,
+        timeout=timeout_config or default_timeout,
     )
-    raw_data = _validate_and_parse_json_response(resp)
-    list_data = raw_data['data']
 
-    return models.MailingList(**list_data)
+
+def api_post(
+    path: str,
+    timeout_config: Optional[httpx2.Timeout],
+    *,
+    json: Any = None,
+    data: Optional[dict[str, Any]] = None,
+    files: Optional[list[tuple[str, tuple[str, bytes]]]] = None,
+    headers: Optional[dict[str, str]] = None,
+) -> httpx2.Response:
+    return httpx2.post(
+        f'{url_base}{path}',
+        auth=basic_auth(),
+        json=json,
+        data=data,
+        files=files,
+        headers=core_headers if headers is None else headers,
+        follow_redirects=True,
+        timeout=timeout_config or default_timeout,
+    )
+
+
+def api_put(path: str, timeout_config: Optional[httpx2.Timeout], *, json: Any = None) -> httpx2.Response:
+    return httpx2.put(
+        f'{url_base}{path}',
+        auth=basic_auth(),
+        json=json,
+        headers=core_headers,
+        follow_redirects=True,
+        timeout=timeout_config or default_timeout,
+    )
+
+
+def api_delete(path: str, timeout_config: Optional[httpx2.Timeout]) -> httpx2.Response:
+    return httpx2.delete(
+        f'{url_base}{path}',
+        auth=basic_auth(),
+        headers=core_headers,
+        follow_redirects=True,
+        timeout=timeout_config or default_timeout,
+    )
+
+
+def basic_auth() -> httpx2.BasicAuth:
+    return httpx2.BasicAuth(username or '', password or '')
+
+
+def multipart_headers() -> dict[str, str]:
+    """The core headers minus Content-Type, which httpx2 sets itself with the multipart boundary."""
+    return {name: value for name, value in core_headers.items() if name != 'Content-Type'}
+
+
+def parsed_json(resp: httpx2.Response) -> dict[str, Any]:
+    """Raise httpx2.HTTPStatusError for an error status, and ValidationError for an empty or non-JSON body."""
+    resp.raise_for_status()
+
+    if not resp.content:
+        raise ValidationError('Empty response from server')
+
+    try:
+        return resp.json()
+    except ValueError as e:
+        raise ValidationError(f'Invalid JSON response from server: {e}')
 
 
 # endregion
