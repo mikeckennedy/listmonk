@@ -147,7 +147,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">Listmonk <span class="version-badge" title="Released 2026-12-15">v1.0.35</span></span>
+    <span class="navbar-title">Listmonk <span class="version-badge" title="Released 2026-12-16">v1.0.36</span></span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -251,7 +251,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="doc-usage-source">
 <p>Usage</p>
-<p><a href="https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L753-L826" target="_blank" rel="noopener">Source</a></p>
+<p><a href="https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L756-L837" target="_blank" rel="noopener">Source</a></p>
 </div>
 <div class="doc-signature doc-function">
 <div class="sourceCode" id="cb1"><pre class="sourceCode pythonsignature"><code class="sourceCode pythonsignature"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">update_subscriber</span>(</span>
@@ -263,7 +263,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 </div>
 <div class="doc-text">
-<p>Final list membership is computed from the subscriber’s existing lists minus <code>remove_from_lists</code> plus <code>add_to_lists</code>, and the affected subscriptions are preconfirmed. The subscriber keeps whatever global status they already have unless you pass <code>status</code>; a disabled or blocklisted subscriber stays that way after a name or attribute change. You can enable, disable, or block a subscriber here, but if that is all you want to do there are dedicated, simpler functions (enable_subscriber, disable_subscriber, block_subscriber).</p>
+<p>Final list membership is computed from the subscriber’s existing lists minus <code>remove_from_lists</code> plus <code>add_to_lists</code>. The subscriber keeps whatever global status they already have unless you pass <code>status</code>; a disabled or blocklisted subscriber stays that way after a name or attribute change. You can enable, disable, or block a subscriber here, but if that is all you want to do there are dedicated, simpler functions (enable_subscriber, disable_subscriber, block_subscriber, unblock_subscriber).</p>
+<p>The update is sent with Listmonk’s <code>preconfirm_subscriptions</code> set, which has two effects worth knowing:</p>
+<ul>
+<li>Every <code>unconfirmed</code> subscription the subscriber has becomes <code>confirmed</code>, even on an update that only changes a name or an attribute. A pending double opt-in is confirmed without the subscriber clicking the link.</li>
+<li><code>unsubscribed</code> subscriptions stay unsubscribed, including on lists passed in <code>add_to_lists</code> that the subscriber had left. To resubscribe someone, use add_subscribers_to_lists() with <code>status='confirmed'</code>, or unblock_subscriber() after a block.</li>
+</ul>
 </div>
 <section id="parameters" class="level2 doc-parameters">
 <h2 class="doc-parameters anchored" data-anchor-id="parameters">Parameters</h2>

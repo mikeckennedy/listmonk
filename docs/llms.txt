@@ -34,9 +34,10 @@
 - [create_subscriber](https://mkennedy.codes/docs/listmonk/reference/create_subscriber.html): Create a new subscriber on the Listmonk server
 - [update_subscriber](https://mkennedy.codes/docs/listmonk/reference/update_subscriber.html): Update many aspects of a subscriber: email and name, custom attribute data, list membership, and status
 - [add_subscribers_to_lists](https://mkennedy.codes/docs/listmonk/reference/add_subscribers_to_lists.html): Add a number of subscribers to a number of lists in a single bulk operation
-- [enable_subscriber](https://mkennedy.codes/docs/listmonk/reference/enable_subscriber.html): Set a subscriber's status to enabled so they will receive campaigns
+- [enable_subscriber](https://mkennedy.codes/docs/listmonk/reference/enable_subscriber.html): Set a subscriber's global status to enabled
 - [disable_subscriber](https://mkennedy.codes/docs/listmonk/reference/disable_subscriber.html): Set a subscriber's status to disabled, pausing their subscription so they will not receive campaigns
 - [block_subscriber](https://mkennedy.codes/docs/listmonk/reference/block_subscriber.html): Add a subscriber to the blocklist, effectively unsubscribing them so they will not receive any mail
+- [unblock_subscriber](https://mkennedy.codes/docs/listmonk/reference/unblock_subscriber.html): Reverse block_subscriber(): enable the subscriber and confirm their list subscriptions
 - [confirm_optin](https://mkennedy.codes/docs/listmonk/reference/confirm_optin.html): Confirm a subscriber's opt-in to a list via the API
 - [delete_subscriber](https://mkennedy.codes/docs/listmonk/reference/delete_subscriber.html): Completely delete a subscriber from your system (as if they were never there)
 

@@ -2,6 +2,42 @@
 
 This changelog is generated automatically from [GitHub Releases](https://github.com/mikeckennedy/listmonk/releases).
 
+## v1.0.36
+
+*2026-12-16* · [GitHub](https://github.com/mikeckennedy/listmonk/releases/tag/v1.0.36)
+
+#### Added
+
+- `unblock_subscriber(subscriber, list_ids=None)` reverses `block_subscriber()`. Blocking marks every one of the subscriber's list subscriptions `unsubscribed`, and `enable_subscriber()` alone leaves them that way, so the subscriber came back enabled but received nothing. `unblock_subscriber()` sets the status to `enabled`, then confirms the subscriber on `list_ids` (default: the lists on the subscriber object) with `add_subscribers_to_lists(..., status='confirmed')`, and returns the refreshed subscriber. Pass `list_ids=[]` to change only the status
+
+#### Changed
+
+- `create_template()` checks for the `{ template "content" . }` placeholder only in campaign templates (`type='campaign'`, or no `type`), and accepts any spacing inside the braces, e.g. `{template "content" .}`, using the same pattern as the server. Transactional (`tx`) and `campaign_visual` templates used to be rejected without the placeholder even though Listmonk accepts them. The `ValueError` message now says the placeholder is required, not that it must "appear exactly once", which was never checked
+- `subscriber_by_email()` matches case-insensitively and ignores surrounding whitespace. It filters on `LOWER(subscribers.email)`, the expression Listmonk's unique email index uses, so `create_subscriber('Pat@Example.com')` followed by `subscriber_by_email('Pat@Example.com')` now finds the subscriber instead of returning `None`. Because the email is lowercased before it is quoted, the SQL `query` sent to the server changes from `subscribers.email='...'` to `LOWER(subscribers.email)='...'`
+- `update_list()` sends the list's current tags back when you omit `tags`. Listmonk's update query overwrites tags on every call, so an update such as `update_list(7, list_name='Course News')` used to wipe the list's tags. This costs one extra `GET` per update; pass `tags=` to skip it
+- Internal helpers in `listmonk.impl` were renamed and the request code was consolidated: `validate_state()` is now `require_login()` (its `url` parameter is gone), `test_user_pw_on_server()` is now `server_accepts_credentials()`, and `_validate_and_parse_json_response()`, `_fragment_of_subscribers()`, and `_subscriber_filter()` are now `parsed_json()`, `subscriber_page()`, and `subscriber_filter()`. None of these were exported from `listmonk` or documented, but code that reached into `listmonk.impl` for them must update. Patching `httpx2.get`/`post`/`put`/`delete` in tests still works
+
+#### Fixed
+
+- `campaign_by_id()` and `template_by_id()` return `None` for an unknown ID. Listmonk answers one with HTTP 400, not an empty `200`, so they used to raise `httpx2.HTTPStatusError`, and so did everything that looks the item up first. `delete_campaign()`, `test_campaign()`, `delete_template()`, and `set_default_template()` now return `False`, and `set_campaign_status()` with its `start_campaign()`, `pause_campaign()`, and `cancel_campaign()` wrappers returns `None`, as documented. Any other 4xx/5xx still raises
+- `update_campaign()` no longer raises `TypeError: can't compare offset-naive and offset-aware datetimes` when `send_at` has no timezone. A naive `send_at` is read as local time, the same way `create_campaign()` already serialized it
+- `Subscriber.model_dump()` converts `created_at` and `updated_at` to UTC before writing the `Z` suffix. A server timestamp such as `2020-02-10T23:07:16+01:00` used to be dumped as `2020-02-10T23:07:16Z`, an hour off
+- `create_campaign()` strips `subject` before its required check, so a subject of only spaces raises `ValueError` like an empty one, matching how `name` is handled
+- `is_healthy()` and `delete_list()` always return a `bool`, as annotated, instead of passing through whatever JSON value the server put in `data`
+- `add_subscribers_to_lists()` catches only `httpx2.HTTPStatusError` from the response check instead of every `Exception`
+- The `subscriber_by_uuid()` docstring example used an invalid UUID, and `list_by_id()` listed `ValidationError` twice under Raises
+
+#### Documentation
+
+- The README, the templates and error-handling guides, and `skills/listmonk/SKILL.md` describe the campaign-only placeholder rule, and the `tx` template examples no longer carry a placeholder they do not need
+- Tests for a missing campaign or template now fake the HTTP 400 Listmonk really sends, instead of a `200` with empty `data` that hid the not-found bug
+- The docs site is built with great-docs 0.18.0
+- `update_subscriber()` no longer says that "the affected subscriptions are preconfirmed". It sends Listmonk's `preconfirm_subscriptions` flag, which confirms every `unconfirmed` subscription the subscriber has, even on an update that only changes a name or an attribute, so a pending double opt-in gets confirmed. `unsubscribed` subscriptions stay unsubscribed. The docstring and the subscribers guide now say so. The same applies to `enable_subscriber()`, `disable_subscriber()`, and `block_subscriber()`, which call it
+- `enable_subscriber()` no longer says the subscriber "will receive campaigns". It changes only the global status, so after a block the subscriber stays unsubscribed from every list. `block_subscriber()` now explains that a block unsubscribes every list
+- `add_subscribers_to_lists()` documents that it also updates subscriptions the subscriber already has, `unsubscribed` ones included, so `status='confirmed'` resubscribes someone who had left a list
+
+**Full changelog:** [https://github.com/mikeckennedy/listmonk/compare/v1.0.35…v1.0.36](https://github.com/mikeckennedy/listmonk/compare/v1.0.35...v1.0.36)
+
 ## v1.0.35
 
 *2026-12-15* · [GitHub](https://github.com/mikeckennedy/listmonk/releases/tag/v1.0.35)

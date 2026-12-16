@@ -4,7 +4,7 @@ Update many aspects of a subscriber: email and name, custom attribute data, list
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L753-L826)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L756-L837)
 
 ``` python
 update_subscriber(
@@ -16,7 +16,12 @@ update_subscriber(
 )
 ```
 
-Final list membership is computed from the subscriber's existing lists minus `remove_from_lists` plus `add_to_lists`, and the affected subscriptions are preconfirmed. The subscriber keeps whatever global status they already have unless you pass `status`; a disabled or blocklisted subscriber stays that way after a name or attribute change. You can enable, disable, or block a subscriber here, but if that is all you want to do there are dedicated, simpler functions (enable_subscriber, disable_subscriber, block_subscriber).
+Final list membership is computed from the subscriber's existing lists minus `remove_from_lists` plus `add_to_lists`. The subscriber keeps whatever global status they already have unless you pass `status`; a disabled or blocklisted subscriber stays that way after a name or attribute change. You can enable, disable, or block a subscriber here, but if that is all you want to do there are dedicated, simpler functions (enable_subscriber, disable_subscriber, block_subscriber, unblock_subscriber).
+
+The update is sent with Listmonk's `preconfirm_subscriptions` set, which has two effects worth knowing:
+
+- Every `unconfirmed` subscription the subscriber has becomes `confirmed`, even on an update that only changes a name or an attribute. A pending double opt-in is confirmed without the subscriber clicking the link.
+- `unsubscribed` subscriptions stay unsubscribed, including on lists passed in `add_to_lists` that the subscriber had left. To resubscribe someone, use add_subscribers_to_lists() with `status='confirmed'`, or unblock_subscriber() after a block.
 
 ## Parameters
 

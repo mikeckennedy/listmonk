@@ -274,6 +274,59 @@ def test_status_helpers_send_the_right_status(fake_server, change_status, expect
     assert updated.status == expected
 
 
+def blocked_subscriber() -> models.Subscriber:
+    return models.Subscriber(
+        **subscriber_json(
+            status='blocklisted',
+            lists=[
+                {'id': 1, 'name': 'Main Newsletter', 'subscription_status': 'unsubscribed'},
+                {'id': 3, 'name': 'Friends', 'subscription_status': 'unsubscribed'},
+            ],
+        )
+    )
+
+
+def test_unblock_subscriber_enables_and_confirms_their_current_lists(fake_server):
+    fake_server.respond('PUT', '/api/subscribers/42', json={'data': True})
+    fake_server.respond('PUT', '/api/subscribers/lists', json={'data': True})
+    fake_server.respond('GET', '/api/subscribers/42', json={'data': subscriber_json(status='enabled')})
+
+    updated = listmonk.unblock_subscriber(blocked_subscriber())
+
+    puts = [r for r in fake_server.requests if r.method == 'PUT']
+    assert [r.path for r in puts] == ['/api/subscribers/42', '/api/subscribers/lists']
+    assert puts[0].json['status'] == 'enabled'
+    assert puts[1].json == {'ids': [42], 'action': 'add', 'target_list_ids': [1, 3], 'status': 'confirmed'}
+    assert updated is not None
+    assert updated.status == 'enabled'
+
+
+def test_unblock_subscriber_confirms_only_the_lists_passed(fake_server):
+    fake_server.respond('PUT', '/api/subscribers/42', json={'data': True})
+    fake_server.respond('PUT', '/api/subscribers/lists', json={'data': True})
+    fake_server.respond('GET', '/api/subscribers/42', json={'data': subscriber_json(status='enabled')})
+
+    listmonk.unblock_subscriber(blocked_subscriber(), list_ids=[3])
+
+    lists_put = next(r for r in fake_server.requests if r.path == '/api/subscribers/lists')
+    assert lists_put.json['target_list_ids'] == [3]
+
+
+def test_unblock_subscriber_with_no_lists_only_changes_the_status(fake_server):
+    fake_server.respond('PUT', '/api/subscribers/42', json={'data': True})
+    fake_server.respond('GET', '/api/subscribers/42', json={'data': subscriber_json(status='enabled')})
+
+    listmonk.unblock_subscriber(blocked_subscriber(), list_ids=[])
+
+    assert [r.path for r in fake_server.requests if r.method == 'PUT'] == ['/api/subscribers/42']
+
+
+def test_unblock_subscriber_requires_a_saved_subscriber(fake_server):
+    with pytest.raises(ValueError):
+        listmonk.unblock_subscriber(models.Subscriber(**subscriber_json(id=0)))
+    assert fake_server.requests == []
+
+
 def test_add_subscribers_to_lists_bulk_adds(fake_server):
     fake_server.respond('PUT', '/api/subscribers/lists', json={'data': True})
 

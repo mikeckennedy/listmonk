@@ -885,11 +885,19 @@ Update many aspects of a subscriber: email and name, custom attribute data, list
 ::: {.doc-text}
 
 Final list membership is computed from the subscriber's existing lists minus ``remove_from_lists`` plus
-``add_to_lists``, and the affected subscriptions are preconfirmed. The subscriber keeps whatever global
-status they already have unless you pass ``status``; a disabled or blocklisted subscriber stays that way
-after a name or attribute change. You can enable, disable, or block a subscriber here, but if that is all
-you want to do there are dedicated, simpler functions (enable_subscriber, disable_subscriber,
-block_subscriber).
+``add_to_lists``. The subscriber keeps whatever global status they already have unless you pass ``status``;
+a disabled or blocklisted subscriber stays that way after a name or attribute change. You can enable,
+disable, or block a subscriber here, but if that is all you want to do there are dedicated, simpler
+functions (enable_subscriber, disable_subscriber, block_subscriber, unblock_subscriber).
+
+The update is sent with Listmonk's ``preconfirm_subscriptions`` set, which has two effects worth knowing:
+
+- Every ``unconfirmed`` subscription the subscriber has becomes ``confirmed``, even on an update that only
+  changes a name or an attribute. A pending double opt-in is confirmed without the subscriber clicking
+  the link.
+- ``unsubscribed`` subscriptions stay unsubscribed, including on lists passed in ``add_to_lists`` that the
+  subscriber had left. To resubscribe someone, use add_subscribers_to_lists() with
+  ``status='confirmed'``, or unblock_subscriber() after a block.
 :::
 
 ## Parameters {.doc-parameters}
@@ -964,6 +972,12 @@ add_subscribers_to_lists(subscriber_ids: typing.Iterable[int], list_ids: typing.
 
 Add a number of subscribers to a number of lists in a single bulk operation.
 
+::: {.doc-text}
+
+Subscribers already on a target list have that subscription set to ``status`` as well, including ones
+that are ``unsubscribed``. So ``status='confirmed'`` resubscribes someone who had left a list.
+:::
+
 ## Parameters {.doc-parameters}
 
 ::: {.doc-definition-items}
@@ -1013,11 +1027,14 @@ True
 
 enable_subscriber(subscriber: models.Subscriber, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]
 
-Set a subscriber's status to enabled so they will receive campaigns.
+Set a subscriber's global status to enabled.
 
 ::: {.doc-text}
 
-This is a convenience wrapper around update_subscriber that changes only the status.
+This is a convenience wrapper around update_subscriber that changes only the status. It does not
+resubscribe anyone: each list subscription keeps its own state. After block_subscriber() every subscription
+is ``unsubscribed``, so an enabled subscriber still receives nothing from those lists. Use
+unblock_subscriber() to enable the subscriber and confirm their lists in one call.
 :::
 
 ## Parameters {.doc-parameters}
@@ -1134,7 +1151,9 @@ Add a subscriber to the blocklist, effectively unsubscribing them so they will n
 ::: {.doc-text}
 
 This is a convenience wrapper around update_subscriber that sets the status to SubscriberStatuses.blocklisted.
-Use delete_subscriber instead if you want to remove the subscriber record entirely.
+Listmonk also marks every one of the subscriber's list subscriptions ``unsubscribed``, so reversing a block
+takes more than enable_subscriber(); use unblock_subscriber(). Use delete_subscriber instead if you want to
+remove the subscriber record entirely.
 :::
 
 ## Parameters {.doc-parameters}
@@ -1184,6 +1203,77 @@ Use delete_subscriber instead if you want to remove the subscriber record entire
 >>> sub = listmonk.subscriber_by_email('some_user@talkpython.fm')
 >>> listmonk.block_subscriber(sub).status
 'blocklisted'
+```
+
+unblock_subscriber(subscriber: models.Subscriber, list_ids: Optional[typing.Iterable[int]] = None, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]
+
+Reverse block_subscriber(): enable the subscriber and confirm their list subscriptions.
+
+::: {.doc-text}
+
+Blocking a subscriber marks every one of their subscriptions ``unsubscribed``, and enable_subscriber() alone
+leaves them that way, so the subscriber would be enabled but receive nothing. This sets the status to
+enabled and then confirms the subscriber on ``list_ids`` with add_subscribers_to_lists(), which
+resubscribes them on lists they had left and subscribes them to any they were not on.
+:::
+
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[subscriber]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [models.Subscriber]{.doc-parameter-annotation}</code>
+
+:   The subscriber to unblock. Must have a valid id.
+
+<code>[list_ids]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[typing.Iterable[int]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The list IDs to confirm the subscriber on. Defaults to None, which means every list on
+    ``subscriber.lists``; pass an empty iterable to only change the status.
+
+<code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional per-request timeout; defaults to 10 seconds.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [Optional[models.Subscriber]]{.doc-parameter-annotation}</code>
+
+:   The refreshed subscriber object from the server, or None if the subscriber can no longer be found.
+
+    Check each entry's ``subscription_status`` in ``lists`` to confirm the result: if the list update is
+
+    refused, the subscriber is still enabled but those subscriptions are unchanged.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If subscriber is None or has no id.
+
+<code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
+
+:   If the base URL is not set or you are not logged in.
+
+<code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
+
+:   If the status update is refused with a 4xx or 5xx status.
+
+<code> [ValidationError]{.doc-parameter-annotation}</code>
+
+:   If the follow-up fetch returns an empty or invalid JSON response.
+:::
+
+## Examples {.doc-examples}
+
+```python
+>>> import listmonk
+>>> sub = listmonk.subscriber_by_id(201)
+>>> sub = listmonk.unblock_subscriber(sub)
+>>> sub.status, {lst['subscription_status'] for lst in sub.lists}
+('enabled', {'confirmed'})
 ```
 
 confirm_optin(subscriber_uuid: str, list_uuid: str, timeout_config: Optional[httpx2.Timeout] = None) -> bool
@@ -3830,14 +3920,17 @@ sub = listmonk.disable_subscriber(sub)   # status 'disabled': delivery paused, r
 sub = listmonk.enable_subscriber(sub)    # status 'enabled': back on
 
 sub = listmonk.block_subscriber(sub)     # status 'blocklisted': the real unsubscribe
+sub = listmonk.unblock_subscriber(sub)   # status 'enabled', lists confirmed again
 
 listmonk.delete_subscriber('jane@example.com')            # gone, by email
 listmonk.delete_subscriber(overriding_subscriber_id=201)  # gone, by ID, no lookup first
 ```
 
-[`disable_subscriber()`](../reference/disable_subscriber.qmd) and [`enable_subscriber()`](../reference/enable_subscriber.qmd) toggle delivery without touching anything else. [`block_subscriber()`](../reference/block_subscriber.qmd) is the proper unsubscribe: the record stays, so a later import cannot accidentally resurrect the person, but nothing is sent to them again. [`delete_subscriber()`](../reference/delete_subscriber.qmd) removes the record entirely and returns `False` if the email matched nobody.
+[`disable_subscriber()`](../reference/disable_subscriber.qmd) and [`enable_subscriber()`](../reference/enable_subscriber.qmd) toggle delivery without touching anything else. [`block_subscriber()`](../reference/block_subscriber.qmd) is the proper unsubscribe: the record stays, so a later import cannot accidentally resurrect the person, but nothing is sent to them again. Listmonk also marks every one of their list subscriptions `unsubscribed`, so `enable_subscriber()` alone does not undo a block: the subscriber comes back enabled but on no list that sends to them. [`unblock_subscriber()`](../reference/unblock_subscriber.qmd) enables them and confirms their lists again (their current lists by default, or the `list_ids` you pass). [`delete_subscriber()`](../reference/delete_subscriber.qmd) removes the record entirely and returns `False` if the email matched nobody.
 
-If you only want to take someone off one list while leaving the others alone, that is not a status change at all; use `update_subscriber(sub, remove_from_lists={list_id})`. The [unsubscribe recipe](recipes.qmd#handle-an-unsubscribe-link) shows both paths side by side.
+If you only want to take someone off one list while leaving the others alone, that is not a status change at all; use `update_subscriber(sub, remove_from_lists={list_id})`.
+
+Every `update_subscriber()` call, and so every wrapper above, confirms the subscriber's `unconfirmed` subscriptions, because it is sent with Listmonk's `preconfirm_subscriptions` flag. An update that only changes a name or an attribute will therefore confirm a pending double opt-in. It does not touch `unsubscribed` subscriptions; to put someone back on a list they left, use `add_subscribers_to_lists([sub.id], {list_id}, status='confirmed')`. The [unsubscribe recipe](recipes.qmd#handle-an-unsubscribe-link) shows both paths side by side.
 
 ## Reading the model
 

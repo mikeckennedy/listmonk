@@ -111,7 +111,7 @@ ul.task-list li input[type="checkbox"] {
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">Listmonk <span class="version-badge" title="Released 2026-12-15">v1.0.35</span></span>
+    <span class="navbar-title">Listmonk <span class="version-badge" title="Released 2026-12-16">v1.0.36</span></span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -154,7 +154,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Releases</h2>
    
   <ul>
-  <li><a href="#v1.0.35" id="toc-v1.0.35" class="nav-link active" data-scroll-target="#v1.0.35">v1.0.35</a></li>
+  <li><a href="#v1.0.36" id="toc-v1.0.36" class="nav-link active" data-scroll-target="#v1.0.36">v1.0.36</a></li>
+  <li><a href="#v1.0.35" id="toc-v1.0.35" class="nav-link" data-scroll-target="#v1.0.35">v1.0.35</a></li>
   <li><a href="#v0.8.34" id="toc-v0.8.34" class="nav-link" data-scroll-target="#v0.8.34">v0.8.34</a></li>
   <li><a href="#v0.7.33" id="toc-v0.7.33" class="nav-link" data-scroll-target="#v0.7.33">v0.7.33</a></li>
   <li><a href="#v0.6.32" id="toc-v0.6.32" class="nav-link" data-scroll-target="#v0.6.32">v0.6.32</a></li>
@@ -208,12 +209,55 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>This changelog is generated automatically from <a href="https://github.com/mikeckennedy/listmonk/releases">GitHub Releases</a>.</p>
+<section id="v1.0.36" class="level1 changelog-version">
+<h1 class="changelog-version">v1.0.36</h1>
+<p><em>2026-12-16</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v1.0.36">GitHub</a></p>
+<section id="added" class="level3">
+<h3 class="anchored" data-anchor-id="added">Added</h3>
+<ul>
+<li><code>unblock_subscriber(subscriber, list_ids=None)</code> reverses <code>block_subscriber()</code>. Blocking marks every one of the subscriber’s list subscriptions <code>unsubscribed</code>, and <code>enable_subscriber()</code> alone leaves them that way, so the subscriber came back enabled but received nothing. <code>unblock_subscriber()</code> sets the status to <code>enabled</code>, then confirms the subscriber on <code>list_ids</code> (default: the lists on the subscriber object) with <code>add_subscribers_to_lists(..., status='confirmed')</code>, and returns the refreshed subscriber. Pass <code>list_ids=[]</code> to change only the status</li>
+</ul>
+</section>
+<section id="changed" class="level3">
+<h3 class="anchored" data-anchor-id="changed">Changed</h3>
+<ul>
+<li><code>create_template()</code> checks for the <code>{ template "content" . }</code> placeholder only in campaign templates (<code>type='campaign'</code>, or no <code>type</code>), and accepts any spacing inside the braces, e.g.&nbsp;<code>{template "content" .}</code>, using the same pattern as the server. Transactional (<code>tx</code>) and <code>campaign_visual</code> templates used to be rejected without the placeholder even though Listmonk accepts them. The <code>ValueError</code> message now says the placeholder is required, not that it must “appear exactly once”, which was never checked</li>
+<li><code>subscriber_by_email()</code> matches case-insensitively and ignores surrounding whitespace. It filters on <code>LOWER(subscribers.email)</code>, the expression Listmonk’s unique email index uses, so <code>create_subscriber('Pat@Example.com')</code> followed by <code>subscriber_by_email('Pat@Example.com')</code> now finds the subscriber instead of returning <code>None</code>. Because the email is lowercased before it is quoted, the SQL <code>query</code> sent to the server changes from <code>subscribers.email='...'</code> to <code>LOWER(subscribers.email)='...'</code></li>
+<li><code>update_list()</code> sends the list’s current tags back when you omit <code>tags</code>. Listmonk’s update query overwrites tags on every call, so an update such as <code>update_list(7, list_name='Course News')</code> used to wipe the list’s tags. This costs one extra <code>GET</code> per update; pass <code>tags=</code> to skip it</li>
+<li>Internal helpers in <code>listmonk.impl</code> were renamed and the request code was consolidated: <code>validate_state()</code> is now <code>require_login()</code> (its <code>url</code> parameter is gone), <code>test_user_pw_on_server()</code> is now <code>server_accepts_credentials()</code>, and <code>_validate_and_parse_json_response()</code>, <code>_fragment_of_subscribers()</code>, and <code>_subscriber_filter()</code> are now <code>parsed_json()</code>, <code>subscriber_page()</code>, and <code>subscriber_filter()</code>. None of these were exported from <code>listmonk</code> or documented, but code that reached into <code>listmonk.impl</code> for them must update. Patching <code>httpx2.get</code>/<code>post</code>/<code>put</code>/<code>delete</code> in tests still works</li>
+</ul>
+</section>
+<section id="fixed" class="level3">
+<h3 class="anchored" data-anchor-id="fixed">Fixed</h3>
+<ul>
+<li><code>campaign_by_id()</code> and <code>template_by_id()</code> return <code>None</code> for an unknown ID. Listmonk answers one with HTTP 400, not an empty <code>200</code>, so they used to raise <code>httpx2.HTTPStatusError</code>, and so did everything that looks the item up first. <code>delete_campaign()</code>, <code>test_campaign()</code>, <code>delete_template()</code>, and <code>set_default_template()</code> now return <code>False</code>, and <code>set_campaign_status()</code> with its <code>start_campaign()</code>, <code>pause_campaign()</code>, and <code>cancel_campaign()</code> wrappers returns <code>None</code>, as documented. Any other 4xx/5xx still raises</li>
+<li><code>update_campaign()</code> no longer raises <code>TypeError: can't compare offset-naive and offset-aware datetimes</code> when <code>send_at</code> has no timezone. A naive <code>send_at</code> is read as local time, the same way <code>create_campaign()</code> already serialized it</li>
+<li><code>Subscriber.model_dump()</code> converts <code>created_at</code> and <code>updated_at</code> to UTC before writing the <code>Z</code> suffix. A server timestamp such as <code>2020-02-10T23:07:16+01:00</code> used to be dumped as <code>2020-02-10T23:07:16Z</code>, an hour off</li>
+<li><code>create_campaign()</code> strips <code>subject</code> before its required check, so a subject of only spaces raises <code>ValueError</code> like an empty one, matching how <code>name</code> is handled</li>
+<li><code>is_healthy()</code> and <code>delete_list()</code> always return a <code>bool</code>, as annotated, instead of passing through whatever JSON value the server put in <code>data</code></li>
+<li><code>add_subscribers_to_lists()</code> catches only <code>httpx2.HTTPStatusError</code> from the response check instead of every <code>Exception</code></li>
+<li>The <code>subscriber_by_uuid()</code> docstring example used an invalid UUID, and <code>list_by_id()</code> listed <code>ValidationError</code> twice under Raises</li>
+</ul>
+</section>
+<section id="documentation" class="level3">
+<h3 class="anchored" data-anchor-id="documentation">Documentation</h3>
+<ul>
+<li>The README, the templates and error-handling guides, and <code>skills/listmonk/SKILL.md</code> describe the campaign-only placeholder rule, and the <code>tx</code> template examples no longer carry a placeholder they do not need</li>
+<li>Tests for a missing campaign or template now fake the HTTP 400 Listmonk really sends, instead of a <code>200</code> with empty <code>data</code> that hid the not-found bug</li>
+<li>The docs site is built with great-docs 0.18.0</li>
+<li><code>update_subscriber()</code> no longer says that “the affected subscriptions are preconfirmed”. It sends Listmonk’s <code>preconfirm_subscriptions</code> flag, which confirms every <code>unconfirmed</code> subscription the subscriber has, even on an update that only changes a name or an attribute, so a pending double opt-in gets confirmed. <code>unsubscribed</code> subscriptions stay unsubscribed. The docstring and the subscribers guide now say so. The same applies to <code>enable_subscriber()</code>, <code>disable_subscriber()</code>, and <code>block_subscriber()</code>, which call it</li>
+<li><code>enable_subscriber()</code> no longer says the subscriber “will receive campaigns”. It changes only the global status, so after a block the subscriber stays unsubscribed from every list. <code>block_subscriber()</code> now explains that a block unsubscribes every list</li>
+<li><code>add_subscribers_to_lists()</code> documents that it also updates subscriptions the subscriber already has, <code>unsubscribed</code> ones included, so <code>status='confirmed'</code> resubscribes someone who had left a list</li>
+</ul>
+<p><strong>Full changelog:</strong> <a href="https://github.com/mikeckennedy/listmonk/compare/v1.0.35...v1.0.36">https://github.com/mikeckennedy/listmonk/compare/v1.0.35…v1.0.36</a></p>
+</section>
+</section>
 <section id="v1.0.35" class="level1 changelog-version">
 <h1 class="changelog-version">v1.0.35</h1>
 <p><em>2026-12-15</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v1.0.35">GitHub</a></p>
 <p>listmonk 1.0. The client now covers the Listmonk work most apps need (subscribers, lists, campaigns, templates, media, and transactional email), ships type information, and is tested end to end against an in-memory fake of the Listmonk API. This release makes no code changes from 0.8.34: it marks the public API as stable.</p>
-<section id="changed" class="level3">
-<h3 class="anchored" data-anchor-id="changed">Changed</h3>
+<section id="changed-1" class="level3">
+<h3 class="anchored" data-anchor-id="changed-1">Changed</h3>
 <ul>
 <li>The public API is stable: the functions exported from <code>listmonk</code>, the models in <code>listmonk.models</code>, and the exceptions in <code>listmonk.errors</code>. From here on, a breaking change bumps the major version, a new feature or behavior change bumps the minor version, and the last number keeps counting releases, so this one is 1.0.35 rather than 1.0.0</li>
 </ul>
@@ -223,22 +267,22 @@ ul.task-list li input[type="checkbox"] {
 <section id="v0.8.34" class="level1 changelog-version">
 <h1 class="changelog-version">v0.8.34</h1>
 <p><em>2026-12-15</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v0.8.34">GitHub</a></p>
-<section id="added" class="level3">
-<h3 class="anchored" data-anchor-id="added">Added</h3>
+<section id="added-1" class="level3">
+<h3 class="anchored" data-anchor-id="added-1">Added</h3>
 <ul>
 <li><code>template_by_name(name)</code> returns the template with exactly that name (case-sensitive; surrounding whitespace is stripped from the argument only), or <code>None</code>. Listmonk has no server-side template filter, so it matches over <code>templates()</code>. When several templates share the name it raises <code>listmonk.errors.ValidationError</code> listing their IDs rather than guessing, and an empty name raises <code>ValueError</code></li>
 <li><code>campaign_admin_url(campaign_id)</code> returns the link to a campaign in the Listmonk admin UI, e.g.&nbsp;<code>https://listmonk.example.com/admin/campaigns/183</code>. It makes no network call and needs only <code>set_url_base()</code>, not a login. A <code>campaign_id</code> that is not a positive <code>int</code> (including <code>bool</code>) raises <code>ValueError</code></li>
 <li><code>urls.admin_campaign</code> (<code>/admin/campaigns/{campaign_id}</code>)</li>
 </ul>
 </section>
-<section id="changed-1" class="level3">
-<h3 class="anchored" data-anchor-id="changed-1">Changed</h3>
+<section id="changed-2" class="level3">
+<h3 class="anchored" data-anchor-id="changed-2">Changed</h3>
 <ul>
 <li><code>campaigns()</code> takes keyword-only server-side filters after <code>timeout_config</code>: <code>query</code> (Listmonk’s full-text and substring search over name and subject, not an exact match), <code>statuses</code> (an iterable of <code>CampaignStatuses</code>), <code>tags</code> (an iterable of strings), and <code>include_body=False</code> to leave campaign bodies out of the response. Values are URL-encoded with repeated <code>status</code>/<code>tags</code> parameters. With no new arguments the request is unchanged (<code>?page=1&amp;per_page=1000000</code>), so existing calls, including a positional <code>campaigns(timeout)</code>, behave as before. Passing a single string for <code>statuses</code> or <code>tags</code> raises <code>TypeError</code> instead of sending one character per value</li>
 </ul>
 </section>
-<section id="documentation" class="level3">
-<h3 class="anchored" data-anchor-id="documentation">Documentation</h3>
+<section id="documentation-1" class="level3">
+<h3 class="anchored" data-anchor-id="documentation-1">Documentation</h3>
 <ul>
 <li>The campaigns guide has new “Finding campaigns” and “Linking to the admin” sections covering the <code>campaigns()</code> filters, the exact-name recipe, and <code>campaign_admin_url()</code>; the templates guide, the error-handling table, and <code>skills/listmonk/SKILL.md</code> cover <code>template_by_name()</code></li>
 <li>A test now pins that <code>update_campaign()</code> sends the campaign’s <code>content_type</code> and <code>template_id</code> back, so an update cannot reset a markdown campaign to richtext or to the default template</li>
@@ -249,8 +293,8 @@ ul.task-list li input[type="checkbox"] {
 <section id="v0.7.33" class="level1 changelog-version">
 <h1 class="changelog-version">v0.7.33</h1>
 <p><em>2026-11-07</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v0.7.33">GitHub</a></p>
-<section id="changed-2" class="level3">
-<h3 class="anchored" data-anchor-id="changed-2">Changed</h3>
+<section id="changed-3" class="level3">
+<h3 class="anchored" data-anchor-id="changed-3">Changed</h3>
 <ul>
 <li><code>update_subscriber()</code> keeps the subscriber’s current status unless you pass <code>status=</code>. It used to default to <code>enabled</code>, so passing back a disabled or blocklisted subscriber to change their name quietly put them back on the mailing lists. <code>enable_subscriber()</code>, <code>disable_subscriber()</code>, and <code>block_subscriber()</code> pass their status explicitly and behave as before. If you relied on the implicit re-enable, pass <code>status=SubscriberStatuses.enabled</code></li>
 <li><code>subscriber_by_id()</code> now calls Listmonk’s direct <code>GET /api/subscribers/{id}</code> endpoint instead of a SQL <code>query=</code> filter, so it no longer needs the <code>subscribers:sql_query</code> permission. Listmonk answers an unknown ID with HTTP 400, which the function still reports as <code>None</code>; any other 4xx/5xx raises <code>httpx2.HTTPStatusError</code> as before</li>
@@ -258,8 +302,8 @@ ul.task-list li input[type="checkbox"] {
 <li><code>list_by_id()</code> raises <code>listmonk.errors.ValidationError</code> instead of a bare <code>Exception</code> when the server’s result set does not contain the requested list (the listmonk#2117 workaround path). <code>ValidationError</code> subclasses <code>Exception</code>, so existing <code>except Exception</code> handlers still catch it</li>
 </ul>
 </section>
-<section id="fixed" class="level3">
-<h3 class="anchored" data-anchor-id="fixed">Fixed</h3>
+<section id="fixed-1" class="level3">
+<h3 class="anchored" data-anchor-id="fixed-1">Fixed</h3>
 <ul>
 <li><code>subscriber_by_email()</code> and <code>subscriber_by_uuid()</code> now send the lookup value as a quoted SQL literal with embedded quotes escaped, and URL-encode the whole filter. Listmonk runs the <code>query</code> parameter as a raw SQL expression, so an attacker-controlled address such as <code>x' OR true --</code> used to match the first subscriber on the server instead of nobody, and <code>delete_subscriber(email)</code> would then have deleted that subscriber</li>
 <li><code>send_transactional_email()</code> reads attachment bytes up front instead of handing open file objects to httpx2, which were never closed</li>
@@ -269,8 +313,8 @@ ul.task-list li input[type="checkbox"] {
 <li><code>scripts/build_docs.py</code> refuses to mirror a site that is missing <code>llms.txt</code>, <code>llms-full.txt</code>, <code>skill.md</code>, the <code>.well-known/agent-skills</code> files, <code>robots.txt</code>, or <code>sitemap.xml</code>, since Great Docs reports success even when it skips them</li>
 </ul>
 </section>
-<section id="documentation-1" class="level3">
-<h3 class="anchored" data-anchor-id="documentation-1">Documentation</h3>
+<section id="documentation-2" class="level3">
+<h3 class="anchored" data-anchor-id="documentation-2">Documentation</h3>
 <ul>
 <li>New user guide at https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html, ten pages in sidebar order: getting started, errors and troubleshooting, subscribers, lists and segmentation, transactional email, campaigns, templates, recipes (signup form, unsubscribe link, receipt with PDF, password reset, user sync, newsletter, health check), testing your integration, and how it works. Every page is folded into <code>llms-full.txt</code></li>
 <li>The README usage section is now a guided tour that follows one subscriber from signup to deletion, with every code sample unchanged</li>
@@ -288,8 +332,8 @@ ul.task-list li input[type="checkbox"] {
 <p><em>2026-10-18</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v0.6.32">GitHub</a></p>
 <section id="section" class="level2">
 <h2 class="anchored" data-anchor-id="section">[0.6.32] - 2026-10-17</h2>
-<section id="added-1" class="level3">
-<h3 class="anchored" data-anchor-id="added-1">Added</h3>
+<section id="added-2" class="level3">
+<h3 class="anchored" data-anchor-id="added-2">Added</h3>
 <ul>
 <li><code>subscriber_mode</code> support in <code>send_transactional_email()</code>: pass <code>'external'</code> to email people who are not subscribers (no more creating a temporary subscriber, sending, then deleting it) or <code>'fallback'</code> to look the recipient up but send anyway if they aren’t found. The field is omitted when unset, so requests to older servers are unchanged. In these modes only <code>{ .Subscriber.Email }</code> is populated, so pass anything else the template needs via <code>template_data</code> and read it as <code>{ .Tx.Data.* }</code>. Thank you <a href="https://github.com/waza-ari"><span class="citation" data-cites="waza-ari">@waza-ari</span></a></li>
 <li><code>send_transactional_email()</code> now takes a list of addresses as its first argument to reach several recipients in one call, e.g.&nbsp;<code>send_transactional_email(['a@x.com', 'b@x.com'], template_id=3)</code>. A single string still maps to the server’s <code>subscriber_email</code> field and a list to <code>subscriber_emails</code>, so the two fields the API rejects together cannot both be sent. Thank you <a href="https://github.com/waza-ari"><span class="citation" data-cites="waza-ari">@waza-ari</span></a></li>
@@ -302,14 +346,14 @@ ul.task-list li input[type="checkbox"] {
 <p><em>2026-07-31</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v0.5.31">GitHub</a></p>
 <section id="section-1" class="level2">
 <h2 class="anchored" data-anchor-id="section-1">[0.5.31] - 2026-07-31</h2>
-<section id="added-2" class="level3">
-<h3 class="anchored" data-anchor-id="added-2">Added</h3>
+<section id="added-3" class="level3">
+<h3 class="anchored" data-anchor-id="added-3">Added</h3>
 <ul>
 <li>Type checking with <a href="https://github.com/astral-sh/ty">ty</a> as the authoritative checker: a <code>ty.toml</code> config, a <code>ty</code> dev dependency, and <code>tests/test_type_check.py</code>, which fails the suite on any diagnostic (and skips when ty isn’t installed). The tree is at zero diagnostics, checked against Python 3.10 — the floor of the supported range — so nothing newer than 3.10 slips into the public API</li>
 </ul>
 </section>
-<section id="fixed-1" class="level3">
-<h3 class="anchored" data-anchor-id="fixed-1">Fixed</h3>
+<section id="fixed-2" class="level3">
+<h3 class="anchored" data-anchor-id="fixed-2">Fixed</h3>
 <ul>
 <li>Fixed the type errors and removed the 13 stale <code># type: ignore</code> comments that <code>ty check</code> reported. Two were real latent crashes in <code>example_client/client.py</code>, which used a subscriber and its UUID without checking either for <code>None</code>; the example now guards once, up front, instead of suppressing the warnings</li>
 </ul>
@@ -321,8 +365,8 @@ ul.task-list li input[type="checkbox"] {
 <p><em>2026-06-10</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v0.4.2">GitHub</a></p>
 <section id="section-2" class="level2">
 <h2 class="anchored" data-anchor-id="section-2">[0.4.2] - 2026-06-09</h2>
-<section id="added-3" class="level3">
-<h3 class="anchored" data-anchor-id="added-3">Added</h3>
+<section id="added-4" class="level3">
+<h3 class="anchored" data-anchor-id="added-4">Added</h3>
 <ul>
 <li>Add media upload and campaign attachment support: new <code>upload_media()</code> function and <code>Media</code> model, plus a <code>media_ids</code> parameter on <code>create_campaign()</code> and <code>update_campaign()</code>. Updates preserve a campaign’s existing attachments unless <code>media_ids</code> is passed explicitly. (fixes <a href="https://github.com/mikeckennedy/listmonk/issues/16">#16</a>)</li>
 <li>Documentation site at https://mkennedy.codes/docs/listmonk/ generated from the docstrings with Great Docs</li>
@@ -330,8 +374,8 @@ ul.task-list li input[type="checkbox"] {
 <li><code>create_list()</code>, <code>update_list()</code>, and <code>delete_list()</code> now accept the optional <code>timeout_config</code> parameter like every other network call (<code>delete_list()</code> previously hardcoded a 30-second timeout; all three now default to 10 seconds)</li>
 </ul>
 </section>
-<section id="changed-3" class="level3">
-<h3 class="anchored" data-anchor-id="changed-3">Changed</h3>
+<section id="changed-4" class="level3">
+<h3 class="anchored" data-anchor-id="changed-4">Changed</h3>
 <ul>
 <li>Import <code>httpx2</code> directly instead of aliasing it as <code>httpx</code>, so signatures, docstrings, and the docs site all show <code>httpx2.Timeout</code> / <code>httpx2.HTTPStatusError</code> — the names users actually import</li>
 <li>Tighten public signatures to match documented behavior: required parameters are no longer <code>Optional</code> (<code>create_campaign(name, subject)</code>, <code>create_template(name, body)</code>, <code>delete_campaign(campaign_id)</code>, <code>delete_template(template_id)</code>, <code>set_default_template(template_id)</code>, <code>confirm_optin(...)</code>), and functions that can never return <code>None</code> no longer claim <code>Optional</code> returns (<code>list_by_id</code>, <code>campaign_preview_by_id</code>, <code>template_preview_by_id</code>, <code>create_campaign</code>, <code>create_template</code>, <code>create_list</code>, <code>update_list</code>)</li>
@@ -339,8 +383,8 @@ ul.task-list li input[type="checkbox"] {
 <li>Accuracy pass over docstrings, the README, and the example client (corrected TLS/certifi guidance, README samples that would not run as written, stale claims about unimplemented list/template APIs)</li>
 </ul>
 </section>
-<section id="fixed-2" class="level3">
-<h3 class="anchored" data-anchor-id="fixed-2">Fixed</h3>
+<section id="fixed-3" class="level3">
+<h3 class="anchored" data-anchor-id="fixed-3">Fixed</h3>
 <ul>
 <li>Fix <code>update_list()</code> sending the list type as <code>list_type</code> instead of <code>type</code>, so changing a list’s type now actually takes effect</li>
 <li>Fix <code>Subscriber.model_dump()</code> crashing on server-populated subscribers (list-membership dicts and a <code>None</code> <code>updated_at</code> now serialize cleanly)</li>
@@ -355,8 +399,8 @@ ul.task-list li input[type="checkbox"] {
 <p><em>2026-06-03</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v0.4.1">GitHub</a></p>
 <section id="section-3" class="level2">
 <h2 class="anchored" data-anchor-id="section-3">[0.4.1] - 2026-06-03</h2>
-<section id="changed-4" class="level3">
-<h3 class="anchored" data-anchor-id="changed-4">Changed</h3>
+<section id="changed-5" class="level3">
+<h3 class="anchored" data-anchor-id="changed-5">Changed</h3>
 <ul>
 <li>Migrate the HTTP backend from <code>httpx</code> to <a href="https://github.com/pydantic/httpx2"><code>httpx2</code></a>, the Pydantic-maintained fork, after the original <code>httpx</code> project paused releases and locked down its issue tracker. <code>httpx2</code> is imported internally as <code>httpx</code>, so the public API and all call sites are unchanged.</li>
 <li>TLS certificates are now validated against the operating system trust store (via <code>truststore</code>, the <code>httpx2</code> default) instead of the bundled <code>certifi</code> CA list. If you self-host Listmonk behind a custom or corporate CA, install that CA in your OS trust store or set <code>SSL_CERT_FILE</code> / <code>SSL_CERT_DIR</code>. See the new SSL entry in the README F.A.Q.</li>
@@ -370,8 +414,8 @@ ul.task-list li input[type="checkbox"] {
 <p><em>2026-04-08</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v0.4.0">GitHub</a></p>
 <section id="section-4" class="level2">
 <h2 class="anchored" data-anchor-id="section-4">[0.4.0] - 2026-04-08</h2>
-<section id="added-4" class="level3">
-<h3 class="anchored" data-anchor-id="added-4">Added</h3>
+<section id="added-5" class="level3">
+<h3 class="anchored" data-anchor-id="added-5">Added</h3>
 <ul>
 <li>Add <code>altbody</code> support to <code>send_transactional_email()</code> for multipart HTML transactional emails. Thank you <a href="https://github.com/neilime"><span class="citation" data-cites="neilime">@neilime</span></a></li>
 </ul>
@@ -383,8 +427,8 @@ ul.task-list li input[type="checkbox"] {
 <p><em>2026-04-04</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v0.3.13">GitHub</a></p>
 <section id="section-5" class="level2">
 <h2 class="anchored" data-anchor-id="section-5">[0.3.13] - 2026-04-03</h2>
-<section id="fixed-3" class="level3">
-<h3 class="anchored" data-anchor-id="fixed-3">Fixed</h3>
+<section id="fixed-4" class="level3">
+<h3 class="anchored" data-anchor-id="fixed-4">Fixed</h3>
 <ul>
 <li>Fix <code>confirm_optin()</code> returning <code>False</code> on non-English Listmonk instances by using HTTP status codes instead of hardcoded English response strings (fixes <a href="https://github.com/mikeckennedy/listmonk/issues/23">#23</a>)</li>
 </ul>
@@ -402,8 +446,8 @@ ul.task-list li input[type="checkbox"] {
 <p><em>2026-04-04</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v0.3.11">GitHub</a></p>
 <section id="section-6" class="level2">
 <h2 class="anchored" data-anchor-id="section-6">[0.3.11] - 2026-04-03</h2>
-<section id="fixed-4" class="level3">
-<h3 class="anchored" data-anchor-id="fixed-4">Fixed</h3>
+<section id="fixed-5" class="level3">
+<h3 class="anchored" data-anchor-id="fixed-5">Fixed</h3>
 <ul>
 <li>Fix campaign creation failing with listmonk server 6.0.0 - <code>headers</code> field now correctly uses a list of dictionaries instead of a plain dictionary (PR <a href="https://github.com/mikeckennedy/listmonk/issues/28">#28</a>)</li>
 </ul>
@@ -415,8 +459,8 @@ ul.task-list li input[type="checkbox"] {
 <p><em>2026-01-28</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v0.3.10">GitHub</a></p>
 <section id="section-7" class="level2">
 <h2 class="anchored" data-anchor-id="section-7">[0.3.10] - 2026-01-28</h2>
-<section id="added-5" class="level3">
-<h3 class="anchored" data-anchor-id="added-5">Added</h3>
+<section id="added-6" class="level3">
+<h3 class="anchored" data-anchor-id="added-6">Added</h3>
 <ul>
 <li>Add <code>update_list</code> function (thanks <a href="https://github.com/ChrisH861"><span class="citation" data-cites="ChrisH861">@ChrisH861</span></a>, PR <a href="https://github.com/mikeckennedy/listmonk/issues/27">#27</a>)</li>
 </ul>
@@ -428,14 +472,14 @@ ul.task-list li input[type="checkbox"] {
 <p><em>2026-01-06</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v0.3.9">GitHub</a></p>
 <section id="section-8" class="level2">
 <h2 class="anchored" data-anchor-id="section-8">[0.3.9] - 2026-01-05</h2>
-<section id="added-6" class="level3">
-<h3 class="anchored" data-anchor-id="added-6">Added</h3>
+<section id="added-7" class="level3">
+<h3 class="anchored" data-anchor-id="added-7">Added</h3>
 <ul>
 <li>Add add_subscribers_to_lists function (thanks <a href="https://github.com/MochaSteve256"><span class="citation" data-cites="MochaSteve256">@MochaSteve256</span></a>)</li>
 </ul>
 </section>
-<section id="changed-5" class="level3">
-<h3 class="anchored" data-anchor-id="changed-5">Changed</h3>
+<section id="changed-6" class="level3">
+<h3 class="anchored" data-anchor-id="changed-6">Changed</h3>
 <ul>
 <li>Loosen some of the types to allow more flexible usage (avoid type errors when DTOs/ViewModels/etc have VALUE|None typing but are known to be in a good state)</li>
 <li>Refactor client implementation to improve organization and maintainability</li>
@@ -446,8 +490,8 @@ ul.task-list li input[type="checkbox"] {
 <section id="v0.3.8" class="level1 changelog-version">
 <h1 class="changelog-version">v0.3.8</h1>
 <p><em>2025-10-22</em> · <a href="https://github.com/mikeckennedy/listmonk/releases/tag/v0.3.8">GitHub</a></p>
-<section id="added-7" class="level3">
-<h3 class="anchored" data-anchor-id="added-7">Added</h3>
+<section id="added-8" class="level3">
+<h3 class="anchored" data-anchor-id="added-8">Added</h3>
 <ul>
 <li>Support for subject parameter in transactional templates (PR <a href="https://github.com/mikeckennedy/listmonk/issues/24">#24</a>)</li>
 <li>FAQ section to README.md (PR <a href="https://github.com/mikeckennedy/listmonk/issues/22">#22</a>)</li>
@@ -457,8 +501,8 @@ ul.task-list li input[type="checkbox"] {
 <li>Ruff formatting configuration</li>
 </ul>
 </section>
-<section id="changed-6" class="level3">
-<h3 class="anchored" data-anchor-id="changed-6">Changed</h3>
+<section id="changed-7" class="level3">
+<h3 class="anchored" data-anchor-id="changed-7">Changed</h3>
 <ul>
 <li>Extensive type annotation improvements for better IDE support (PyLance/VS Code)</li>
 <li>HTTP response validation and parsing refactored for better error handling</li>
@@ -467,8 +511,8 @@ ul.task-list li input[type="checkbox"] {
 <li>Documentation improvements in README.md</li>
 </ul>
 </section>
-<section id="fixed-5" class="level3">
-<h3 class="anchored" data-anchor-id="fixed-5">Fixed</h3>
+<section id="fixed-6" class="level3">
+<h3 class="anchored" data-anchor-id="fixed-6">Fixed</h3>
 <ul>
 <li>Custom exception renamed from <code>FileNotFoundError</code> to <code>ListmonkFileNotFoundError</code> to avoid builtin conflict</li>
 <li>Non-string to string types in <code>__all__</code> exports</li>

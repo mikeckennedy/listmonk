@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Set a subscriber’s status to enabled so they will receive campaigns.">
+<meta name="description" content="Set a subscriber’s global status to enabled.">
 
 <title>enable_subscriber() | Listmonk</title>
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Listmonk", "description": "Listmonk Email API Client for Python", "codeRepository": "https://github.com/mikeckennedy/listmonk", "license": "https://opensource.org/licenses/MIT", "url": "https://mkennedy.codes/docs/listmonk", "documentation": "https://mkennedy.codes/docs/listmonk", "programmingLanguage": {"@type": "ComputerLanguage", "name": "Python"}}, {"@context": "https://schema.org", "@type": "WebPage", "name": "enable_subscriber - Listmonk", "isPartOf": {"@type": "WebSite", "name": "Listmonk"}, "url": "https://mkennedy.codes/docs/listmonk/reference/enable_subscriber.html"}]</script>
@@ -132,10 +132,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="enable_subscriber() | Listmonk">
-<meta property="og:description" content="Set a subscriber’s status to enabled so they will receive campaigns.">
+<meta property="og:description" content="Set a subscriber’s global status to enabled.">
 <meta property="og:site_name" content="Listmonk">
 <meta name="twitter:title" content="enable_subscriber() | Listmonk">
-<meta name="twitter:description" content="Set a subscriber’s status to enabled so they will receive campaigns.">
+<meta name="twitter:description" content="Set a subscriber’s global status to enabled.">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -147,7 +147,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">Listmonk <span class="version-badge" title="Released 2026-12-15">v1.0.35</span></span>
+    <span class="navbar-title">Listmonk <span class="version-badge" title="Released 2026-12-16">v1.0.36</span></span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -247,11 +247,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 </div>
 <div class="doc-subject">
-<p>Set a subscriber’s status to enabled so they will receive campaigns.</p>
+<p>Set a subscriber’s global status to enabled.</p>
 </div>
 <div class="doc-usage-source">
 <p>Usage</p>
-<p><a href="https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L869-L896" target="_blank" rel="noopener">Source</a></p>
+<p><a href="https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L880-L910" target="_blank" rel="noopener">Source</a></p>
 </div>
 <div class="doc-signature doc-function">
 <div class="sourceCode" id="cb1"><pre class="sourceCode pythonsignature"><code class="sourceCode pythonsignature"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">enable_subscriber</span>(</span>
@@ -260,7 +260,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 </div>
 <div class="doc-text">
-<p>This is a convenience wrapper around update_subscriber that changes only the status.</p>
+<p>This is a convenience wrapper around update_subscriber that changes only the status. It does not resubscribe anyone: each list subscription keeps its own state. After block_subscriber() every subscription is <code>unsubscribed</code>, so an enabled subscriber still receives nothing from those lists. Use unblock_subscriber() to enable the subscriber and confirm their lists in one call.</p>
 </div>
 <section id="parameters" class="level2 doc-parameters">
 <h2 class="doc-parameters anchored" data-anchor-id="parameters">Parameters</h2>

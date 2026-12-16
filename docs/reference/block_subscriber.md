@@ -4,7 +4,7 @@ Add a subscriber to the blocklist, effectively unsubscribing them so they will n
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L904-L932)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L918-L948)
 
 ``` python
 block_subscriber(
@@ -13,7 +13,7 @@ block_subscriber(
 )
 ```
 
-This is a convenience wrapper around update_subscriber that sets the status to SubscriberStatuses.blocklisted. Use delete_subscriber instead if you want to remove the subscriber record entirely.
+This is a convenience wrapper around update_subscriber that sets the status to SubscriberStatuses.blocklisted. Listmonk also marks every one of the subscriber's list subscriptions `unsubscribed`, so reversing a block takes more than enable_subscriber(); use unblock_subscriber(). Use delete_subscriber instead if you want to remove the subscriber record entirely.
 
 ## Parameters
 

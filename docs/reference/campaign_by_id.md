@@ -4,7 +4,7 @@ Get the full details of a campaign with the given ID.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1335-L1370)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1408-L1443)
 
 ``` python
 campaign_by_id(

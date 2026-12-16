@@ -112,7 +112,7 @@ ul.task-list li input[type="checkbox"] {
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">Listmonk <span class="version-badge" title="Released 2026-12-15">v1.0.35</span></span>
+    <span class="navbar-title">Listmonk <span class="version-badge" title="Released 2026-12-16">v1.0.36</span></span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -308,7 +308,7 @@ ul.task-list li input[type="checkbox"] {
 </dd>
 <dt><a href="../reference/enable_subscriber.html#listmonk.enable_subscriber" class="doc-function doc-label doc-label-function">enable_subscriber()</a></dt>
 <dd>
-<p>Set a subscriber’s status to enabled so they will receive campaigns.</p>
+<p>Set a subscriber’s global status to enabled.</p>
 </dd>
 <dt><a href="../reference/disable_subscriber.html#listmonk.disable_subscriber" class="doc-function doc-label doc-label-function">disable_subscriber()</a></dt>
 <dd>
@@ -317,6 +317,10 @@ ul.task-list li input[type="checkbox"] {
 <dt><a href="../reference/block_subscriber.html#listmonk.block_subscriber" class="doc-function doc-label doc-label-function">block_subscriber()</a></dt>
 <dd>
 <p>Add a subscriber to the blocklist, effectively unsubscribing them so they will not receive any mail.</p>
+</dd>
+<dt><a href="../reference/unblock_subscriber.html#listmonk.unblock_subscriber" class="doc-function doc-label doc-label-function">unblock_subscriber()</a></dt>
+<dd>
+<p>Reverse block_subscriber(): enable the subscriber and confirm their list subscriptions.</p>
 </dd>
 <dt><a href="../reference/confirm_optin.html#listmonk.confirm_optin" class="doc-function doc-label doc-label-function">confirm_optin()</a></dt>
 <dd>

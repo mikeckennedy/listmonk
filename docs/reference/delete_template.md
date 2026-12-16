@@ -4,7 +4,7 @@ Permanently delete a template from the Listmonk instance.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2131-L2167)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2204-L2240)
 
 ``` python
 delete_template(

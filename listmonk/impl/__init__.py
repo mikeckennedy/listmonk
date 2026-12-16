@@ -698,6 +698,9 @@ def add_subscribers_to_lists(
     """
     Add a number of subscribers to a number of lists in a single bulk operation.
 
+    Subscribers already on a target list have that subscription set to ``status`` as well, including ones
+    that are ``unsubscribed``. So ``status='confirmed'`` resubscribes someone who had left a list.
+
     Args:
         subscriber_ids: An iterable of subscriber IDs to add. Duplicates are de-duplicated.
         list_ids: An iterable of target list IDs to subscribe them to. Duplicates are de-duplicated.
@@ -761,11 +764,19 @@ def update_subscriber(
     Update many aspects of a subscriber: email and name, custom attribute data, list membership, and status.
 
     Final list membership is computed from the subscriber's existing lists minus ``remove_from_lists`` plus
-    ``add_to_lists``, and the affected subscriptions are preconfirmed. The subscriber keeps whatever global
-    status they already have unless you pass ``status``; a disabled or blocklisted subscriber stays that way
-    after a name or attribute change. You can enable, disable, or block a subscriber here, but if that is all
-    you want to do there are dedicated, simpler functions (enable_subscriber, disable_subscriber,
-    block_subscriber).
+    ``add_to_lists``. The subscriber keeps whatever global status they already have unless you pass ``status``;
+    a disabled or blocklisted subscriber stays that way after a name or attribute change. You can enable,
+    disable, or block a subscriber here, but if that is all you want to do there are dedicated, simpler
+    functions (enable_subscriber, disable_subscriber, block_subscriber, unblock_subscriber).
+
+    The update is sent with Listmonk's ``preconfirm_subscriptions`` set, which has two effects worth knowing:
+
+    - Every ``unconfirmed`` subscription the subscriber has becomes ``confirmed``, even on an update that only
+      changes a name or an attribute. A pending double opt-in is confirmed without the subscriber clicking
+      the link.
+    - ``unsubscribed`` subscriptions stay unsubscribed, including on lists passed in ``add_to_lists`` that the
+      subscriber had left. To resubscribe someone, use add_subscribers_to_lists() with
+      ``status='confirmed'``, or unblock_subscriber() after a block.
 
     Args:
         subscriber: The full subscriber object to update, with the changed fields already set. Must have a valid id.
@@ -870,9 +881,12 @@ def enable_subscriber(
     subscriber: models.Subscriber, timeout_config: Optional[httpx2.Timeout] = None
 ) -> Optional[models.Subscriber]:
     """
-    Set a subscriber's status to enabled so they will receive campaigns.
+    Set a subscriber's global status to enabled.
 
-    This is a convenience wrapper around update_subscriber that changes only the status.
+    This is a convenience wrapper around update_subscriber that changes only the status. It does not
+    resubscribe anyone: each list subscription keeps its own state. After block_subscriber() every subscription
+    is ``unsubscribed``, so an enabled subscriber still receives nothing from those lists. Use
+    unblock_subscriber() to enable the subscriber and confirm their lists in one call.
 
     Args:
         subscriber: The subscriber to enable. Must have a valid id.
@@ -908,7 +922,9 @@ def block_subscriber(
     Add a subscriber to the blocklist, effectively unsubscribing them so they will not receive any mail.
 
     This is a convenience wrapper around update_subscriber that sets the status to SubscriberStatuses.blocklisted.
-    Use delete_subscriber instead if you want to remove the subscriber record entirely.
+    Listmonk also marks every one of the subscriber's list subscriptions ``unsubscribed``, so reversing a block
+    takes more than enable_subscriber(); use unblock_subscriber(). Use delete_subscriber instead if you want to
+    remove the subscriber record entirely.
 
     Args:
         subscriber: The subscriber to block/unsubscribe. Must have a valid id.
@@ -930,6 +946,63 @@ def block_subscriber(
         'blocklisted'
     """
     return update_subscriber(subscriber, status=SubscriberStatuses.blocklisted, timeout_config=timeout_config)
+
+
+# endregion
+
+# region def unblock_subscriber(subscriber: models.Subscriber, list_ids: Optional[typing.Iterable[int]] = None, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]  # noqa: E501
+
+
+def unblock_subscriber(
+    subscriber: models.Subscriber,
+    list_ids: Optional[typing.Iterable[int]] = None,
+    timeout_config: Optional[httpx2.Timeout] = None,
+) -> Optional[models.Subscriber]:
+    """
+    Reverse block_subscriber(): enable the subscriber and confirm their list subscriptions.
+
+    Blocking a subscriber marks every one of their subscriptions ``unsubscribed``, and enable_subscriber() alone
+    leaves them that way, so the subscriber would be enabled but receive nothing. This sets the status to
+    enabled and then confirms the subscriber on ``list_ids`` with add_subscribers_to_lists(), which
+    resubscribes them on lists they had left and subscribes them to any they were not on.
+
+    Args:
+        subscriber: The subscriber to unblock. Must have a valid id.
+        list_ids: The list IDs to confirm the subscriber on. Defaults to None, which means every list on
+            ``subscriber.lists``; pass an empty iterable to only change the status.
+        timeout_config: Optional per-request timeout; defaults to 10 seconds.
+
+    Returns:
+        The refreshed subscriber object from the server, or None if the subscriber can no longer be found.
+        Check each entry's ``subscription_status`` in ``lists`` to confirm the result: if the list update is
+        refused, the subscriber is still enabled but those subscriptions are unchanged.
+
+    Raises:
+        ValueError: If subscriber is None or has no id.
+        OperationNotAllowedError: If the base URL is not set or you are not logged in.
+        httpx2.HTTPStatusError: If the status update is refused with a 4xx or 5xx status.
+        ValidationError: If the follow-up fetch returns an empty or invalid JSON response.
+
+    Examples:
+        >>> import listmonk
+        >>> sub = listmonk.subscriber_by_id(201)
+        >>> sub = listmonk.unblock_subscriber(sub)
+        >>> sub.status, {lst['subscription_status'] for lst in sub.lists}
+        ('enabled', {'confirmed'})
+    """
+    if subscriber is None or not subscriber.id:
+        raise ValueError('Subscriber is required')
+
+    target_lists = set(list_ids) if list_ids is not None else {int(lst['id']) for lst in subscriber.lists}
+
+    enabled = update_subscriber(subscriber, status=SubscriberStatuses.enabled, timeout_config=timeout_config)
+    if enabled is None:
+        return None
+
+    if target_lists:
+        add_subscribers_to_lists([subscriber.id], target_lists, timeout_config, status='confirmed')
+
+    return subscriber_by_id(subscriber.id, timeout_config)
 
 
 # endregion

@@ -4,7 +4,7 @@ Retrieve a single template by its numeric ID.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1996-L2031)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2069-L2104)
 
 ``` python
 template_by_id(

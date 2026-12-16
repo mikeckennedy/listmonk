@@ -66,13 +66,16 @@ Update many aspects of a subscriber: email and name, custom attribute data, list
 Add a number of subscribers to a number of lists in a single bulk operation.
 
 [enable_subscriber()](enable_subscriber.md#listmonk.enable_subscriber)  
-Set a subscriber's status to enabled so they will receive campaigns.
+Set a subscriber's global status to enabled.
 
 [disable_subscriber()](disable_subscriber.md#listmonk.disable_subscriber)  
 Set a subscriber's status to disabled, pausing their subscription so they will not receive campaigns.
 
 [block_subscriber()](block_subscriber.md#listmonk.block_subscriber)  
 Add a subscriber to the blocklist, effectively unsubscribing them so they will not receive any mail.
+
+[unblock_subscriber()](unblock_subscriber.md#listmonk.unblock_subscriber)  
+Reverse block_subscriber(): enable the subscriber and confirm their list subscriptions.
 
 [confirm_optin()](confirm_optin.md#listmonk.confirm_optin)  
 Confirm a subscriber's opt-in to a list via the API.

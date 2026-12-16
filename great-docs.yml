@@ -117,6 +117,7 @@ reference:
         - enable_subscriber
         - disable_subscriber
         - block_subscriber
+        - unblock_subscriber
         - confirm_optin
         - delete_subscriber
 

@@ -1,5 +1,5 @@
 {
-  "key": "1138a73659cca8eede049a5c5c2c6a2fb4eba2aa22f73bb29fcac48463617a47",
+  "key": "75a40317e363829748b29480ab963ace4fd5b14cbf335b7d0ce55beb5bd495a8",
   "sections": [
     {
       "title": "Configuration & Authentication",
@@ -37,6 +37,7 @@
         "enable_subscriber",
         "disable_subscriber",
         "block_subscriber",
+        "unblock_subscriber",
         "confirm_optin",
         "delete_subscriber"
       ]

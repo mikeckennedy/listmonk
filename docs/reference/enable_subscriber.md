@@ -1,10 +1,10 @@
 # enable_subscriber()
 
-Set a subscriber's status to enabled so they will receive campaigns.
+Set a subscriber's global status to enabled.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L869-L896)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L880-L910)
 
 ``` python
 enable_subscriber(
@@ -13,7 +13,7 @@ enable_subscriber(
 )
 ```
 
-This is a convenience wrapper around update_subscriber that changes only the status.
+This is a convenience wrapper around update_subscriber that changes only the status. It does not resubscribe anyone: each list subscription keeps its own state. After block_subscriber() every subscription is `unsubscribed`, so an enabled subscriber still receives nothing from those lists. Use unblock_subscriber() to enable the subscriber and confirm their lists in one call.
 
 ## Parameters
 

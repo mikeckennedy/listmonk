@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.36] - 2026-12-15
 
+### Added
+* `unblock_subscriber(subscriber, list_ids=None)` reverses `block_subscriber()`. Blocking marks every one of the subscriber's list subscriptions `unsubscribed`, and `enable_subscriber()` alone leaves them that way, so the subscriber came back enabled but received nothing. `unblock_subscriber()` sets the status to `enabled`, then confirms the subscriber on `list_ids` (default: the lists on the subscriber object) with `add_subscribers_to_lists(..., status='confirmed')`, and returns the refreshed subscriber. Pass `list_ids=[]` to change only the status
+
 ### Changed
 * `create_template()` checks for the `{{ template "content" . }}` placeholder only in campaign templates (`type='campaign'`, or no `type`), and accepts any spacing inside the braces, e.g. `{{template "content" .}}`, using the same pattern as the server. Transactional (`tx`) and `campaign_visual` templates used to be rejected without the placeholder even though Listmonk accepts them. The `ValueError` message now says the placeholder is required, not that it must "appear exactly once", which was never checked
 * `subscriber_by_email()` matches case-insensitively and ignores surrounding whitespace. It filters on `LOWER(subscribers.email)`, the expression Listmonk's unique email index uses, so `create_subscriber('Pat@Example.com')` followed by `subscriber_by_email('Pat@Example.com')` now finds the subscriber instead of returning `None`. Because the email is lowercased before it is quoted, the SQL `query` sent to the server changes from `subscribers.email='...'` to `LOWER(subscribers.email)='...'`
@@ -40,6 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * The README, the templates and error-handling guides, and `skills/listmonk/SKILL.md` describe the campaign-only placeholder rule, and the `tx` template examples no longer carry a placeholder they do not need
 * Tests for a missing campaign or template now fake the HTTP 400 Listmonk really sends, instead of a `200` with empty `data` that hid the not-found bug
 * The docs site is built with great-docs 0.18.0
+* `update_subscriber()` no longer says that "the affected subscriptions are preconfirmed". It sends Listmonk's `preconfirm_subscriptions` flag, which confirms every `unconfirmed` subscription the subscriber has, even on an update that only changes a name or an attribute, so a pending double opt-in gets confirmed. `unsubscribed` subscriptions stay unsubscribed. The docstring and the subscribers guide now say so. The same applies to `enable_subscriber()`, `disable_subscriber()`, and `block_subscriber()`, which call it
+* `enable_subscriber()` no longer says the subscriber "will receive campaigns". It changes only the global status, so after a block the subscriber stays unsubscribed from every list. `block_subscriber()` now explains that a block unsubscribes every list
+* `add_subscribers_to_lists()` documents that it also updates subscriptions the subscriber already has, `unsubscribed` ones included, so `status='confirmed'` resubscribes someone who had left a list
 
 ## [1.0.35] - 2026-12-15
 

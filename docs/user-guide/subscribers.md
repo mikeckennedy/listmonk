@@ -67,14 +67,17 @@ sub = listmonk.disable_subscriber(sub)   # status 'disabled': delivery paused, r
 sub = listmonk.enable_subscriber(sub)    # status 'enabled': back on
 
 sub = listmonk.block_subscriber(sub)     # status 'blocklisted': the real unsubscribe
+sub = listmonk.unblock_subscriber(sub)   # status 'enabled', lists confirmed again
 
 listmonk.delete_subscriber('jane@example.com')            # gone, by email
 listmonk.delete_subscriber(overriding_subscriber_id=201)  # gone, by ID, no lookup first
 ```
 
-[`disable_subscriber()`](../reference/disable_subscriber.md) and [`enable_subscriber()`](../reference/enable_subscriber.md) toggle delivery without touching anything else. [`block_subscriber()`](../reference/block_subscriber.md) is the proper unsubscribe: the record stays, so a later import cannot accidentally resurrect the person, but nothing is sent to them again. [`delete_subscriber()`](../reference/delete_subscriber.md) removes the record entirely and returns `False` if the email matched nobody.
+[`disable_subscriber()`](../reference/disable_subscriber.md) and [`enable_subscriber()`](../reference/enable_subscriber.md) toggle delivery without touching anything else. [`block_subscriber()`](../reference/block_subscriber.md) is the proper unsubscribe: the record stays, so a later import cannot accidentally resurrect the person, but nothing is sent to them again. Listmonk also marks every one of their list subscriptions `unsubscribed`, so [enable_subscriber()](../reference/enable_subscriber.md#listmonk.enable_subscriber) alone does not undo a block: the subscriber comes back enabled but on no list that sends to them. [`unblock_subscriber()`](../reference/unblock_subscriber.md) enables them and confirms their lists again (their current lists by default, or the `list_ids` you pass). [`delete_subscriber()`](../reference/delete_subscriber.md) removes the record entirely and returns `False` if the email matched nobody.
 
-If you only want to take someone off one list while leaving the others alone, that is not a status change at all; use `update_subscriber(sub, remove_from_lists={list_id})`. The [unsubscribe recipe](recipes.md#handle-an-unsubscribe-link) shows both paths side by side.
+If you only want to take someone off one list while leaving the others alone, that is not a status change at all; use `update_subscriber(sub, remove_from_lists={list_id})`.
+
+Every [update_subscriber()](../reference/update_subscriber.md#listmonk.update_subscriber) call, and so every wrapper above, confirms the subscriber's `unconfirmed` subscriptions, because it is sent with Listmonk's `preconfirm_subscriptions` flag. An update that only changes a name or an attribute will therefore confirm a pending double opt-in. It does not touch `unsubscribed` subscriptions; to put someone back on a list they left, use `add_subscribers_to_lists([sub.id], {list_id}, status='confirmed')`. The [unsubscribe recipe](recipes.md#handle-an-unsubscribe-link) shows both paths side by side.
 
 ## Reading the model
 
