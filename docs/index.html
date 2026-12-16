@@ -284,7 +284,7 @@ section.level2:first-of-type > h2:first-child,
 <p>🔀 Writing async code? Every call that talks to Listmonk has an awaitable twin with an <code>_async</code> suffix, taking the same arguments and returning the same models. One login serves both.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>jane <span class="op">=</span> <span class="cf">await</span> listmonk.subscriber_by_email_async(<span class="st">'jane@example.com'</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> listmonk.block_subscriber_async(jane)</span></code></pre></div>
-<p>The <a href="https://mkennedy.codes/docs/listmonk/user-guide/async.html">async guide</a> covers FastAPI and friends, running calls side by side, and testing.</p>
+<p>The <a href="https://mkennedy.codes/docs/listmonk/user-guide/async.html">async guide</a> covers FastAPI and friends, running calls side by side, and testing, and there’s a <a href="https://mkennedy.codes/docs/listmonk/recipes/signup-form-async.html">complete FastAPI signup example</a>.</p>
 <section id="installation" class="level2">
 <h2 class="anchored" data-anchor-id="installation">Installation</h2>
 <div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install listmonk    <span class="co"># or: uv add listmonk</span></span></code></pre></div>

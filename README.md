@@ -32,7 +32,7 @@ jane = await listmonk.subscriber_by_email_async('jane@example.com')
 await listmonk.block_subscriber_async(jane)
 ```
 
-The [async guide](https://mkennedy.codes/docs/listmonk/user-guide/async.html) covers FastAPI and friends, running calls side by side, and testing.
+The [async guide](https://mkennedy.codes/docs/listmonk/user-guide/async.html) covers FastAPI and friends, running calls side by side, and testing, and there's a [complete FastAPI signup example](https://mkennedy.codes/docs/listmonk/recipes/signup-form-async.html).
 
 ## Installation
 
