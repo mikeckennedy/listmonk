@@ -13,6 +13,7 @@ Run it with the project's venv Python:  ./venv/bin/python scripts/build_docs.py
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import sys
@@ -63,8 +64,31 @@ def main() -> int:
     # A page that moved keeps its old URL as a small redirect page. Great Docs has no redirect
     # support, so these are plain HTML files copied over the built site.
     shutil.copytree(REDIRECTS, DEST, dirs_exist_ok=True)
+
+    finish_llms_full(DEST / 'llms-full.txt')
     print(f'Mirrored -> {DEST} ({sum(1 for p in DEST.rglob("*") if p.is_file())} files)')
     return 0
+
+
+def finish_llms_full(llms_full: Path) -> None:
+    text = llms_full.read_text()
+
+    # Great Docs copies the user guide into llms-full.txt from the .qmd sources, which write
+    # inline Go template syntax as `{{{ x }}}` so that Quarto renders `{{ x }}` (see CLAUDE.md).
+    # Agents read this file as-is, so undo the escape here.
+    text = text.replace('`{{{', '`{{').replace('}}}`', '}}`')
+
+    # Recipes are a custom section, which Great Docs leaves out of llms-full.txt. Append the
+    # built Markdown of each recipe, where Quarto has already rendered the braces, in sidebar
+    # order. The source files' numeric prefixes set that order and are dropped from the URLs.
+    rule = '-' * 70
+    recipes = [f'\n\n{rule}\nThis is the Recipes documentation for the package.\n{rule}\n']
+    for source in sorted((REPO_ROOT / 'docs-source' / 'recipes').glob('*.qmd')):
+        name = re.sub(r'^\d+-', '', source.stem)
+        page = (DEST / 'recipes' / f'{name}.md').read_text().strip()
+        recipes.append('\n###' + page.removeprefix('#') + '\n')  # as the guide pages are
+
+    llms_full.write_text(text.rstrip('\n') + '\n'.join(recipes))
 
 
 if __name__ == '__main__':
