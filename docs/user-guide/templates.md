@@ -4,7 +4,7 @@ A template is the frame around every message: the header, the footer, the logo, 
 
 ## The one rule
 
-Every template body must contain the placeholder `{ template "content" . }` exactly where the message goes. Listmonk renders the campaign body or the transactional message into that spot. [`create_template()`](../reference/create_template.md) checks for it and raises `ValueError` before sending anything if it is missing.
+A campaign template's body must contain the placeholder `{ template "content" . }` exactly where the message goes. Listmonk renders the campaign body into that spot. [`create_template()`](../reference/create_template.md) checks for it, allowing any spacing inside the braces as the server does, and raises `ValueError` before sending anything if it is missing. A template created without a `type` is checked as a campaign template. Transactional (`tx`) templates have no such slot: the template is the whole message, filled in from the data sent with it, so the check does not apply to them.
 
 ``` python
 body = '''
@@ -27,7 +27,7 @@ Pass `type='campaign'` or `type='tx'`. A campaign template wraps the campaign bo
 reset = listmonk.create_template(
     name='Password reset',
     subject='Your reset code',
-    body='<p>Hi {{ .Subscriber.FirstName }}, your code is {{ .Tx.Data.reset_code }}. {{ template "content" . }}</p>',
+    body='<p>Hi {{ .Subscriber.FirstName }}, your code is {{ .Tx.Data.reset_code }}.</p>',
     type='tx',
 )
 ```
@@ -55,7 +55,7 @@ tmpl.body = tmpl.body.replace('2025', '2026')
 tmpl = listmonk.update_template(tmpl)
 ```
 
-[`update_template()`](../reference/update_template.md) sends the name, subject, body, and type and returns the re-fetched template. It does not change the default flag; that is a separate call. Note that the placeholder check runs on create only, so keep `{ template "content" . }` in the body when you edit it, or the server will reject the update.
+[`update_template()`](../reference/update_template.md) sends the name, subject, body, and type and returns the re-fetched template. It does not change the default flag; that is a separate call. Note that the placeholder check runs on create only, so keep `{ template "content" . }` in a campaign template's body when you edit it, or the server will reject the update.
 
 ## The default template
 

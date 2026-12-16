@@ -8,7 +8,7 @@ Bad news arrives in two shapes in this library. Some calls raise. Others hand yo
 
 Every data call checks the client state first and raises `listmonk.errors.OperationNotAllowedError` if [`set_url_base()`](../reference/set_url_base.qmd) or a successful [`login()`](../reference/login.qmd) has not happened yet.
 
-Bad arguments raise `ValueError` before any request is sent: an empty email in `create_subscriber()`, a template body without the `{{ template "content" . }}` placeholder, a list type that is not `public` or `private`, a campaign with no name or subject.
+Bad arguments raise `ValueError` before any request is sent: an empty email in `create_subscriber()`, a campaign template body without the `{{ template "content" . }}` placeholder, a list type that is not `public` or `private`, a campaign with no name or subject.
 
 A 4xx or 5xx response from the server raises `httpx2.HTTPStatusError`. The exception carries the response, so `e.response.status_code` and `e.response.text` tell you what Listmonk said. Note the module name: this library uses [httpx2](https://github.com/pydantic/httpx2), the Pydantic-maintained fork of httpx, so catch `httpx2.HTTPStatusError`. An `httpx.HTTPStatusError` handler will not match.
 

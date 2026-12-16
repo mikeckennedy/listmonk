@@ -247,7 +247,7 @@ listmonk.delete_campaign(15)
 
 #### Scene 7: Dressing it up
 
-Templates are the frame around every message: the header, the footer, the brand colours. There are two kinds, `campaign` and `tx`, and both have one hard rule. The body must contain `{ template "content" . }` exactly where the message goes, or the client refuses to create it before a single byte reaches the server.
+Templates are the frame around every message: the header, the footer, the brand colours. There are two kinds, `campaign` and `tx`. A campaign template has one hard rule: the body must contain `{ template "content" . }` exactly where the campaign body goes, or the client refuses to create it before a single byte reaches the server. A `tx` template has no such slot, because it is the whole message, filled in from the data you send with it.
 
 ``` python
 # Access existing Templates
@@ -277,11 +277,11 @@ preview = listmonk.template_preview_by_id(3)
 print(preview.preview)
 
 # Create a new template for Transactional Emails
-# (the {{ template "content" . }} placeholder is required in every template body)
+# (a tx template is the whole message, so it needs no {{ template "content" . }} placeholder)
 new_tx_template = listmonk.create_template(
     name='NEW TX TEMPLATE',
     subject='Your Transactional Email Subject',
-    body='<p>Hi {{ .Subscriber.FirstName }}! {{ template "content" . }}</p>',
+    body='<p>Hi {{ .Subscriber.FirstName }}! Your order {{ .Tx.Data.order_id }} has shipped.</p>',
     type='tx',
 )
 ```
@@ -294,7 +294,7 @@ The short version lives here; the guide's [Errors and troubleshooting](https://m
 
 Bad news arrives in two shapes in this library, and it pays to know which shape a call uses before you wrap it in `try/except`. Some calls raise. Others hand you a `False` or a `None` and expect you to look.
 
-**Calls that raise.** Every data call first checks the client state and raises [listmonk.errors.OperationNotAllowedError](./reference/errors.OperationNotAllowedError.md#listmonk.errors.OperationNotAllowedError) if [set_url_base()](./reference/set_url_base.md#listmonk.set_url_base) or a successful [login()](./reference/login.md#listmonk.login) has not happened yet. Bad arguments (an empty email, a template body without the `{ template "content" . }` placeholder, an unknown list type) raise `ValueError` before any request is sent. A 4xx or 5xx response raises `httpx2.HTTPStatusError`, and an empty or non-JSON response body raises [listmonk.errors.ValidationError](./reference/errors.ValidationError.md#listmonk.errors.ValidationError). Note the module name: this library uses [httpx2](https://github.com/pydantic/httpx2), so catch `httpx2.HTTPStatusError`, not `httpx.HTTPStatusError`.
+**Calls that raise.** Every data call first checks the client state and raises [listmonk.errors.OperationNotAllowedError](./reference/errors.OperationNotAllowedError.md#listmonk.errors.OperationNotAllowedError) if [set_url_base()](./reference/set_url_base.md#listmonk.set_url_base) or a successful [login()](./reference/login.md#listmonk.login) has not happened yet. Bad arguments (an empty email, a campaign template body without the `{ template "content" . }` placeholder, an unknown list type) raise `ValueError` before any request is sent. A 4xx or 5xx response raises `httpx2.HTTPStatusError`, and an empty or non-JSON response body raises [listmonk.errors.ValidationError](./reference/errors.ValidationError.md#listmonk.errors.ValidationError). Note the module name: this library uses [httpx2](https://github.com/pydantic/httpx2), so catch `httpx2.HTTPStatusError`, not `httpx.HTTPStatusError`.
 
 **Calls that return a value instead.** [login()](./reference/login.md#listmonk.login), [is_healthy()](./reference/is_healthy.md#listmonk.is_healthy), and [verify_login()](./reference/verify_login.md#listmonk.verify_login) return `False` when the credentials are rejected or the server cannot be reached; they never raise for those cases. [confirm_optin()](./reference/confirm_optin.md#listmonk.confirm_optin) and [add_subscribers_to_lists()](./reference/add_subscribers_to_lists.md#listmonk.add_subscribers_to_lists) return `False` on a non-2xx response. The single-item lookups ([subscriber_by_email()](./reference/subscriber_by_email.md#listmonk.subscriber_by_email), [subscriber_by_id()](./reference/subscriber_by_id.md#listmonk.subscriber_by_id), [subscriber_by_uuid()](./reference/subscriber_by_uuid.md#listmonk.subscriber_by_uuid), [campaign_by_id()](./reference/campaign_by_id.md#listmonk.campaign_by_id), [template_by_id()](./reference/template_by_id.md#listmonk.template_by_id)) return `None` when nothing matches, as do [set_campaign_status()](./reference/set_campaign_status.md#listmonk.set_campaign_status) and its `start`/`pause`/`cancel` wrappers for an unknown campaign ID. [delete_subscriber()](./reference/delete_subscriber.md#listmonk.delete_subscriber), [delete_campaign()](./reference/delete_campaign.md#listmonk.delete_campaign), [delete_template()](./reference/delete_template.md#listmonk.delete_template), and [test_campaign()](./reference/test_campaign.md#listmonk.test_campaign) return `False` when the target does not exist.
 
