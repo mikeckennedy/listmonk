@@ -162,6 +162,9 @@ async def login_async(user_name: str, pw: str, timeout_config: Optional[httpx2.T
     """
     Log into Listmonk and cache the credentials for the life of your app.
 
+    The async twin of login(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     The username and password are validated against the server's health
     endpoint using HTTP Basic auth. On success they are stored in module-level
     state and reused by every subsequent API call, so you only need to call
@@ -281,6 +284,9 @@ async def lists_async(timeout_config: Optional[httpx2.Timeout] = None) -> list[m
     """
     Get all mailing lists on the server.
 
+    The async twin of lists(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     Retrieves every mailing list in a single request (paged at one large page),
     so no manual pagination is required.
 
@@ -348,6 +354,9 @@ def list_by_id(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) ->
 async def list_by_id_async(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> models.MailingList:
     """
     Get the full details of a single mailing list by its ID.
+
+    The async twin of list_by_id(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     Args:
         list_id: The numeric ID of the list to retrieve, e.g. 7.
@@ -450,6 +459,9 @@ async def subscribers_async(
 ) -> list[models.Subscriber]:
     """
     Get the list of subscribers matching the given criteria, or all subscribers if no criteria are given.
+
+    The async twin of subscribers(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     Results are fetched page by page (500 per page) and combined, so a broad query may issue
     several HTTP requests and return a large list. Subscribers are ordered by ``updated_at`` descending.
@@ -582,6 +594,9 @@ async def subscriber_by_email_async(
     """
     Retrieve a single subscriber by their email address (e.g. "some_user@talkpython.fm").
 
+    The async twin of subscriber_by_email(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     The email is matched case-insensitively and without surrounding whitespace, the same
     way Listmonk enforces email uniqueness, and the first matching subscriber is returned.
     The address is sent as a quoted SQL literal (embedded quotes escaped, the whole filter
@@ -674,6 +689,9 @@ async def subscriber_by_id_async(
     """
     Retrieve a single subscriber by their numeric Listmonk ID (e.g. 201).
 
+    The async twin of subscriber_by_id(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     This uses Listmonk's direct ``GET /api/subscribers/{id}`` endpoint, so unlike
     subscriber_by_email_async() and subscriber_by_uuid_async() it does not need the
     ``subscribers:sql_query`` permission. Listmonk answers an unknown ID with HTTP 400,
@@ -764,6 +782,9 @@ async def subscriber_by_uuid_async(
 ) -> Optional[models.Subscriber]:
     """
     Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740a8cd6a7ed").
+
+    The async twin of subscriber_by_uuid(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     The UUID is matched against ``subscribers.uuid`` on the server and the first matching
     subscriber is returned. The value is sent as a quoted SQL literal, so a malformed UUID
@@ -889,6 +910,9 @@ async def create_subscriber_async(
 ) -> models.Subscriber:
     """
     Create a new subscriber on the Listmonk server.
+
+    The async twin of create_subscriber(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     The email is lowercased and stripped and the name is stripped before the request is sent.
     The subscriber is always created with a global status of ``enabled``.
@@ -1017,6 +1041,9 @@ async def delete_subscriber_async(
     """
     Completely delete a subscriber from your system (as if they were never there).
 
+    The async twin of delete_subscriber(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     If your goal is to unsubscribe them rather than erase them, use block_subscriber_async instead. The email is
     normalized (lowercased and stripped) before lookup. When both arguments are given, overriding_subscriber_id
     takes precedence.
@@ -1117,6 +1144,9 @@ async def confirm_optin_async(
 ) -> bool:
     """
     Confirm a subscriber's opt-in to a list via the API.
+
+    The async twin of confirm_optin(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     For opt-in lists, subscribers are added as unconfirmed first. Call this to opt them in, but only when they are
     genuinely opting in (for example, from your own opt-in form handled in your code). This submits the public
@@ -1224,6 +1254,9 @@ async def add_subscribers_to_lists_async(
 ) -> bool:
     """
     Add a number of subscribers to a number of lists in a single bulk operation.
+
+    The async twin of add_subscribers_to_lists(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     Subscribers already on a target list have that subscription set to ``status`` as well, including ones
     that are ``unsubscribed``. So ``status='confirmed'`` resubscribes someone who had left a list.
@@ -1363,6 +1396,9 @@ async def update_subscriber_async(
     """
     Update many aspects of a subscriber: email and name, custom attribute data, list membership, and status.
 
+    The async twin of update_subscriber(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     Final list membership is computed from the subscriber's existing lists minus ``remove_from_lists`` plus
     ``add_to_lists``. The subscriber keeps whatever global status they already have unless you pass ``status``;
     a disabled or blocklisted subscriber stays that way after a name or attribute change. You can enable,
@@ -1487,6 +1523,9 @@ async def disable_subscriber_async(
     """
     Set a subscriber's status to disabled, pausing their subscription so they will not receive campaigns.
 
+    The async twin of disable_subscriber(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     This is a convenience wrapper around update_subscriber_async that changes only the status.
 
     Args:
@@ -1554,6 +1593,9 @@ async def enable_subscriber_async(
 ) -> Optional[models.Subscriber]:
     """
     Set a subscriber's global status to enabled.
+
+    The async twin of enable_subscriber(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     This is a convenience wrapper around update_subscriber_async that changes only the status. It does not
     resubscribe anyone: each list subscription keeps its own state. After block_subscriber_async() every subscription
@@ -1625,6 +1667,9 @@ async def block_subscriber_async(
 ) -> Optional[models.Subscriber]:
     """
     Add a subscriber to the blocklist, effectively unsubscribing them so they will not receive any mail.
+
+    The async twin of block_subscriber(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     This is a convenience wrapper around update_subscriber_async that sets the status to
     SubscriberStatuses.blocklisted. Listmonk also marks every one of the subscriber's list subscriptions
@@ -1720,6 +1765,9 @@ async def unblock_subscriber_async(
 ) -> Optional[models.Subscriber]:
     """
     Reverse block_subscriber_async(): enable the subscriber and confirm their list subscriptions.
+
+    The async twin of unblock_subscriber(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     Blocking a subscriber marks every one of their subscriptions ``unsubscribed``, and enable_subscriber_async() alone
     leaves them that way, so the subscriber would be enabled but receive nothing. This sets the status to
@@ -1885,6 +1933,9 @@ async def send_transactional_email_async(
 ) -> bool:
     """
     Send a transactional email through Listmonk to one or more recipients.
+
+    The async twin of send_transactional_email(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     By default the recipient must already be a subscriber on at least one list
     (see subscriber_mode to relax this). Delivery errors may surface in the logs
@@ -2085,6 +2136,9 @@ async def upload_media_async(
     """
     Upload a file to the Listmonk media library.
 
+    The async twin of upload_media(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     The returned Media object's ``id`` can be passed to ``create_campaign_async()`` or
     ``update_campaign_async()`` via ``media_ids`` to attach the file to a campaign.
 
@@ -2174,6 +2228,9 @@ async def is_healthy_async(timeout_config: Optional[httpx2.Timeout] = None) -> b
     """
     Check whether the server is reachable and the stored credentials are valid.
 
+    The async twin of is_healthy(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     Issues an authenticated GET to the Listmonk health endpoint using the
     cached username and password. This call is defensive: any failure—the URL
     base not being set, not being logged in, a network error, a non-2xx
@@ -2233,6 +2290,9 @@ def verify_login(timeout_config: Optional[httpx2.Timeout] = None) -> bool:
 async def verify_login_async(timeout_config: Optional[httpx2.Timeout] = None) -> bool:
     """
     Verify that the stored login credentials are still valid at the server.
+
+    The async twin of verify_login(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     This is a thin alias for is_healthy_async(): it issues an authenticated request
     to the server's health endpoint using the cached credentials. Any error
@@ -2342,6 +2402,9 @@ async def campaigns_async(
 ) -> list[models.Campaign]:
     """
     Get the campaigns on the server, optionally filtered on the server side.
+
+    The async twin of campaigns(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     Fetches every matching campaign in a single request (the server is asked
     for up to one million results per page), so no pagination is required.
@@ -2520,6 +2583,9 @@ async def campaign_by_id_async(
     """
     Get the full details of a campaign with the given ID.
 
+    The async twin of campaign_by_id(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     Args:
         campaign_id: The numeric ID of the campaign to fetch, e.g. 7.
         timeout_config: Optional per-request timeout; defaults to 10 seconds.
@@ -2593,6 +2659,9 @@ async def campaign_preview_by_id_async(
 ) -> models.CampaignPreview:
     """
     Get the rendered preview of a campaign with the given ID.
+
+    The async twin of campaign_preview_by_id(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     Args:
         campaign_id: The numeric ID of the campaign to preview, e.g. 7.
@@ -2730,6 +2799,9 @@ async def create_campaign_async(
 ) -> models.Campaign:
     """
     Create a new campaign with the given parameters.
+
+    The async twin of create_campaign(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     Name and subject are required; all other fields fall back to defaults
     (for example, ``list_ids`` defaults to the single list {1} and ``from_email``
@@ -2893,6 +2965,9 @@ async def delete_campaign_async(campaign_id: int, timeout_config: Optional[httpx
     """
     Completely delete a campaign from your system.
 
+    The async twin of delete_campaign(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     The campaign is first looked up by ID; if no such campaign exists the
     function returns False without issuing a delete request.
 
@@ -2991,6 +3066,9 @@ async def update_campaign_async(
 ) -> Optional[models.Campaign]:
     """
     Update an existing campaign with the provided campaign information.
+
+    The async twin of update_campaign(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     The campaign's target lists are normalized to their IDs before sending, and
     a ``send_at`` value already in the past is dropped so the update does not
@@ -3139,6 +3217,9 @@ async def set_campaign_status_async(
     """
     Move a campaign to a new lifecycle status.
 
+    The async twin of set_campaign_status(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     This is how a campaign is actually sent: a draft only begins delivering once its
     status becomes ``running``. Setting ``paused`` halts an in-flight send and
     ``cancelled`` stops it for good. Note that ``update_campaign_async()`` cannot do this;
@@ -3228,6 +3309,9 @@ async def start_campaign_async(
     """
     Start sending a campaign.
 
+    The async twin of start_campaign(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     This is a convenience wrapper around set_campaign_status_async that sets the status to
     CampaignStatuses.running.
 
@@ -3292,6 +3376,9 @@ async def pause_campaign_async(
 ) -> Optional[models.Campaign]:
     """
     Pause a campaign that is currently sending.
+
+    The async twin of pause_campaign(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     This is a convenience wrapper around set_campaign_status_async that sets the status to
     CampaignStatuses.paused. A paused campaign can be resumed with start_campaign_async().
@@ -3358,6 +3445,9 @@ async def cancel_campaign_async(
 ) -> Optional[models.Campaign]:
     """
     Stop a campaign for good.
+
+    The async twin of cancel_campaign(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     This is a convenience wrapper around set_campaign_status_async that sets the status to
     CampaignStatuses.cancelled. Unlike pause_campaign_async(), a cancelled campaign cannot
@@ -3452,6 +3542,9 @@ async def test_campaign_async(
 ) -> bool:
     """
     Send a one-off test copy of a campaign to specific addresses.
+
+    The async twin of test_campaign(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     The campaign is left untouched -- it stays a draft and its stats are unaffected. The
     test copy carries the campaign's subject, body, alternate body, custom headers,
@@ -3562,6 +3655,9 @@ async def templates_async(timeout_config: Optional[httpx2.Timeout] = None) -> li
     """
     Retrieve all templates defined on the Listmonk instance.
 
+    The async twin of templates(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     This fetches both campaign and transactional templates in a single (large)
     paginated request.
 
@@ -3656,6 +3752,9 @@ async def create_template_async(
 ) -> models.Template:
     """
     Create a new template on the Listmonk instance.
+
+    The async twin of create_template(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     A campaign template's body must contain the placeholder {{ template "content" . }}
     where the rendered campaign content should be injected; one without it is rejected.
@@ -3767,6 +3866,9 @@ async def template_by_id_async(
     """
     Retrieve a single template by its numeric ID.
 
+    The async twin of template_by_id(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     Args:
         template_id: The numeric ID of the template to retrieve, e.g. 7.
         timeout_config: Optional per-request timeout; defaults to 10 seconds.
@@ -3853,6 +3955,9 @@ async def template_by_name_async(
 ) -> Optional[models.Template]:
     """
     Retrieve a single template by its exact name.
+
+    The async twin of template_by_name(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     Listmonk has no server-side filter for templates, so this fetches them all
     with templates_async() and matches locally. The match is exact and case-sensitive
@@ -3946,6 +4051,9 @@ async def template_preview_by_id_async(
     """
     Render and return a preview of a template.
 
+    The async twin of template_preview_by_id(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     The preview is rendered by the server using lorem-ipsum sample content, so it
     can be inspected without sending real data through the template.
 
@@ -4020,6 +4128,9 @@ def delete_template(template_id: int, timeout_config: Optional[httpx2.Timeout] =
 async def delete_template_async(template_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> bool:
     """
     Permanently delete a template from the Listmonk instance.
+
+    The async twin of delete_template(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     The template is first looked up by ID; if it does not exist, no delete is
     attempted and False is returned.
@@ -4117,6 +4228,9 @@ async def update_template_async(
     """
     Update an existing template on the Listmonk instance.
 
+    The async twin of update_template(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     The template's name, subject, body, and type are sent in the update; the
     is_default flag is not changed by this call (use set_default_template_async for that).
     After the update succeeds, the template is re-fetched and returned.
@@ -4208,6 +4322,9 @@ def set_default_template(template_id: int, timeout_config: Optional[httpx2.Timeo
 async def set_default_template_async(template_id: int, timeout_config: Optional[httpx2.Timeout] = None) -> bool:
     """
     Mark the given template as the default for its type.
+
+    The async twin of set_default_template(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     The template is first looked up by ID; if it does not exist, the default is
     not changed and False is returned.
@@ -4307,6 +4424,9 @@ async def create_list_async(
 ) -> models.MailingList:
     """
     Create a new mailing list on the server.
+
+    The async twin of create_list(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     The list name is stripped of surrounding whitespace before submission.
 
@@ -4424,6 +4544,9 @@ async def delete_list_async(list_id: int, timeout_config: Optional[httpx2.Timeou
     """
     Delete a mailing list by its ID.
 
+    The async twin of delete_list(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
+
     The list's existence is checked first via list_by_id_async, which raises if the
     list does not exist.
 
@@ -4536,6 +4659,9 @@ async def update_list_async(
 ) -> models.MailingList:
     """
     Update an existing mailing list on the server.
+
+    The async twin of update_list(): await it. It takes the same arguments, returns the
+    same result, and raises the same errors.
 
     Only the parameters you pass (that are not None) are included in the update
     payload, so omitted fields are left unchanged. Listmonk overwrites a list's tags on
