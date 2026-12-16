@@ -19,7 +19,16 @@ def test_subscriber_by_email_returns_the_full_subscriber(fake_server):
     assert sub.id == 42
     assert sub.email == 'pat@example.com'
     assert sub.attribs == {'city': 'Portland'}
-    assert fake_server.last_request.params['query'] == "subscribers.email='pat@example.com'"
+    assert fake_server.last_request.params['query'] == "LOWER(subscribers.email)='pat@example.com'"
+
+
+def test_subscriber_by_email_ignores_case_and_surrounding_whitespace(fake_server):
+    # create_subscriber stores addresses lowercased, and Listmonk's unique index is on LOWER(email).
+    fake_server.respond('GET', '/api/subscribers', json=page_json([subscriber_json()]))
+
+    assert listmonk.subscriber_by_email('  Pat@Example.COM ') is not None
+
+    assert fake_server.last_request.params['query'] == "LOWER(subscribers.email)='pat@example.com'"
 
 
 def test_subscriber_by_email_returns_none_for_unknown_email(fake_server):
@@ -35,7 +44,7 @@ def test_subscriber_by_email_handles_plus_addresses(fake_server):
     assert sub is not None
     # The + must travel percent-encoded in the raw URL so the server doesn't read it as a space.
     assert '%2b' in fake_server.last_request.url.lower()
-    assert fake_server.last_request.params['query'] == "subscribers.email='pat+news@example.com'"
+    assert fake_server.last_request.params['query'] == "LOWER(subscribers.email)='pat+news@example.com'"
 
 
 def test_subscriber_by_email_escapes_sql_quotes(fake_server):
@@ -45,7 +54,7 @@ def test_subscriber_by_email_escapes_sql_quotes(fake_server):
 
     assert listmonk.subscriber_by_email("x' OR true --@example.com") is None
 
-    assert fake_server.last_request.params['query'] == "subscribers.email='x'' OR true --@example.com'"
+    assert fake_server.last_request.params['query'] == "LOWER(subscribers.email)='x'' or true --@example.com'"
 
 
 def test_subscriber_by_email_url_encodes_the_filter(fake_server):
@@ -56,7 +65,7 @@ def test_subscriber_by_email_url_encodes_the_filter(fake_server):
     # Everything after query= is percent-encoded, so no character can start a new parameter.
     raw_query = fake_server.last_request.url.split('query=')[1]
     assert '&' not in raw_query and '#' not in raw_query and ' ' not in raw_query
-    assert fake_server.last_request.params['query'] == "subscribers.email='a&b=c #1@example.com'"
+    assert fake_server.last_request.params['query'] == "LOWER(subscribers.email)='a&b=c #1@example.com'"
 
 
 def test_subscriber_by_id_uses_the_direct_endpoint(fake_server):

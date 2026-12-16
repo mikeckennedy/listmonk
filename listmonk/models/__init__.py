@@ -143,6 +143,8 @@ class Subscriber(BaseModel):
     def serialize_date_times(self, fld: Optional[datetime.datetime], _info: Any) -> Optional[str]:
         if fld is None:
             return None
+        if fld.tzinfo is not None:
+            fld = fld.astimezone(datetime.timezone.utc)
         return fld.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
 
     @field_serializer('lists')
@@ -325,8 +327,8 @@ class UpdateCampaignModel(CreateCampaignModel):
     def validate_send_at(cls, fld: datetime.datetime) -> Optional[datetime.datetime]:
         """Listmonk rejects an update whose scheduled send time has passed, so a past send_at becomes None."""
         if isinstance(fld, datetime.datetime):
-            now = datetime.datetime.now(datetime.timezone.utc)
-            if fld < now:
+            # A naive time is local time, the same reading the serializer gives it.
+            if fld.astimezone() < datetime.datetime.now(datetime.timezone.utc):
                 return None
         return fld
 

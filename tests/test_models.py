@@ -19,6 +19,11 @@ def test_subscriber_dump_formats_datetimes_for_the_api():
     assert dumped['updated_at'] is None
 
 
+def test_subscriber_dump_converts_offset_datetimes_to_utc():
+    sub = models.Subscriber(**subscriber_json(created_at='2020-02-10T23:07:16.199433+01:00'))
+    assert sub.model_dump()['created_at'] == '2020-02-10T22:07:16.199433Z'
+
+
 def test_mailing_list_maps_the_unconfirmed_count():
     lst = models.MailingList(**mailing_list_json(subscriber_statuses={'unconfirmed': 5}))
     assert lst.subscriber_statuses is not None
@@ -49,3 +54,11 @@ def test_update_campaign_model_keeps_a_future_send_at():
     model = models.UpdateCampaignModel(template_id=1, send_at=future)
     assert model.send_at == future
     assert model.model_dump()['send_at'] == future.astimezone().isoformat()
+
+
+def test_update_campaign_model_accepts_a_naive_send_at_as_local_time():
+    future = datetime.datetime.now() + datetime.timedelta(days=30)
+    past = datetime.datetime(2020, 1, 1, 9, 0)
+
+    assert models.UpdateCampaignModel(template_id=1, send_at=future).send_at == future
+    assert models.UpdateCampaignModel(template_id=1, send_at=past).send_at is None

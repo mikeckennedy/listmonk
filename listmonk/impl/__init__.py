@@ -1,5 +1,6 @@
 import datetime
 import json
+import re
 import sys
 import typing
 import urllib.parse
@@ -33,6 +34,9 @@ core_headers: dict[str, str] = {
 }
 
 default_timeout: Final[httpx2.Timeout] = httpx2.Timeout(timeout=10)
+
+# The same pattern Listmonk uses to check a campaign template for its content slot.
+content_placeholder: Final[re.Pattern[str]] = re.compile(r'{{(\s+)?template\s+?"content"(\s+)?\.(\s+)?}}')
 
 
 # endregion
@@ -350,9 +354,10 @@ def subscriber_by_email(email: str, timeout_config: Optional[httpx2.Timeout] = N
     """
     Retrieve a single subscriber by their email address (e.g. "some_user@talkpython.fm").
 
-    The email is matched exactly against ``subscribers.email`` on the server and the first
-    matching subscriber is returned. The address is sent as a quoted SQL literal (embedded
-    quotes escaped, the whole filter URL-encoded), so untrusted input cannot widen the match.
+    The email is matched case-insensitively and without surrounding whitespace, the same
+    way Listmonk enforces email uniqueness, and the first matching subscriber is returned.
+    The address is sent as a quoted SQL literal (embedded quotes escaped, the whole filter
+    URL-encoded), so untrusted input cannot widen the match.
 
     Args:
         email: Email address of the subscriber to look up (e.g. "some_user@talkpython.fm").
@@ -374,7 +379,8 @@ def subscriber_by_email(email: str, timeout_config: Optional[httpx2.Timeout] = N
     """
     require_login()
 
-    resp = api_get(f'{urls.subscribers}?page=1&per_page=100&{subscriber_filter("email", email)}', timeout_config)
+    email_filter = subscriber_filter('LOWER(subscribers.email)', email.strip().lower())
+    resp = api_get(f'{urls.subscribers}?page=1&per_page=100&{email_filter}', timeout_config)
     raw_data = parsed_json(resp)
     results: list[dict[str, Any]] = raw_data['data']['results']
 
@@ -469,7 +475,7 @@ def subscriber_by_uuid(
     """
     require_login()
 
-    path = f'{urls.subscribers}?page=1&per_page=100&{subscriber_filter("uuid", subscriber_uuid)}'
+    path = f'{urls.subscribers}?page=1&per_page=100&{subscriber_filter("subscribers.uuid", subscriber_uuid)}'
     resp = api_get(path, timeout_config)
     raw_data = parsed_json(resp)
     results: list[dict[str, Any]] = raw_data['data']['results']
@@ -487,14 +493,15 @@ def subscriber_by_uuid(
 
 def subscriber_filter(column: str, value: str) -> str:
     """
-    Build the URL-encoded ``query=`` parameter for an exact match on one subscribers column.
+    Build the URL-encoded ``query=`` parameter for an exact match of ``column`` (an SQL expression
+    such as ``subscribers.uuid``) against ``value``.
 
     Listmonk runs ``query`` as raw SQL, so the value is quoted as a SQL string literal with
     embedded single quotes doubled. Otherwise ``x' OR true --`` would match the first
     subscriber on the server instead of nobody.
     """
     literal = value.replace("'", "''")
-    return urllib.parse.urlencode({'query': f"subscribers.{column}='{literal}'"})
+    return urllib.parse.urlencode({'query': f"{column}='{literal}'"})
 
 
 # endregion
@@ -732,7 +739,7 @@ def add_subscribers_to_lists(
 
     try:
         resp.raise_for_status()
-    except Exception:
+    except httpx2.HTTPStatusError:
         return False
 
     return True
@@ -1152,7 +1159,7 @@ def is_healthy(timeout_config: Optional[httpx2.Timeout] = None) -> bool:
         require_login()
         resp = api_get(urls.health, timeout_config)
         data = parsed_json(resp)
-        return data.get('data', False)
+        return bool(data.get('data', False))
     except Exception:
         return False
 
@@ -1334,12 +1341,13 @@ def campaign_by_id(campaign_id: int, timeout_config: Optional[httpx2.Timeout] = 
         timeout_config: Optional per-request timeout; defaults to 10 seconds.
 
     Returns:
-        A Campaign object with the full details of the campaign, or None if the
-        server returns no campaign data for the given ID.
+        A Campaign object with the full details of the campaign, or None if no
+        campaign has that ID (Listmonk answers an unknown ID with HTTP 400).
 
     Raises:
         OperationNotAllowedError: If the base URL is not set or you have not logged in.
-        httpx2.HTTPStatusError: If the server responds with a 4xx or 5xx status.
+        httpx2.HTTPStatusError: If the server responds with a 4xx or 5xx status other
+            than the 400 it uses for an unknown ID.
         ValidationError: If the server returns an empty body or invalid JSON.
 
     Examples:
@@ -1351,6 +1359,9 @@ def campaign_by_id(campaign_id: int, timeout_config: Optional[httpx2.Timeout] = 
     require_login()
 
     resp = api_get(urls.campaign_id.format(campaign_id=campaign_id), timeout_config)
+    if resp.status_code == 400:
+        return None
+
     data = parsed_json(resp)
     campaign_data = data.get('data', {})
     if not campaign_data:
@@ -1446,7 +1457,7 @@ def create_campaign(
         A Campaign object with the full details of the newly created campaign.
 
     Raises:
-        ValueError: If ``name`` is empty after stripping or ``subject`` is empty.
+        ValueError: If ``name`` or ``subject`` is empty after stripping.
         OperationNotAllowedError: If the base URL is not set or you have not logged in.
         httpx2.HTTPStatusError: If the server responds with a 4xx or 5xx status.
         ValidationError: If the server returns an empty body or invalid JSON.
@@ -1474,6 +1485,7 @@ def create_campaign(
     name = (name or '').strip()
     if not name:
         raise ValueError('Name is required')
+    subject = (subject or '').strip()
     if not subject:
         raise ValueError('Subject is required')
     if list_ids is None:
@@ -1923,14 +1935,16 @@ def create_template(
     """
     Create a new template on the Listmonk instance.
 
-    The body must contain the placeholder {{ template "content" . }} exactly where
-    the rendered content should be injected; a template is rejected without it.
+    A campaign template's body must contain the placeholder {{ template "content" . }}
+    where the rendered campaign content should be injected; one without it is rejected.
+    Other template types (such as 'tx' and 'campaign_visual') have no such requirement.
 
     Args:
         name: The template name. Required; a ValueError is raised if empty.
-        body: The template body markup. Required, and must contain the
-            {{ template "content" . }} placeholder.
-        type: The template type, e.g. 'campaign' or 'tx' (transactional).
+        body: The template body markup. Required; for campaign templates it must
+            contain the {{ template "content" . }} placeholder.
+        type: The template type, e.g. 'campaign' or 'tx' (transactional). When omitted,
+            the body is checked as a campaign template.
         is_default: Whether the new template should become the default for its type.
         subject: The default subject line for the template, if any.
         timeout_config: Optional per-request timeout; defaults to 10 seconds.
@@ -1939,8 +1953,8 @@ def create_template(
         A models.Template representing the newly created template.
 
     Raises:
-        ValueError: If name is empty, if body is empty, or if body does not
-            contain the {{ template "content" . }} placeholder.
+        ValueError: If name is empty, if body is empty, or if a campaign template's
+            body does not contain the {{ template "content" . }} placeholder.
         OperationNotAllowedError: If the base URL has not been set or you have not logged in.
         httpx2.HTTPStatusError: If the server responds with a 4xx or 5xx status.
         ValidationError: If the response is empty or is not valid JSON.
@@ -1958,8 +1972,8 @@ def create_template(
         raise ValueError('Name is required')
     if not body:
         raise ValueError('Body is required')
-    if """{{ template "content" . }}""" not in body:
-        raise ValueError("""The placeholder {{ template "content" . }} should appear exactly once in the template.""")
+    if type in (None, 'campaign') and not content_placeholder.search(body):
+        raise ValueError('Campaign templates must contain the placeholder {{ template "content" . }}')
 
     model = models.CreateTemplateModel(
         name=name,
@@ -1989,11 +2003,12 @@ def template_by_id(template_id: int, timeout_config: Optional[httpx2.Timeout] = 
 
     Returns:
         A models.Template built from the server's response for the given ID, or
-        None if the server returns no template data.
+        None if no template has that ID (Listmonk answers an unknown ID with HTTP 400).
 
     Raises:
         OperationNotAllowedError: If the base URL has not been set or you have not logged in.
-        httpx2.HTTPStatusError: If the server responds with a 4xx or 5xx status (e.g. an unknown template ID).
+        httpx2.HTTPStatusError: If the server responds with a 4xx or 5xx status other
+            than the 400 it uses for an unknown ID.
         ValidationError: If the response is empty or is not valid JSON.
 
     Examples:
@@ -2005,6 +2020,9 @@ def template_by_id(template_id: int, timeout_config: Optional[httpx2.Timeout] = 
     require_login()
 
     resp = api_get(urls.template_id.format(template_id=template_id), timeout_config)
+    if resp.status_code == 400:
+        return None
+
     data = parsed_json(resp)
     template_data = data.get('data', {})
     if not template_data:
@@ -2365,7 +2383,7 @@ def delete_list(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) -
     list_by_id(list_id, timeout_config)  # Raises if there is no such list.
 
     resp = api_delete(urls.lst.format(list_id=list_id), timeout_config)
-    return parsed_json(resp).get('data', False)
+    return bool(parsed_json(resp).get('data', False))
 
 
 # endregion
@@ -2388,7 +2406,9 @@ def update_list(
     Update an existing mailing list on the server.
 
     Only the parameters you pass (that are not None) are included in the update
-    payload, so omitted fields are left unchanged.
+    payload, so omitted fields are left unchanged. Listmonk overwrites a list's tags on
+    every update, so when ``tags`` is omitted the list's current tags are fetched and
+    sent back, which costs one extra request.
 
     Args:
         list_id: The numeric ID of the list to update. Required.
@@ -2444,8 +2464,8 @@ def update_list(
     if status is not None:
         payload['status'] = status
 
-    if tags is not None:
-        payload['tags'] = tags
+    # Listmonk's update-list query always writes tags, so resend the current ones to keep them.
+    payload['tags'] = tags if tags is not None else list_by_id(list_id, timeout_config).tags
 
     if description is not None:
         payload['description'] = description

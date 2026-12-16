@@ -187,7 +187,7 @@ def test_campaign_by_id_returns_the_campaign(fake_server):
 
 
 def test_campaign_by_id_returns_none_when_missing(fake_server):
-    fake_server.respond('GET', '/api/campaigns/123', json={'data': {}})
+    fake_server.respond('GET', '/api/campaigns/123', status_code=400, json={'message': 'Campaign not found.'})
     assert listmonk.campaign_by_id(123) is None
 
 
@@ -233,7 +233,7 @@ def test_create_campaign_keeps_the_from_address_as_written(fake_server):
     assert fake_server.last_request.json['from_email'] == 'Talk Python <News@TalkPython.fm>'
 
 
-@pytest.mark.parametrize('name, subject', [('', 'Subject'), ('   ', 'Subject'), ('Name', '')])
+@pytest.mark.parametrize('name, subject', [('', 'Subject'), ('   ', 'Subject'), ('Name', ''), ('Name', '   ')])
 def test_create_campaign_requires_name_and_subject(fake_server, name, subject):
     with pytest.raises(ValueError):
         listmonk.create_campaign(name, subject)
@@ -253,7 +253,7 @@ def test_delete_campaign_deletes_an_existing_campaign(fake_server):
 
 
 def test_delete_campaign_returns_false_when_missing(fake_server):
-    fake_server.respond('GET', '/api/campaigns/123', json={'data': {}})
+    fake_server.respond('GET', '/api/campaigns/123', status_code=400, json={'message': 'Campaign not found.'})
 
     assert listmonk.delete_campaign(123) is False
 
@@ -366,7 +366,7 @@ def test_test_campaign_surfaces_unknown_recipients_as_an_http_error(fake_server)
 
 
 def test_test_campaign_returns_false_when_the_campaign_is_missing(fake_server):
-    fake_server.respond('GET', '/api/campaigns/123', json={'data': {}})
+    fake_server.respond('GET', '/api/campaigns/123', status_code=400, json={'message': 'Campaign not found.'})
 
     assert listmonk.test_campaign(123, ['pat@example.com']) is False
 
@@ -399,7 +399,7 @@ def test_set_campaign_status_puts_the_new_status(fake_server):
 
 
 def test_set_campaign_status_returns_none_when_the_campaign_is_missing(fake_server):
-    fake_server.respond('GET', '/api/campaigns/123', json={'data': {}})
+    fake_server.respond('GET', '/api/campaigns/123', status_code=400, json={'message': 'Campaign not found.'})
 
     assert listmonk.set_campaign_status(123, models.CampaignStatuses.running) is None
 

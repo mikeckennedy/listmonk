@@ -86,10 +86,20 @@ def test_create_list_rejects_bad_arguments(fake_server, kwargs):
 def test_update_list_sends_only_the_provided_fields(fake_server):
     fake_server.respond('PUT', '/api/lists/3', json={'data': mailing_list_json(id=3, name='Renamed')})
 
-    updated = listmonk.update_list(3, list_name='Renamed')
+    updated = listmonk.update_list(3, list_name='Renamed', tags=['news'])
 
     assert updated.name == 'Renamed'
-    assert fake_server.last_request.json == {'name': 'Renamed'}
+    assert fake_server.last_request.json == {'name': 'Renamed', 'tags': ['news']}
+
+
+def test_update_list_keeps_the_current_tags_when_none_are_given(fake_server):
+    # Listmonk's update writes tags unconditionally, so leaving them out would wipe them.
+    fake_server.respond('GET', '/api/lists/3', json={'data': mailing_list_json(id=3, tags=['vip', 'news'])})
+    fake_server.respond('PUT', '/api/lists/3', json={'data': mailing_list_json(id=3, name='Renamed')})
+
+    listmonk.update_list(3, list_name='Renamed')
+
+    assert fake_server.last_request.json == {'name': 'Renamed', 'tags': ['vip', 'news']}
 
 
 @pytest.mark.parametrize(
@@ -115,6 +125,13 @@ def test_delete_list_checks_existence_then_deletes(fake_server):
     assert listmonk.delete_list(3) is True
 
     assert [(r.method, r.path) for r in fake_server.requests] == [('GET', '/api/lists/3'), ('DELETE', '/api/lists/3')]
+
+
+def test_delete_list_returns_a_bool_whatever_the_server_sends(fake_server):
+    fake_server.respond('GET', '/api/lists/3', json={'data': mailing_list_json(id=3)})
+    fake_server.respond('DELETE', '/api/lists/3', json={'data': None})
+
+    assert listmonk.delete_list(3) is False
 
 
 def test_delete_list_requires_an_id(fake_server):

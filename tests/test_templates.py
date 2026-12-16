@@ -32,7 +32,7 @@ def test_template_by_id_returns_the_template(fake_server):
 
 
 def test_template_by_id_returns_none_when_missing(fake_server):
-    fake_server.respond('GET', '/api/templates/99', json={'data': {}})
+    fake_server.respond('GET', '/api/templates/99', status_code=400, json={'message': 'Template not found.'})
     assert listmonk.template_by_id(99) is None
 
 
@@ -102,10 +102,29 @@ def test_create_template_posts_payload(fake_server):
     assert CONTENT_PLACEHOLDER in payload['body']
 
 
-def test_create_template_requires_the_content_placeholder(fake_server):
+@pytest.mark.parametrize('template_type', [None, 'campaign'])
+def test_create_template_requires_the_content_placeholder_in_campaign_templates(fake_server, template_type):
     with pytest.raises(ValueError, match='placeholder'):
-        listmonk.create_template('Broken', '<p>No content marker here</p>')
+        listmonk.create_template('Broken', '<p>No content marker here</p>', type=template_type)
     assert fake_server.requests == []
+
+
+@pytest.mark.parametrize('template_type', ['tx', 'campaign_visual'])
+def test_create_template_does_not_require_the_placeholder_in_other_types(fake_server, template_type):
+    fake_server.respond('POST', '/api/templates', json={'data': template_json(type=template_type)})
+
+    listmonk.create_template('Receipt', 'Hi {{ .Tx.Data.name }}', type=template_type)
+
+    assert fake_server.last_request.json['body'] == 'Hi {{ .Tx.Data.name }}'
+
+
+def test_create_template_accepts_the_placeholder_without_spaces(fake_server):
+    # The server's own check allows any spacing inside the braces.
+    fake_server.respond('POST', '/api/templates', json={'data': template_json()})
+
+    listmonk.create_template('Tight', '<div>{{template "content" .}}</div>', type='campaign')
+
+    assert fake_server.last_request.json['body'] == '<div>{{template "content" .}}</div>'
 
 
 @pytest.mark.parametrize('name, body', [('', 'body'), ('   ', 'body'), ('Name', '')])
@@ -142,7 +161,7 @@ def test_delete_template_deletes_an_existing_template(fake_server):
 
 
 def test_delete_template_returns_false_when_missing(fake_server):
-    fake_server.respond('GET', '/api/templates/99', json={'data': {}})
+    fake_server.respond('GET', '/api/templates/99', status_code=400, json={'message': 'Template not found.'})
 
     assert listmonk.delete_template(99) is False
 
@@ -157,5 +176,5 @@ def test_set_default_template_promotes_an_existing_template(fake_server):
 
 
 def test_set_default_template_returns_false_when_missing(fake_server):
-    fake_server.respond('GET', '/api/templates/99', json={'data': {}})
+    fake_server.respond('GET', '/api/templates/99', status_code=400, json={'message': 'Template not found.'})
     assert listmonk.set_default_template(99) is False

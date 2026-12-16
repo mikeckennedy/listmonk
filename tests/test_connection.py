@@ -77,6 +77,11 @@ def test_is_healthy_when_server_is_up(fake_server, logged_in):
     assert listmonk.is_healthy() is True
 
 
+def test_is_healthy_returns_a_bool_whatever_the_server_sends(fake_server, logged_in):
+    fake_server.respond('GET', '/api/health', json={'data': {'status': 'ok'}})
+    assert listmonk.is_healthy() is True
+
+
 def test_is_healthy_false_on_server_error(fake_server, logged_in):
     fake_server.respond('GET', '/api/health', status_code=500)
     assert listmonk.is_healthy() is False
