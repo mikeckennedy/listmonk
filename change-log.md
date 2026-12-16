@@ -10,10 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 ### Changed
+* Python 3.11 is now the minimum supported version (`requires-python = ">=3.11"`). Python 3.10 reached end of life in October 2026. The type check (`ty.toml`) now targets 3.11, the new floor
+* `SubscriberStatuses` and `CampaignStatuses` now derive from the standard library's `enum.StrEnum` instead of `strenum.LowercaseStrEnum`. Their members, values, and string behavior are unchanged
 
 ### Deprecated
 
 ### Removed
+* The `strenum` dependency, no longer needed now that Python 3.11's `enum.StrEnum` covers it
 
 ### Fixed
 

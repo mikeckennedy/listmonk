@@ -256,11 +256,15 @@ reference:
       contents:
         - models.MailingList
         - models.SubscriberStatus
-        - models.SubscriberStatuses
+        # The docstring's Attributes section already describes each member.
+        - name: models.SubscriberStatuses
+          members: false
         - models.Subscriber
         - models.CreateSubscriberModel
         - models.Campaign
-        - models.CampaignStatuses
+        # The docstring's Attributes section already describes each member.
+        - name: models.CampaignStatuses
+          members: false
         - models.CreateCampaignModel
         - models.UpdateCampaignModel
         - models.CampaignPreview

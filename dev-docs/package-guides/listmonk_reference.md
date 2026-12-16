@@ -31,7 +31,7 @@
 pip install listmonk
 ```
 
-Dependencies: `httpx2`, `pydantic`, `strenum`
+Dependencies: `httpx2`, `pydantic`
 
 ---
 
@@ -653,7 +653,7 @@ from listmonk.models import (
 ### `SubscriberStatuses` (Enum)
 
 ```python
-class SubscriberStatuses(LowercaseStrEnum):
+class SubscriberStatuses(enum.StrEnum):
     enabled = 'enabled'
     disabled = 'disabled'
     blocklisted = 'blocklisted'

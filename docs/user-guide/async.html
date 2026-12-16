@@ -482,7 +482,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="timeouts-and-errors" class="level1">
 <h1>Timeouts and errors</h1>
 <p>Nothing changes here. Every twin accepts <code>timeout_config=httpx2.Timeout(...)</code> with the same 10-second default, and raises exactly what its sync function raises: <a href="../reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">OperationNotAllowedError</a> before a login, <code>ValueError</code> and <code>TypeError</code> for bad arguments before any request is sent, <code>httpx2.HTTPStatusError</code> for an error status, and <a href="../reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">listmonk.errors.ValidationError</a> for a body that is not JSON. The twins that return <code>False</code> or <code>None</code> instead of raising do so in the same cases. <a href="../user-guide/error-handling.html">Errors and troubleshooting</a> applies to both halves of the API.</p>
-<p>You can also bound a whole group of calls from the outside with <code>asyncio.timeout()</code> (Python 3.11 and later) or <code>asyncio.wait_for()</code>. Cancelling an <code>_async</code> call cancels its request cleanly.</p>
+<p>You can also bound a whole group of calls from the outside with <code>asyncio.timeout()</code> or <code>asyncio.wait_for()</code>. Cancelling an <code>_async</code> call cancels its request cleanly.</p>
 </section>
 <section id="connections" class="level1">
 <h1>Connections</h1>

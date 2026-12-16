@@ -5949,7 +5949,7 @@ A breakdown of subscriber counts by subscription status for a mailing list.
 5
 ```
 
-SubscriberStatuses()
+SubscriberStatuses
 
 The global status of a subscriber on the Listmonk instance.
 
@@ -6202,7 +6202,7 @@ An email campaign on the Listmonk instance.
 ('draft', 0, 1500)
 ```
 
-CampaignStatuses()
+CampaignStatuses
 
 The lifecycle status of a campaign.
 
@@ -6609,7 +6609,7 @@ It is a flat module, not a client class. You configure it once, then call functi
 pip install listmonk
 ```
 
-Or `uv add listmonk`. It needs Python 3.10 or newer and pulls in [httpx2](https://github.com/pydantic/httpx2) for HTTP, [Pydantic](https://pydantic.dev) for the models, and `strenum` for the status enums. The package ships `py.typed`, so ty, mypy, and pyright see the real signatures.
+Or `uv add listmonk`. It needs Python 3.11 or newer and pulls in [httpx2](https://github.com/pydantic/httpx2) for HTTP and [Pydantic](https://pydantic.dev) for the models. The package ships `py.typed`, so ty, mypy, and pyright see the real signatures.
 
 ## Create an API user
 
@@ -7268,7 +7268,7 @@ By default `asyncio.gather()` raises the first exception it meets, and the remai
 
 Nothing changes here. Every twin accepts `timeout_config=httpx2.Timeout(...)` with the same 10-second default, and raises exactly what its sync function raises: `OperationNotAllowedError` before a login, `ValueError` and `TypeError` for bad arguments before any request is sent, `httpx2.HTTPStatusError` for an error status, and `listmonk.errors.ValidationError` for a body that is not JSON. The twins that return `False` or `None` instead of raising do so in the same cases. [Errors and troubleshooting](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html) applies to both halves of the API.
 
-You can also bound a whole group of calls from the outside with `asyncio.timeout()` (Python 3.11 and later) or `asyncio.wait_for()`. Cancelling an `_async` call cancels its request cleanly.
+You can also bound a whole group of calls from the outside with `asyncio.timeout()` or `asyncio.wait_for()`. Cancelling an `_async` call cancels its request cleanly.
 
 ## Connections
 

@@ -110,7 +110,7 @@ By default `asyncio.gather()` raises the first exception it meets, and the remai
 
 Nothing changes here. Every twin accepts `timeout_config=httpx2.Timeout(...)` with the same 10-second default, and raises exactly what its sync function raises: `OperationNotAllowedError` before a login, `ValueError` and `TypeError` for bad arguments before any request is sent, `httpx2.HTTPStatusError` for an error status, and `listmonk.errors.ValidationError` for a body that is not JSON. The twins that return `False` or `None` instead of raising do so in the same cases. [Errors and troubleshooting](error-handling.qmd) applies to both halves of the API.
 
-You can also bound a whole group of calls from the outside with `asyncio.timeout()` (Python 3.11 and later) or `asyncio.wait_for()`. Cancelling an `_async` call cancels its request cleanly.
+You can also bound a whole group of calls from the outside with `asyncio.timeout()` or `asyncio.wait_for()`. Cancelling an `_async` call cancels its request cleanly.
 
 ## Connections
 

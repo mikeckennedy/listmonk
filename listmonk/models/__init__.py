@@ -1,12 +1,12 @@
 import datetime
+import enum
 from typing import Any, Optional
 
 import pydantic
 from pydantic import BaseModel, field_serializer, field_validator
-from strenum import LowercaseStrEnum
 
 
-class SubscriberStatuses(LowercaseStrEnum):
+class SubscriberStatuses(enum.StrEnum):
     """The global status of a subscriber on the Listmonk instance.
 
     Attributes:
@@ -27,7 +27,7 @@ class SubscriberStatuses(LowercaseStrEnum):
     blocklisted = 'blocklisted'
 
 
-class CampaignStatuses(LowercaseStrEnum):
+class CampaignStatuses(enum.StrEnum):
     """The lifecycle status of a campaign.
 
     Attributes:

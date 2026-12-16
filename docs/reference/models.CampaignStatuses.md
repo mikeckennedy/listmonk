@@ -7,7 +7,7 @@ Usage
 [Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L30-L53)
 
 ``` python
-models.CampaignStatuses()
+models.CampaignStatuses
 ```
 
 ## Attributes

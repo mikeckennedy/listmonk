@@ -3,7 +3,7 @@ name: listmonk
 description: >
   Python client for a self-hosted Listmonk email server: subscribers, mailing lists, campaigns, templates, media, and transactional email, built on httpx2 and Pydantic. Use when adding listmonk to a Python app, writing code that calls listmonk.* functions or their awaitable *_async twins, choosing between transactional subscriber modes or campaign status calls, or when a call raises OperationNotAllowedError, httpx2.HTTPStatusError (403 Forbidden, 400 No known subscribers to test), or listmonk.errors.ValidationError.
 license: MIT
-compatibility: Requires Python >=3.10 and a reachable Listmonk instance with an API user.
+compatibility: Requires Python >=3.11 and a reachable Listmonk instance with an API user.
 ---
 
 # listmonk

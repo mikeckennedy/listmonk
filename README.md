@@ -40,7 +40,7 @@ The [async guide](https://mkennedy.codes/docs/listmonk/user-guide/async.html) co
 pip install listmonk    # or: uv add listmonk
 ```
 
-It needs Python 3.10 or newer. You need two things from your Listmonk instance: its address, and an API user. Recent Listmonk versions want you to create a dedicated API user with a token under Users rather than reusing your own login, and the role you give that user decides what the client is allowed to do. [Getting started](https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html) walks through it.
+It needs Python 3.11 or newer. You need two things from your Listmonk instance: its address, and an API user. Recent Listmonk versions want you to create a dedicated API user with a token under Users rather than reusing your own login, and the role you give that user decides what the client is allowed to do. [Getting started](https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html) walks through it.
 
 ## Documentation
 

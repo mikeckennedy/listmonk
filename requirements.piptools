@@ -1,3 +1,2 @@
 httpx2>=2.0
 pydantic
-strenum

@@ -15,7 +15,7 @@ It is a flat module, not a client class. You configure it once, then call functi
 pip install listmonk
 ```
 
-Or `uv add listmonk`. It needs Python 3.10 or newer and pulls in [httpx2](https://github.com/pydantic/httpx2) for HTTP, [Pydantic](https://pydantic.dev) for the models, and `strenum` for the status enums. The package ships `py.typed`, so ty, mypy, and pyright see the real signatures.
+Or `uv add listmonk`. It needs Python 3.11 or newer and pulls in [httpx2](https://github.com/pydantic/httpx2) for HTTP and [Pydantic](https://pydantic.dev) for the models. The package ships `py.typed`, so ty, mypy, and pyright see the real signatures.
 
 ## Create an API user
 

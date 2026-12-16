@@ -7,7 +7,7 @@ Usage
 [Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L9-L27)
 
 ``` python
-models.SubscriberStatuses()
+models.SubscriberStatuses
 ```
 
 ## Attributes

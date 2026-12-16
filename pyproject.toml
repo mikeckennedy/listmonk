@@ -4,7 +4,7 @@ version = "1.1.38"
 description = "Listmonk Email API Client for Python"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 keywords = [
     "listmonk",
     "email",
@@ -31,7 +31,6 @@ classifiers = [
     'License :: OSI Approved :: MIT License',
     'Programming Language :: Python',
     'Programming Language :: Python :: 3',
-    'Programming Language :: Python :: 3.10',
     'Programming Language :: Python :: 3.11',
     'Programming Language :: Python :: 3.12',
     'Programming Language :: Python :: 3.13',
@@ -42,19 +41,17 @@ classifiers = [
 dependencies = [
     "httpx2>=2.0",
     "pydantic",
-    "strenum"
 ]
 
 [project.optional-dependencies]
 dev = [
-    # Documentation generator (Quarto-based). Marker keeps [dev] installable on 3.10,
-    # which great-docs does not support.
-    "great-docs; python_version >= '3.11'",
+    # Documentation generator (Quarto-based).
+    "great-docs",
     "pytest",
     # Authoritative type checker; `tests/test_type_check.py` fails on any diagnostic.
     # Floor, not a pin: ty is pre-1.0, so a version bump can surface new diagnostics.
     # That is a real finding to fix, not a build break to avoid.
-    "ty>=0.0.65",
+    "ty>=0.0.99",
 ]
 
 
