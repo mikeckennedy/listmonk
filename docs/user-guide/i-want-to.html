@@ -144,6 +144,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="../recipes/index.html"> 
+<span class="menu-text">Recipes</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="../reference/index.html"> 
 <span class="menu-text">API Reference</span></a>
   </li>  
@@ -205,18 +209,12 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">In your web app</span></a>
   </div>
 </li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/error-handling.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Errors and troubleshooting</span></a>
-  </div>
-</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-2-label">Working with Listmonk</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Everyday jobs</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
@@ -249,26 +247,34 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Templates</span></a>
   </div>
 </li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/recipes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Recipes</span></a>
-  </div>
-</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-3-label">Under the hood</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Help</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/error-handling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Errors and troubleshooting</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/testing.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Testing your integration</span></a>
   </div>
 </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Background</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/how-it-works.html" class="sidebar-item-text sidebar-link">
@@ -336,7 +342,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>Sign someone up who might already be in Listmonk</td>
 <td><a href="../reference/subscriber_by_email.html#listmonk.subscriber_by_email" class="gdls-link gdls-code">subscriber_by_email()</a>, then <a href="../reference/create_subscriber.html#listmonk.create_subscriber" class="gdls-link gdls-code">create_subscriber()</a> or <a href="../reference/update_subscriber.html#listmonk.update_subscriber" class="gdls-link gdls-code">update_subscriber()</a></td>
-<td><a href="../user-guide/recipes.html#handle-a-signup-form">Recipe</a></td>
+<td><a href="../recipes/signup-form.html">Recipe</a></td>
 </tr>
 <tr class="odd">
 <td>Look someone up by their email</td>
@@ -371,7 +377,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>Erase someone completely (a “forget me” request)</td>
 <td><code>delete_subscriber(email)</code></td>
-<td><a href="../user-guide/recipes.html#handle-an-unsubscribe-link">Recipe</a></td>
+<td><a href="../user-guide/subscribers.html#pausing-unsubscribing-and-deleting">Subscribers</a></td>
 </tr>
 </tbody>
 </table>
@@ -400,12 +406,12 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>Keep a list in step with my user table</td>
 <td><a href="../reference/subscriber_by_email.html#listmonk.subscriber_by_email" class="gdls-link gdls-code">subscriber_by_email()</a> per user, then <a href="../reference/add_subscribers_to_lists.html#listmonk.add_subscribers_to_lists" class="gdls-link gdls-code">add_subscribers_to_lists()</a> in batches</td>
-<td><a href="../user-guide/recipes.html#sync-your-user-table-into-a-list">Recipe</a></td>
+<td><a href="../recipes/sync-user-table.html">Recipe</a></td>
 </tr>
 <tr class="even">
 <td>Take someone off one list but leave the others</td>
 <td><code>update_subscriber(sub, remove_from_lists={list_id})</code></td>
-<td><a href="../user-guide/recipes.html#handle-an-unsubscribe-link">Recipe</a></td>
+<td><a href="../recipes/unsubscribe-link.html">Recipe</a></td>
 </tr>
 <tr class="odd">
 <td>Confirm a double opt-in from my own confirmation page</td>
@@ -434,7 +440,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>Send a password reset</td>
 <td><code>send_transactional_email(email, tx_template_id, subscriber_mode='fallback', template_data={...})</code></td>
-<td><a href="../user-guide/recipes.html#send-a-password-reset">Recipe</a></td>
+<td><a href="../recipes/password-reset.html">Recipe</a></td>
 </tr>
 <tr class="even">
 <td>Email someone who isn’t a subscriber (an invite, a guest’s receipt)</td>
@@ -449,7 +455,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>Attach a PDF to a receipt</td>
 <td><code>send_transactional_email(..., attachments=[Path('receipt.pdf')])</code></td>
-<td><a href="../user-guide/recipes.html#send-a-receipt-with-a-pdf">Recipe</a></td>
+<td><a href="../recipes/receipt-with-pdf.html">Recipe</a></td>
 </tr>
 <tr class="odd">
 <td>Send one email to several people</td>
@@ -459,7 +465,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>Send a newsletter to a list</td>
 <td><a href="../reference/create_campaign.html#listmonk.create_campaign" class="gdls-link gdls-code">create_campaign()</a>, then <a href="../reference/test_campaign.html#listmonk.test_campaign" class="gdls-link gdls-code">test_campaign()</a>, then <a href="../reference/start_campaign.html#listmonk.start_campaign" class="gdls-link gdls-code">start_campaign()</a></td>
-<td><a href="../user-guide/recipes.html#send-a-newsletter-from-code">Recipe</a></td>
+<td><a href="../recipes/newsletter.html">Recipe</a></td>
 </tr>
 <tr class="odd">
 <td>Read the newsletter in my own inbox before it goes out</td>

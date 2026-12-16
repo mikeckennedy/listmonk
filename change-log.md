@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * A user guide page, "In your web app", covering where to connect in Flask, FastAPI, and Django, keeping email failures and slow responses out of the request, several worker processes, health checks, and calling the sync client from async views with `asyncio.to_thread()`, `def` routes, or `BackgroundTasks`. The README, getting started, "How it works", and the agent skill link to it
 
 ### Changed
+* The user guide sidebar is regrouped into Get started (I want to…, getting started, web apps), Everyday jobs (subscribers, lists, transactional email, campaigns, templates), Help (errors, testing), and Background (how it works); errors no longer sit in Get started
+* Recipes moved out of the user guide into their own Recipes navbar section, one page per recipe with a card index, so each has its own URL. Every recipe page imports what it uses and stands alone, and the old `user-guide/recipes.html` URL is gone
 * The docs sources moved from the repo root into `docs-source/` (`great-docs.yml`, `user_guide/`, `skills/listmonk/SKILL.md`, and the new `assets/`), using great-docs' migrate-layout. The published site stays in `docs/`; `scripts/build_docs.py` now builds with `--config docs-source/great-docs.yml` and mirrors `docs-source/_site/`
 * CLAUDE.md documents running ruff and ty from the venv (`ty check --python venv`), the new docs layout, and keeping the README, user guide, skill, and changelog in step with public changes
 

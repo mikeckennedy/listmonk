@@ -3682,14 +3682,14 @@ Find the thing you are trying to do, and the table gives you the call that does 
 | I want to… | Call | Read more |
 | ---------- | ---- | --------- |
 | Add someone who just signed up | `create_subscriber(email, name, list_ids={7}, pre_confirm=True)` | [Subscribers](subscribers.qmd#creating-one) |
-| Sign someone up who might already be in Listmonk | `subscriber_by_email()`, then `create_subscriber()` or `update_subscriber()` | [Recipe](recipes.qmd#handle-a-signup-form) |
+| Sign someone up who might already be in Listmonk | `subscriber_by_email()`, then `create_subscriber()` or `update_subscriber()` | [Recipe](../recipes/signup-form.qmd) |
 | Look someone up by their email | `subscriber_by_email(email)`, which returns `None` if there's no match | [Subscribers](subscribers.qmd#finding-one) |
 | Store my app's data on a person (plan, signup source) | `attribs={...}` on create, or change `sub.attribs` and call `update_subscriber(sub)` | [Subscribers](subscribers.qmd#changing-one) |
 | Find everyone on the pro plan, or in Portland | `subscribers(query_text="subscribers.attribs->>'plan' = 'pro'")` | [Subscribers](subscribers.qmd#finding-many) |
 | Stop emailing someone who clicked unsubscribe | `block_subscriber(sub)` | [Subscribers](subscribers.qmd#pausing-unsubscribing-and-deleting) |
 | Pause someone's email without unsubscribing them | `disable_subscriber(sub)`, and `enable_subscriber(sub)` to resume | [Subscribers](subscribers.qmd#pausing-unsubscribing-and-deleting) |
 | Take someone back after they unsubscribed | `unblock_subscriber(sub)`; `enable_subscriber()` alone leaves them on no lists | [Subscribers](subscribers.qmd#pausing-unsubscribing-and-deleting) |
-| Erase someone completely (a "forget me" request) | `delete_subscriber(email)` | [Recipe](recipes.qmd#handle-an-unsubscribe-link) |
+| Erase someone completely (a "forget me" request) | `delete_subscriber(email)` | [Subscribers](subscribers.qmd#pausing-unsubscribing-and-deleting) |
 
 ## Lists
 
@@ -3697,8 +3697,8 @@ Find the thing you are trying to do, and the table gives you the call that does 
 | ---------- | ---- | --------- |
 | Create a list from code | `create_list('Beta testers', optin='single')` | [Lists](lists.qmd#creating-and-changing-lists) |
 | Put many existing people on a list | `add_subscribers_to_lists(subscriber_ids, [list_id])` | [Lists](lists.qmd#membership) |
-| Keep a list in step with my user table | `subscriber_by_email()` per user, then `add_subscribers_to_lists()` in batches | [Recipe](recipes.qmd#sync-your-user-table-into-a-list) |
-| Take someone off one list but leave the others | `update_subscriber(sub, remove_from_lists={list_id})` | [Recipe](recipes.qmd#handle-an-unsubscribe-link) |
+| Keep a list in step with my user table | `subscriber_by_email()` per user, then `add_subscribers_to_lists()` in batches | [Recipe](../recipes/sync-user-table.qmd) |
+| Take someone off one list but leave the others | `update_subscriber(sub, remove_from_lists={list_id})` | [Recipe](../recipes/unsubscribe-link.qmd) |
 | Confirm a double opt-in from my own confirmation page | `confirm_optin(sub.uuid, the_list.uuid)` | [Lists](lists.qmd#single-and-double-opt-in) |
 | Skip the confirmation email because my form already asked | `create_subscriber(..., pre_confirm=True)` | [Lists](lists.qmd#single-and-double-opt-in) |
 
@@ -3706,12 +3706,12 @@ Find the thing you are trying to do, and the table gives you the call that does 
 
 | I want to… | Call | Read more |
 | ---------- | ---- | --------- |
-| Send a password reset | `send_transactional_email(email, tx_template_id, subscriber_mode='fallback', template_data={...})` | [Recipe](recipes.qmd#send-a-password-reset) |
+| Send a password reset | `send_transactional_email(email, tx_template_id, subscriber_mode='fallback', template_data={...})` | [Recipe](../recipes/password-reset.qmd) |
 | Email someone who isn't a subscriber (an invite, a guest's receipt) | `send_transactional_email(..., subscriber_mode='external')` | [Transactional email](transactional-email.qmd#people-who-are-not-subscribers) |
 | Put my data in the email (a name, a reset link) | `template_data={'reset_url': url}`, read in the template as `{{{ .Tx.Data.reset_url }}}` | [Transactional email](transactional-email.qmd#where-the-data-goes) |
-| Attach a PDF to a receipt | `send_transactional_email(..., attachments=[Path('receipt.pdf')])` | [Recipe](recipes.qmd#send-a-receipt-with-a-pdf) |
+| Attach a PDF to a receipt | `send_transactional_email(..., attachments=[Path('receipt.pdf')])` | [Recipe](../recipes/receipt-with-pdf.qmd) |
 | Send one email to several people | Pass a list of addresses instead of one string | [Transactional email](transactional-email.qmd#several-recipients-in-one-call) |
-| Send a newsletter to a list | `create_campaign()`, then `test_campaign()`, then `start_campaign()` | [Recipe](recipes.qmd#send-a-newsletter-from-code) |
+| Send a newsletter to a list | `create_campaign()`, then `test_campaign()`, then `start_campaign()` | [Recipe](../recipes/newsletter.qmd) |
 | Read the newsletter in my own inbox before it goes out | `test_campaign(campaign_id, ['you@example.com'])` | [Campaigns](campaigns.qmd#test-before-you-send) |
 | Send a newsletter later | `create_campaign(..., send_at=when)`, then `set_campaign_status(id, CampaignStatuses.scheduled)` | [Campaigns](campaigns.qmd#send-pause-cancel) |
 | Stop a newsletter that is sending | `pause_campaign(id)` to resume later, `cancel_campaign(id)` for good | [Campaigns](campaigns.qmd#send-pause-cancel) |
@@ -3801,10 +3801,11 @@ Looking for one specific job? [I want to…](i-want-to.qmd) maps everyday goals 
 - [Transactional email](transactional-email.qmd): password resets, receipts, and invites, including to people who are not subscribers.
 - [Campaigns](campaigns.qmd): the campaign life cycle from draft to sent, with media, previews, and test sends.
 - [Templates](templates.qmd): the frame around every message, and the one rule every template must follow.
-- [Recipes](recipes.qmd): copy-ready handlers for signup forms, unsubscribe links, receipts, and syncing your user table.
 - [Errors and troubleshooting](error-handling.qmd): which calls raise, which return `False` or `None`, and what the common errors mean.
 - [Testing your integration](testing.qmd): fake the server so your app's tests never touch a real Listmonk.
 - [How it works](how-it-works.qmd): module-level state, httpx2, the models, and what the client does not cover.
+
+Want working code for a whole job? The [Recipes](../recipes/index.qmd) section has one short page each for a signup form, an unsubscribe link, a receipt with a PDF, a password reset, syncing your user table into a list, sending a newsletter, and a health check.
 
 
 ### In your web app
@@ -4037,116 +4038,8 @@ def test_signup_sends_welcome(fake_listmonk, monkeypatch):
 The same applies to FastAPI: patch `mail.connect` before entering `with TestClient(app)`, which runs the lifespan handler.
 
 
-### Errors and troubleshooting
 
-Bad news arrives in two shapes in this library. Some calls raise. Others hand you a `False` or a `None` and expect you to look. Knowing which shape a call uses is the difference between a `try/except` that works and one that never fires.
-
-## Calls that raise
-
-Every data call checks the client state first and raises `listmonk.errors.OperationNotAllowedError` if [`set_url_base()`](../reference/set_url_base.qmd) or a successful [`login()`](../reference/login.qmd) has not happened yet.
-
-Bad arguments raise `ValueError` before any request is sent: an empty email in `create_subscriber()`, a campaign template body without the `{{{ template "content" . }}}` placeholder, a list type that is not `public` or `private`, a campaign with no name or subject. The two configuration calls are the exception: `set_url_base()` raises `listmonk.errors.ValidationError` for an empty URL or one without an `http://` or `https://` scheme, and `login()` raises it for an empty username or password.
-
-A 4xx or 5xx response from the server raises `httpx2.HTTPStatusError`. The exception carries the response, so `e.response.status_code` and `e.response.text` tell you what Listmonk said. Note the module name: this library uses [httpx2](https://github.com/pydantic/httpx2), the Pydantic-maintained fork of httpx, so catch `httpx2.HTTPStatusError`. An `httpx.HTTPStatusError` handler will not match.
-
-An empty response body, or one that is not JSON (a proxy's HTML error page, say), raises `listmonk.errors.ValidationError`. `OperationNotAllowedError` is a subclass of it, so one `except ValidationError` clause catches both.
-
-A missing attachment path in `send_transactional_email()` or `upload_media()` raises `listmonk.errors.ListmonkFileNotFoundError`, a subclass of the built-in `FileNotFoundError`.
-
-## Calls that return a value instead
-
-| Call | Returns | When |
-| ---- | ------- | ---- |
-| `login()`, `is_healthy()`, `verify_login()` | `False` | Credentials rejected, or the server unreachable. Never raises for these. |
-| `confirm_optin()`, `add_subscribers_to_lists()` | `False` | Any non-2xx response. `add_subscribers_to_lists()` also returns `False` for empty inputs. |
-| `subscriber_by_email()`, `subscriber_by_id()`, `subscriber_by_uuid()`, `campaign_by_id()`, `template_by_id()`, `template_by_name()` | `None` | Nothing matches. `template_by_name()` raises `ValidationError` instead when several templates share the name. |
-| `set_campaign_status()`, `start_campaign()`, `pause_campaign()`, `cancel_campaign()` | `None` | No campaign has that ID. |
-| `delete_subscriber()`, `delete_campaign()`, `delete_template()`, `test_campaign()` | `False` | The target does not exist. |
-| `update_subscriber()`, `update_campaign()`, `update_template()` | `None` | The follow-up fetch after a successful update finds nothing. Rare. |
-
-The odd one out is [`list_by_id()`](../reference/list_by_id.qmd), which returns a `MailingList` rather than an optional and raises if the list is missing: `ValidationError`, or `httpx2.HTTPStatusError` if the server answers with an error status. `delete_list()` checks with `list_by_id()` first, so it raises the same way.
-
-```python
-import httpx2
-import listmonk
-from listmonk.errors import OperationNotAllowedError, ValidationError
-
-try:
-    subscriber = listmonk.subscriber_by_email('someone@some.domain')
-except OperationNotAllowedError:
-    ...  # call set_url_base() and login() first
-except httpx2.HTTPStatusError as e:
-    ...  # e.response.status_code, e.response.text
-except ValidationError:
-    ...  # the server answered with something that is not JSON
-
-if subscriber is None:
-    ...  # no such subscriber; not an error
-```
-
-## Timeouts
-
-Every network call accepts `timeout_config`, an `httpx2.Timeout`, and defaults to 10 seconds. A slow or far-away instance, or a `subscribers()` call that pages through a large list, may need more:
-
-```python
-import httpx2
-
-everyone = listmonk.subscribers(timeout_config=httpx2.Timeout(timeout=60))
-```
-
-A timeout surfaces as an `httpx2.TimeoutException` from the underlying request.
-
-## OperationNotAllowedError: You must login before proceeding
-
-Authentication is module-level state. Call `set_url_base(url)` and then `login(user, password)` once at startup, before any other function, and check that `login()` returned `True`. A `False` return means the server rejected the credentials or could not be reached; no exception is raised in that case, which is why skipping the check leads here.
-
-If your app runs under several worker processes, each process has its own copy of that state and each needs to log in. A fixture or startup hook is the usual place.
-
-## Forbidden (403)
-
-```text
-httpx2.HTTPStatusError: Client error '403 Forbidden' for url 'https://yoursite.local/api/subscribers?page=1&per_page=100&query=subscribers.email='john@example.com''
-```
-
-Your password was fine; a bad one makes `login()` return `False` much earlier. The `query=` in the URL is the clue: this is a SQL-filtered subscriber lookup, and the API user's role lacks the `subscribers:sql_query` permission. Listmonk requires it whenever a `query` parameter is sent. Add the permission to the role in Users and Roles and retry. The [Listmonk roles documentation](https://listmonk.app/docs/roles-and-permissions/#user-roles) has the details.
-
-Which calls need it: [`subscribers(query_text=...)`](../reference/subscribers.qmd), [`subscriber_by_email()`](../reference/subscriber_by_email.qmd), and [`subscriber_by_uuid()`](../reference/subscriber_by_uuid.qmd). Which do not: [`subscriber_by_id()`](../reference/subscriber_by_id.qmd), which uses Listmonk's direct per-subscriber endpoint, and `subscribers(list_id=...)` without a query.
-
-A 403 from any other call means the role is missing the read or manage permission for that resource, or that the subscriber belongs to a list the API user may not see.
-
-## test_campaign() raised 400: No known subscribers to test
-
-Listmonk only sends campaign tests to addresses that already exist as subscribers. It does not create them, and when none of the addresses you passed are known it rejects the request with HTTP 400, which the client raises as `httpx2.HTTPStatusError`. Create the subscriber first (`create_subscriber(email, pre_confirm=True)`) or use an address that is already on a list. See [Campaigns](campaigns.qmd#test-before-you-send).
-
-## Campaign status change rejected (400)
-
-`start_campaign()`, `pause_campaign()`, and `cancel_campaign()` ask the server for a specific transition, and Listmonk only allows some: draft to scheduled or running, scheduled to draft, running to paused or cancelled, paused to running. Starting a finished campaign or pausing a draft comes back as a 400. Read the campaign's `status` first if you are unsure where it is.
-
-## HTTP 409 on create_subscriber()
-
-The email already exists on the instance. Look the subscriber up with `subscriber_by_email()` and update them instead; the [signup form recipe](recipes.qmd#handle-a-signup-form) shows the pattern.
-
-## SSL certificate verification failed
-
-httpx2 validates TLS certificates against your operating system's trust store by default (through `truststore`). If you self-host Listmonk behind a custom or corporate Certificate Authority that the OS does not trust, you may see:
-
-```text
-ssl.SSLCertVerificationError: certificate verify failed: unable to get local issuer certificate
-```
-
-The cleanest fix is to install your CA in the operating system's trust store. If you cannot, point the client at a CA bundle through the standard environment variables before the library makes its first request. This replaces the system trust store rather than adding to it, so the bundle must contain every CA you need:
-
-```bash
-export SSL_CERT_FILE=/path/to/your-ca-bundle.pem   # or SSL_CERT_DIR=/path/to/ca-dir
-```
-
-## A transactional email returned True but never arrived
-
-`send_transactional_email()` returns `True` when Listmonk accepted the message for delivery. What happens after that (SMTP rejection, bounce, a messenger that is down) is reported in the Logs section of the Listmonk admin, not back to the client. Check there first, then the recipient's spam folder.
-
-
-
-## Working with Listmonk
+## Everyday jobs
 
 ### Subscribers
 
@@ -4167,7 +4060,7 @@ print(sub.id, sub.uuid)
 
 [`create_subscriber()`](../reference/create_subscriber.qmd) lowercases and strips the email, strips the name, and always creates the person with a global status of `enabled`. The `list_ids` set is optional. `pre_confirm=True` tells Listmonk that your app already obtained consent, so it marks the subscriptions confirmed and sends no double opt-in email; leave it off for a double opt-in list and Listmonk will ask the person to confirm. `attribs` is any JSON-serialisable dict and is stored as-is.
 
-If the email already exists, Listmonk answers 409 and the client raises `httpx2.HTTPStatusError`. Look the person up first when that is a possibility; the [signup recipe](recipes.qmd#handle-a-signup-form) does exactly that.
+If the email already exists, Listmonk answers 409 and the client raises `httpx2.HTTPStatusError`. Look the person up first when that is a possibility; the [signup recipe](../recipes/signup-form.qmd) does exactly that.
 
 ## Finding one
 
@@ -4227,7 +4120,7 @@ listmonk.delete_subscriber(overriding_subscriber_id=201)  # gone, by ID, no look
 
 If you only want to take someone off one list while leaving the others alone, that is not a status change at all; use `update_subscriber(sub, remove_from_lists={list_id})`.
 
-Every `update_subscriber()` call, and so every wrapper above, confirms the subscriber's `unconfirmed` subscriptions, because it is sent with Listmonk's `preconfirm_subscriptions` flag. An update that only changes a name or an attribute will therefore confirm a pending double opt-in. It does not touch `unsubscribed` subscriptions; to put someone back on a list they left, use `add_subscribers_to_lists([sub.id], {list_id}, status='confirmed')`. The [unsubscribe recipe](recipes.qmd#handle-an-unsubscribe-link) shows both paths side by side.
+Every `update_subscriber()` call, and so every wrapper above, confirms the subscriber's `unconfirmed` subscriptions, because it is sent with Listmonk's `preconfirm_subscriptions` flag. An update that only changes a name or an attribute will therefore confirm a pending double opt-in. It does not touch `unsubscribed` subscriptions; to put someone back on a list they left, use `add_subscribers_to_lists([sub.id], {list_id}, status='confirmed')`. The [unsubscribe recipe](../recipes/unsubscribe-link.qmd) shows both paths side by side.
 
 ## Reading the model
 
@@ -4277,7 +4170,7 @@ ok = listmonk.add_subscribers_to_lists([201, 202, 203], [7, 9])
 ok = listmonk.add_subscribers_to_lists([201], [7], status='unconfirmed')
 ```
 
-It de-duplicates both ID sets, marks the new subscriptions `confirmed` unless you say `unconfirmed`, and returns `False` rather than raising when either set is empty or the server answers with an error. It takes subscriber IDs, not emails, so look people up first; the [sync recipe](recipes.qmd#sync-your-user-table-into-a-list) does that in bulk.
+It de-duplicates both ID sets, marks the new subscriptions `confirmed` unless you say `unconfirmed`, and returns `False` rather than raising when either set is empty or the server answers with an error. It takes subscriber IDs, not emails, so look people up first; the [sync recipe](../recipes/sync-user-table.qmd) does that in bulk.
 
 ## Single and double opt-in
 
@@ -4596,162 +4489,116 @@ listmonk.delete_template(3)  # True, or False if it did not exist
 Listmonk refuses to delete the default template for a type, which comes back as an `httpx2.HTTPStatusError`; make another template the default first.
 
 
-### Recipes
 
-Short, copy-ready versions of the jobs most apps need. Each assumes [`set_url_base()`](../reference/set_url_base.qmd) and [`login()`](../reference/login.qmd) already ran at startup, and each links to the guide page that explains the pieces.
+## Help
 
-## Handle a signup form
+### Errors and troubleshooting
 
-Someone ticks "send me the newsletter" on your signup form. They might already be a subscriber (they bought something last year), might be blocklisted (they unsubscribed and came back), or might be new. One function covers all three.
+Bad news arrives in two shapes in this library. Some calls raise. Others hand you a `False` or a `None` and expect you to look. Knowing which shape a call uses is the difference between a `try/except` that works and one that never fires.
+
+## Calls that raise
+
+Every data call checks the client state first and raises `listmonk.errors.OperationNotAllowedError` if [`set_url_base()`](../reference/set_url_base.qmd) or a successful [`login()`](../reference/login.qmd) has not happened yet.
+
+Bad arguments raise `ValueError` before any request is sent: an empty email in `create_subscriber()`, a campaign template body without the `{{{ template "content" . }}}` placeholder, a list type that is not `public` or `private`, a campaign with no name or subject. The two configuration calls are the exception: `set_url_base()` raises `listmonk.errors.ValidationError` for an empty URL or one without an `http://` or `https://` scheme, and `login()` raises it for an empty username or password.
+
+A 4xx or 5xx response from the server raises `httpx2.HTTPStatusError`. The exception carries the response, so `e.response.status_code` and `e.response.text` tell you what Listmonk said. Note the module name: this library uses [httpx2](https://github.com/pydantic/httpx2), the Pydantic-maintained fork of httpx, so catch `httpx2.HTTPStatusError`. An `httpx.HTTPStatusError` handler will not match.
+
+An empty response body, or one that is not JSON (a proxy's HTML error page, say), raises `listmonk.errors.ValidationError`. `OperationNotAllowedError` is a subclass of it, so one `except ValidationError` clause catches both.
+
+A missing attachment path in `send_transactional_email()` or `upload_media()` raises `listmonk.errors.ListmonkFileNotFoundError`, a subclass of the built-in `FileNotFoundError`.
+
+## Calls that return a value instead
+
+| Call | Returns | When |
+| ---- | ------- | ---- |
+| `login()`, `is_healthy()`, `verify_login()` | `False` | Credentials rejected, or the server unreachable. Never raises for these. |
+| `confirm_optin()`, `add_subscribers_to_lists()` | `False` | Any non-2xx response. `add_subscribers_to_lists()` also returns `False` for empty inputs. |
+| `subscriber_by_email()`, `subscriber_by_id()`, `subscriber_by_uuid()`, `campaign_by_id()`, `template_by_id()`, `template_by_name()` | `None` | Nothing matches. `template_by_name()` raises `ValidationError` instead when several templates share the name. |
+| `set_campaign_status()`, `start_campaign()`, `pause_campaign()`, `cancel_campaign()` | `None` | No campaign has that ID. |
+| `delete_subscriber()`, `delete_campaign()`, `delete_template()`, `test_campaign()` | `False` | The target does not exist. |
+| `update_subscriber()`, `update_campaign()`, `update_template()` | `None` | The follow-up fetch after a successful update finds nothing. Rare. |
+
+The odd one out is [`list_by_id()`](../reference/list_by_id.qmd), which returns a `MailingList` rather than an optional and raises if the list is missing: `ValidationError`, or `httpx2.HTTPStatusError` if the server answers with an error status. `delete_list()` checks with `list_by_id()` first, so it raises the same way.
 
 ```python
+import httpx2
 import listmonk
-from listmonk.models import SubscriberStatuses
+from listmonk.errors import OperationNotAllowedError, ValidationError
 
-NEWSLETTER = 7
+try:
+    subscriber = listmonk.subscriber_by_email('someone@some.domain')
+except OperationNotAllowedError:
+    ...  # call set_url_base() and login() first
+except httpx2.HTTPStatusError as e:
+    ...  # e.response.status_code, e.response.text
+except ValidationError:
+    ...  # the server answered with something that is not JSON
 
-
-def subscribe_to_newsletter(email: str, name: str, source: str) -> None:
-    sub = listmonk.subscriber_by_email(email)
-
-    if sub is None:
-        listmonk.create_subscriber(email, name, list_ids={NEWSLETTER}, pre_confirm=True,
-                                   attribs={'signup_source': source})
-        return
-
-    sub.attribs['signup_source'] = source
-    # They asked again, so re-enable them even if they had unsubscribed before.
-    listmonk.update_subscriber(sub, add_to_lists={NEWSLETTER}, status=SubscriberStatuses.enabled)
+if subscriber is None:
+    ...  # no such subscriber; not an error
 ```
 
-`pre_confirm=True` because your form collected consent; drop it to let Listmonk run double opt-in instead. The explicit `status=` matters: without it `update_subscriber()` keeps whatever status the person has, which is the right default everywhere except here. See [Subscribers](subscribers.qmd) and [Lists and segmentation](lists.qmd#single-and-double-opt-in).
+## Timeouts
 
-## Handle an unsubscribe link
-
-Your app has its own unsubscribe page. Decide whether the click means "take me off this one list" or "never email me again"; they are different calls.
-
-```python
-def unsubscribe(email: str, list_id: int | None = None) -> bool:
-    sub = listmonk.subscriber_by_email(email)
-    if sub is None:
-        return False
-
-    if list_id is not None:
-        listmonk.update_subscriber(sub, remove_from_lists={list_id})   # just this list
-    else:
-        listmonk.block_subscriber(sub)                                  # everything, for good
-    return True
-```
-
-`block_subscriber()` keeps the record with a `blocklisted` status, so a later import or sync cannot accidentally resurrect them. Use `delete_subscriber()` only for a genuine "forget me" request. See [Pausing, unsubscribing, and deleting](subscribers.qmd#pausing-unsubscribing-and-deleting).
-
-## Send a receipt with a PDF
-
-Receipts go to whoever paid, subscriber or not, so use external mode and carry everything the template needs in `template_data`.
-
-```python
-from pathlib import Path
-
-RECEIPT_TEMPLATE = 4  # a 'tx' template
-
-
-def send_receipt(email: str, order_id: int, total: str, pdf_path: Path) -> bool:
-    return listmonk.send_transactional_email(
-        email,
-        RECEIPT_TEMPLATE,
-        subscriber_mode='external',
-        template_data={'order_id': order_id, 'total': total},
-        attachments=[pdf_path],
-        content_type='html',
-        altbody=f'Thanks for order {order_id}. Your receipt is attached.',
-    )
-```
-
-In external mode only `{{{ .Subscriber.Email }}}` is available, so the template reads the order number as `{{{ .Tx.Data.order_id }}}`. See [Transactional email](transactional-email.qmd#people-who-are-not-subscribers).
-
-## Send a password reset
-
-Same idea, minus the attachment. Use `fallback` if most of your users are subscribers and you still want their name available when they are:
-
-```python
-RESET_TEMPLATE = 3
-
-
-def send_password_reset(email: str, reset_url: str) -> bool:
-    return listmonk.send_transactional_email(
-        email,
-        RESET_TEMPLATE,
-        subscriber_mode='fallback',
-        template_data={'reset_url': reset_url},
-        content_type='html',
-    )
-```
-
-Remember that in `fallback` mode the subscriber fields other than the email are empty when the lookup fails, so write the template to work with `{{{ .Tx.Data.reset_url }}}` and a generic greeting.
-
-## Sync your user table into a list
-
-A nightly job that makes sure every active customer is on the "customers" list, creating anyone Listmonk has not seen yet.
-
-```python
-CUSTOMERS = 9
-
-
-def sync_customers(users: list[tuple[str, str]]) -> None:
-    """users is a list of (email, name) pairs from your own database."""
-    ids: list[int] = []
-    for email, name in users:
-        sub = listmonk.subscriber_by_email(email)
-        if sub is None:
-            sub = listmonk.create_subscriber(email, name, pre_confirm=True)
-        ids.append(sub.id)
-
-    for start in range(0, len(ids), 500):
-        listmonk.add_subscribers_to_lists(ids[start:start + 500], [CUSTOMERS])
-```
-
-`add_subscribers_to_lists()` takes IDs, de-duplicates them, and returns `False` rather than raising on an error, so check it if you need to. People already on the list are simply left there. This loop makes one lookup per user; for a very large table, pull everyone with `subscribers()` once and build a dict by email instead. See [Lists and segmentation](lists.qmd#membership).
-
-## Send a newsletter from code
-
-Create, attach, test, then start. Keep yourself on a private staff list so the test send always has a known subscriber to go to.
-
-```python
-from pathlib import Path
-
-NEWSLETTER = 7
-STAFF = ['you@example.com']
-
-
-def send_newsletter(subject: str, markdown_body: str, chart: Path) -> int:
-    media = listmonk.upload_media(chart)
-    campaign = listmonk.create_campaign(
-        name=subject, subject=subject, list_ids={NEWSLETTER},
-        content_type='markdown', body=markdown_body, media_ids=[media.id],
-    )
-    listmonk.test_campaign(campaign.id, STAFF)
-    input(f'Test sent to {STAFF}. Press Enter to send campaign {campaign.id} to the list...')
-    listmonk.start_campaign(campaign.id)
-    return campaign.id
-```
-
-Swap the `input()` for whatever approval step fits your workflow. To schedule instead of sending now, pass `send_at=` to `create_campaign()` and move the campaign to `CampaignStatuses.scheduled` with `set_campaign_status()`. See [Campaigns](campaigns.qmd).
-
-## Add a health check to your app
+Every network call accepts `timeout_config`, an `httpx2.Timeout`, and defaults to 10 seconds. A slow or far-away instance, or a `subscribers()` call that pages through a large list, may need more:
 
 ```python
 import httpx2
 
-
-def listmonk_ok() -> bool:
-    return listmonk.is_healthy(timeout_config=httpx2.Timeout(timeout=3))
+everyone = listmonk.subscribers(timeout_config=httpx2.Timeout(timeout=60))
 ```
 
-`is_healthy()` never raises; it returns `False` for an unreachable server, a rejected credential, or a client that was never configured, so it is safe to call from a readiness probe. The short timeout keeps the probe fast when the mail server is down. See [Errors and troubleshooting](error-handling.qmd#timeouts).
+A timeout surfaces as an `httpx2.TimeoutException` from the underlying request.
 
+## OperationNotAllowedError: You must login before proceeding
 
+Authentication is module-level state. Call `set_url_base(url)` and then `login(user, password)` once at startup, before any other function, and check that `login()` returned `True`. A `False` return means the server rejected the credentials or could not be reached; no exception is raised in that case, which is why skipping the check leads here.
 
-## Under the hood
+If your app runs under several worker processes, each process has its own copy of that state and each needs to log in. A fixture or startup hook is the usual place.
+
+## Forbidden (403)
+
+```text
+httpx2.HTTPStatusError: Client error '403 Forbidden' for url 'https://yoursite.local/api/subscribers?page=1&per_page=100&query=subscribers.email='john@example.com''
+```
+
+Your password was fine; a bad one makes `login()` return `False` much earlier. The `query=` in the URL is the clue: this is a SQL-filtered subscriber lookup, and the API user's role lacks the `subscribers:sql_query` permission. Listmonk requires it whenever a `query` parameter is sent. Add the permission to the role in Users and Roles and retry. The [Listmonk roles documentation](https://listmonk.app/docs/roles-and-permissions/#user-roles) has the details.
+
+Which calls need it: [`subscribers(query_text=...)`](../reference/subscribers.qmd), [`subscriber_by_email()`](../reference/subscriber_by_email.qmd), and [`subscriber_by_uuid()`](../reference/subscriber_by_uuid.qmd). Which do not: [`subscriber_by_id()`](../reference/subscriber_by_id.qmd), which uses Listmonk's direct per-subscriber endpoint, and `subscribers(list_id=...)` without a query.
+
+A 403 from any other call means the role is missing the read or manage permission for that resource, or that the subscriber belongs to a list the API user may not see.
+
+## test_campaign() raised 400: No known subscribers to test
+
+Listmonk only sends campaign tests to addresses that already exist as subscribers. It does not create them, and when none of the addresses you passed are known it rejects the request with HTTP 400, which the client raises as `httpx2.HTTPStatusError`. Create the subscriber first (`create_subscriber(email, pre_confirm=True)`) or use an address that is already on a list. See [Campaigns](campaigns.qmd#test-before-you-send).
+
+## Campaign status change rejected (400)
+
+`start_campaign()`, `pause_campaign()`, and `cancel_campaign()` ask the server for a specific transition, and Listmonk only allows some: draft to scheduled or running, scheduled to draft, running to paused or cancelled, paused to running. Starting a finished campaign or pausing a draft comes back as a 400. Read the campaign's `status` first if you are unsure where it is.
+
+## HTTP 409 on create_subscriber()
+
+The email already exists on the instance. Look the subscriber up with `subscriber_by_email()` and update them instead; the [signup form recipe](../recipes/signup-form.qmd) shows the pattern.
+
+## SSL certificate verification failed
+
+httpx2 validates TLS certificates against your operating system's trust store by default (through `truststore`). If you self-host Listmonk behind a custom or corporate Certificate Authority that the OS does not trust, you may see:
+
+```text
+ssl.SSLCertVerificationError: certificate verify failed: unable to get local issuer certificate
+```
+
+The cleanest fix is to install your CA in the operating system's trust store. If you cannot, point the client at a CA bundle through the standard environment variables before the library makes its first request. This replaces the system trust store rather than adding to it, so the bundle must contain every CA you need:
+
+```bash
+export SSL_CERT_FILE=/path/to/your-ca-bundle.pem   # or SSL_CERT_DIR=/path/to/ca-dir
+```
+
+## A transactional email returned True but never arrived
+
+`send_transactional_email()` returns `True` when Listmonk accepted the message for delivery. What happens after that (SMTP rejection, bounce, a messenger that is down) is reported in the Logs section of the Listmonk admin, not back to the client. Check there first, then the recipient's spam folder.
+
 
 ### Testing your integration
 
@@ -4842,6 +4689,9 @@ If you want to see the full version, the repository's [tests](https://github.com
 
 For an occasional end-to-end check, the repository's `example_client/client.py` exercises every major operation against a live Listmonk, reading its settings from a local JSON file. Run it against a staging instance with a throwaway list rather than production; it creates and deletes subscribers, lists, campaigns, and templates as it goes.
 
+
+
+## Background
 
 ### How it works
 

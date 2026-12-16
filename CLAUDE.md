@@ -14,7 +14,7 @@ This is a Python client library for the Listmonk email platform. The library pro
 - **`listmonk/urls.py`**: API endpoint URL constants
 - **`listmonk/errors/__init__.py`**: Custom exception classes
 - **`tests/`**: Behavior tests against an in-memory fake of the Listmonk API (see Testing below)
-- **`docs-source/`**: Docs site sources: `great-docs.yml`, `user_guide/`, the hand-written agent skill at `skills/listmonk/SKILL.md`, and `assets/` (logo and banner)
+- **`docs-source/`**: Docs site sources: `great-docs.yml`, `user_guide/`, `recipes/` (one page per recipe, shown under their own Recipes navbar item), the hand-written agent skill at `skills/listmonk/SKILL.md`, and `assets/` (logo and banner)
 - **`docs/`**: The generated, committed docs site; never edit by hand
 - **`scripts/`**: `build_docs.py` builds the docs into `docs/`; `serve_docs.py` previews them under the production subpath
 
@@ -53,7 +53,7 @@ python example_client/client.py
 ./venv/bin/python scripts/build_docs.py
 ```
 
-The committed `docs/` directory is a generated static site built from docstrings by great-docs (installed via the `dev` extra: `pip install -e .[dev]`, requires Python 3.11+). The docs sources (`great-docs.yml`, `user_guide/`, `skills/`, `assets/`) live in `docs-source/`; the script runs `great-docs build --config docs-source/great-docs.yml` (great-docs does not find `docs-source/` on its own, so pass `--config` when running it by hand) and mirrors the `docs-source/_site/` output into `docs/`. Rebuild whenever a public docstring or signature changes, and whenever `README.md` (it is the docs home page), the user guide, the skill, or the assets change. Never hand-edit files under `docs/` — fix the source docstrings or the files in `docs-source/` instead. Use `scripts/serve_docs.py` to preview the site locally.
+The committed `docs/` directory is a generated static site built from docstrings by great-docs (installed via the `dev` extra: `pip install -e .[dev]`, requires Python 3.11+). The docs sources (`great-docs.yml`, `user_guide/`, `recipes/`, `skills/`, `assets/`) live in `docs-source/`; the script runs `great-docs build --config docs-source/great-docs.yml` (great-docs does not find `docs-source/` on its own, so pass `--config` when running it by hand) and mirrors the `docs-source/_site/` output into `docs/`. Rebuild whenever a public docstring or signature changes, and whenever `README.md` (it is the docs home page), the user guide, the recipes, the skill, or the assets change. Never hand-edit files under `docs/` — fix the source docstrings or the files in `docs-source/` instead. Use `scripts/serve_docs.py` to preview the site locally.
 
 **Go template braces in inline code.** Quarto strips one brace layer from any inline code span that starts with `{{`, so `` `{{ template "content" . }}` `` renders as `{ template "content" . }` on the site and in its `.md` pages. In `docs-source/` `.qmd` files write inline Go template syntax with three braces, `` `{{{ .Tx.Data.key }}}` ``, which renders as two. `README.md` is also read on GitHub and PyPI, so there use `<code>{{ template &quot;content&quot; . }}</code>` instead (the `&quot;` keeps Quarto from curling the quotes). Fenced code blocks, spans that don't start with `{{`, and spans containing `<` are unaffected. Leave `SKILL.md` with plain double braces: agents read it verbatim. After a rebuild, `grep -rlE "<code>\{ [^{]" docs --include='*.html'` should list only `changelog.html`, which comes from the GitHub release notes.
 
@@ -85,7 +85,7 @@ The committed `docs/` directory is a generated static site built from docstrings
 
 ### Keeping the Docs in Step
 
-When you add or change public behavior, update every place that describes it in the same change: the docstring, `README.md`, the matching page in `docs-source/user_guide/`, the agent skill at `docs-source/skills/listmonk/SKILL.md`, and `change-log.md`. Then rebuild the docs site.
+When you add or change public behavior, update every place that describes it in the same change: the docstring, `README.md`, the matching page in `docs-source/user_guide/` (and any recipe in `docs-source/recipes/` that uses it), the agent skill at `docs-source/skills/listmonk/SKILL.md`, and `change-log.md`. Then rebuild the docs site.
 
 ## Package Reference Guides
 

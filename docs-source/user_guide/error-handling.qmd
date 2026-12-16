@@ -87,7 +87,7 @@ Listmonk only sends campaign tests to addresses that already exist as subscriber
 
 ## HTTP 409 on create_subscriber()
 
-The email already exists on the instance. Look the subscriber up with `subscriber_by_email()` and update them instead; the [signup form recipe](recipes.qmd#handle-a-signup-form) shows the pattern.
+The email already exists on the instance. Look the subscriber up with `subscriber_by_email()` and update them instead; the [signup form recipe](../recipes/signup-form.qmd) shows the pattern.
 
 ## SSL certificate verification failed
 

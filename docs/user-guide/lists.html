@@ -180,6 +180,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="../recipes/index.html"> 
+<span class="menu-text">Recipes</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="../reference/index.html"> 
 <span class="menu-text">API Reference</span></a>
   </li>  
@@ -241,18 +245,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">In your web app</span></a>
   </div>
 </li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/error-handling.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Errors and troubleshooting</span></a>
-  </div>
-</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-2-label">Working with Listmonk</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Everyday jobs</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
@@ -285,26 +283,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Templates</span></a>
   </div>
 </li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/recipes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Recipes</span></a>
-  </div>
-</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-3-label">Under the hood</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Help</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/error-handling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Errors and troubleshooting</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/testing.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Testing your integration</span></a>
   </div>
 </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Background</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/how-it-works.html" class="sidebar-item-text sidebar-link">
@@ -380,7 +386,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>For many people at once, use <a href="../reference/add_subscribers_to_lists.html"><code>add_subscribers_to_lists()</code></a>:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>ok <span class="op">=</span> listmonk.add_subscribers_to_lists([<span class="dv">201</span>, <span class="dv">202</span>, <span class="dv">203</span>], [<span class="dv">7</span>, <span class="dv">9</span>])</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>ok <span class="op">=</span> listmonk.add_subscribers_to_lists([<span class="dv">201</span>], [<span class="dv">7</span>], status<span class="op">=</span><span class="st">'unconfirmed'</span>)</span></code></pre></div>
-<p>It de-duplicates both ID sets, marks the new subscriptions <code>confirmed</code> unless you say <code>unconfirmed</code>, and returns <code>False</code> rather than raising when either set is empty or the server answers with an error. It takes subscriber IDs, not emails, so look people up first; the <a href="../user-guide/recipes.html#sync-your-user-table-into-a-list">sync recipe</a> does that in bulk.</p>
+<p>It de-duplicates both ID sets, marks the new subscriptions <code>confirmed</code> unless you say <code>unconfirmed</code>, and returns <code>False</code> rather than raising when either set is empty or the server answers with an error. It takes subscriber IDs, not emails, so look people up first; the <a href="../recipes/sync-user-table.html">sync recipe</a> does that in bulk.</p>
 </section>
 <section id="single-and-double-opt-in" class="level1">
 <h1>Single and double opt-in</h1>

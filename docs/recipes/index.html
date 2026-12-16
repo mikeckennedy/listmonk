@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Short, copy-ready versions of the jobs most apps need. Each assumes set_url_base() and login() already ran at startup, and each links to the guide page…">
+<meta name="description" content="Listmonk Email API Client for Python">
 
 <title>Recipes | Listmonk</title>
 <meta property="og:type" content="website">
@@ -30,41 +30,6 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
 </style>
 
 
@@ -75,8 +40,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../user-guide/testing.html" rel="next">
-<link href="../user-guide/templates.html" rel="prev">
+<link href="../recipes/signup-form.html" rel="next">
 <link href="../favicon.ico" rel="icon">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -140,17 +104,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <style id="gd-wide-layout-vars">:root{--gd-wide-content-scale:1.5;--gd-wide-sidebar-scale:1.2;}</style>
 <script src="../theme-init.js"></script>
 <style>:root{--gd-nav-prefix-api:"API";--gd-nav-prefix-cli:"CLI";--gd-nav-prefix-mcp:"MCP";}</style>
-<link rel="canonical" href="https://mkennedy.codes/docs/listmonk/user-guide/recipes.html">
-<meta property="og:url" content="https://mkennedy.codes/docs/listmonk/user-guide/recipes.html">
-<link rel="alternate" type="text/markdown" href="recipes.md">
+<link rel="canonical" href="https://mkennedy.codes/docs/listmonk/recipes/">
+<meta property="og:url" content="https://mkennedy.codes/docs/listmonk/recipes/">
+<link rel="alternate" type="text/markdown" href="index.md">
 
 
 <meta property="og:title" content="Recipes | Listmonk">
-<meta property="og:description" content="Short, copy-ready versions of the jobs most apps need. Each assumes set_url_base() and login() already ran at startup, and each links to the guide page…">
+<meta property="og:description" content="Listmonk Email API Client for Python">
 <meta property="og:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta property="og:site_name" content="Listmonk">
 <meta name="twitter:title" content="Recipes | Listmonk">
-<meta name="twitter:description" content="Short, copy-ready versions of the jobs most apps need. Each assumes set_url_base() and login() already ran at startup, and each links to the guide page…">
+<meta name="twitter:description" content="Listmonk Email API Client for Python">
 <meta name="twitter:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -176,8 +140,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../user-guide/i-want-to.html" aria-current="page"> 
+    <a class="nav-link" href="../user-guide/i-want-to.html"> 
 <span class="menu-text">User Guide</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../recipes/index.html" aria-current="page"> 
+<span class="menu-text">Recipes</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../reference/index.html"> 
@@ -217,121 +185,61 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-1-label">Get started</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-      </div>
-      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+        <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">I want to…</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Getting started</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/web-apps.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">In your web app</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/error-handling.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Errors and troubleshooting</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-2-label">Working with Listmonk</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-      </div>
-      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/subscribers.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Subscribers</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/lists.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Lists and segmentation</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/transactional-email.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Transactional email</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/campaigns.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Campaigns</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/templates.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Templates</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/recipes.html" class="sidebar-item-text sidebar-link active">
+  <a href="../recipes/index.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text">Recipes</span></a>
   </div>
 </li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-3-label">Under the hood</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-      </div>
-      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+        <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/testing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Testing your integration</span></a>
+  <a href="../recipes/signup-form.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Handle a signup form</span></a>
   </div>
 </li>
-          <li class="sidebar-item">
+        <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/how-it-works.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">How it works</span></a>
+  <a href="../recipes/unsubscribe-link.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Handle an unsubscribe link</span></a>
   </div>
 </li>
-      </ul>
-  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../recipes/receipt-with-pdf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Send a receipt with a PDF</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../recipes/password-reset.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Send a password reset</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../recipes/sync-user-table.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sync your user table into a list</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../recipes/newsletter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Send a newsletter from code</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../recipes/health-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Add a health check to your app</span></a>
+  </div>
+</li>
     </ul>
     </div>
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
-   
-  <ul class="collapse">
-  <li><a href="#handle-a-signup-form" id="toc-handle-a-signup-form" class="nav-link active" data-scroll-target="#handle-a-signup-form">Handle a signup form</a></li>
-  <li><a href="#handle-an-unsubscribe-link" id="toc-handle-an-unsubscribe-link" class="nav-link" data-scroll-target="#handle-an-unsubscribe-link">Handle an unsubscribe link</a></li>
-  <li><a href="#send-a-receipt-with-a-pdf" id="toc-send-a-receipt-with-a-pdf" class="nav-link" data-scroll-target="#send-a-receipt-with-a-pdf">Send a receipt with a PDF</a></li>
-  <li><a href="#send-a-password-reset" id="toc-send-a-password-reset" class="nav-link" data-scroll-target="#send-a-password-reset">Send a password reset</a></li>
-  <li><a href="#sync-your-user-table-into-a-list" id="toc-sync-your-user-table-into-a-list" class="nav-link" data-scroll-target="#sync-your-user-table-into-a-list">Sync your user table into a list</a></li>
-  <li><a href="#send-a-newsletter-from-code" id="toc-send-a-newsletter-from-code" class="nav-link" data-scroll-target="#send-a-newsletter-from-code">Send a newsletter from code</a></li>
-  <li><a href="#add-a-health-check-to-your-app" id="toc-add-a-health-check-to-your-app" class="nav-link" data-scroll-target="#add-a-health-check-to-your-app">Add a health check to your app</a></li>
-  </ul>
-</nav>
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -355,131 +263,60 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Short, copy-ready versions of the jobs most apps need. Each assumes <a href="../reference/set_url_base.html"><code>set_url_base()</code></a> and <a href="../reference/login.html"><code>login()</code></a> already ran at startup, and each links to the guide page that explains the pieces.</p>
-<section id="handle-a-signup-form" class="level1">
-<h1>Handle a signup form</h1>
-<p>Someone ticks “send me the newsletter” on your signup form. They might already be a subscriber (they bought something last year), might be blocklisted (they unsubscribed and came back), or might be new. One function covers all three.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> listmonk.models <span class="im">import</span> SubscriberStatuses</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>NEWSLETTER <span class="op">=</span> <span class="dv">7</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> subscribe_to_newsletter(email: <span class="bu">str</span>, name: <span class="bu">str</span>, source: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    sub <span class="op">=</span> listmonk.subscriber_by_email(email)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> sub <span class="kw">is</span> <span class="va">None</span>:</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        listmonk.create_subscriber(email, name, list_ids<span class="op">=</span>{NEWSLETTER}, pre_confirm<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>                                   attribs<span class="op">=</span>{<span class="st">'signup_source'</span>: source})</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    sub.attribs[<span class="st">'signup_source'</span>] <span class="op">=</span> source</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># They asked again, so re-enable them even if they had unsubscribed before.</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    listmonk.update_subscriber(sub, add_to_lists<span class="op">=</span>{NEWSLETTER}, status<span class="op">=</span>SubscriberStatuses.enabled)</span></code></pre></div>
-<p><code>pre_confirm=True</code> because your form collected consent; drop it to let Listmonk run double opt-in instead. The explicit <code>status=</code> matters: without it <a href="../reference/update_subscriber.html#listmonk.update_subscriber" class="gdls-link gdls-code">update_subscriber()</a> keeps whatever status the person has, which is the right default everywhere except here. See <a href="../user-guide/subscribers.html">Subscribers</a> and <a href="../user-guide/lists.html#single-and-double-opt-in">Lists and segmentation</a>.</p>
-</section>
-<section id="handle-an-unsubscribe-link" class="level1">
-<h1>Handle an unsubscribe link</h1>
-<p>Your app has its own unsubscribe page. Decide whether the click means “take me off this one list” or “never email me again”; they are different calls.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> unsubscribe(email: <span class="bu">str</span>, list_id: <span class="bu">int</span> <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span>) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    sub <span class="op">=</span> listmonk.subscriber_by_email(email)</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> sub <span class="kw">is</span> <span class="va">None</span>:</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">False</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> list_id <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        listmonk.update_subscriber(sub, remove_from_lists<span class="op">=</span>{list_id})   <span class="co"># just this list</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        listmonk.block_subscriber(sub)                                  <span class="co"># everything, for good</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">True</span></span></code></pre></div>
-<p><a href="../reference/block_subscriber.html#listmonk.block_subscriber" class="gdls-link gdls-code">block_subscriber()</a> keeps the record with a <code>blocklisted</code> status, so a later import or sync cannot accidentally resurrect them. Use <a href="../reference/delete_subscriber.html#listmonk.delete_subscriber" class="gdls-link gdls-code">delete_subscriber()</a> only for a genuine “forget me” request. See <a href="../user-guide/subscribers.html#pausing-unsubscribing-and-deleting">Pausing, unsubscribing, and deleting</a>.</p>
-</section>
-<section id="send-a-receipt-with-a-pdf" class="level1">
-<h1>Send a receipt with a PDF</h1>
-<p>Receipts go to whoever paid, subscriber or not, so use external mode and carry everything the template needs in <code>template_data</code>.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>RECEIPT_TEMPLATE <span class="op">=</span> <span class="dv">4</span>  <span class="co"># a 'tx' template</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> send_receipt(email: <span class="bu">str</span>, order_id: <span class="bu">int</span>, total: <span class="bu">str</span>, pdf_path: Path) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> listmonk.send_transactional_email(</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        email,</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        RECEIPT_TEMPLATE,</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        subscriber_mode<span class="op">=</span><span class="st">'external'</span>,</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        template_data<span class="op">=</span>{<span class="st">'order_id'</span>: order_id, <span class="st">'total'</span>: total},</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        attachments<span class="op">=</span>[pdf_path],</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        content_type<span class="op">=</span><span class="st">'html'</span>,</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        altbody<span class="op">=</span><span class="ss">f'Thanks for order </span><span class="sc">{</span>order_id<span class="sc">}</span><span class="ss">. Your receipt is attached.'</span>,</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div>
-<p>In external mode only <code>{{ .Subscriber.Email }}</code> is available, so the template reads the order number as <code>{{ .Tx.Data.order_id }}</code>. See <a href="../user-guide/transactional-email.html#people-who-are-not-subscribers">Transactional email</a>.</p>
-</section>
-<section id="send-a-password-reset" class="level1">
-<h1>Send a password reset</h1>
-<p>Same idea, minus the attachment. Use <code>fallback</code> if most of your users are subscribers and you still want their name available when they are:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>RESET_TEMPLATE <span class="op">=</span> <span class="dv">3</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> send_password_reset(email: <span class="bu">str</span>, reset_url: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> listmonk.send_transactional_email(</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        email,</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        RESET_TEMPLATE,</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        subscriber_mode<span class="op">=</span><span class="st">'fallback'</span>,</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        template_data<span class="op">=</span>{<span class="st">'reset_url'</span>: reset_url},</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        content_type<span class="op">=</span><span class="st">'html'</span>,</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div>
-<p>Remember that in <code>fallback</code> mode the subscriber fields other than the email are empty when the lookup fails, so write the template to work with <code>{{ .Tx.Data.reset_url }}</code> and a generic greeting.</p>
-</section>
-<section id="sync-your-user-table-into-a-list" class="level1">
-<h1>Sync your user table into a list</h1>
-<p>A nightly job that makes sure every active customer is on the “customers” list, creating anyone Listmonk has not seen yet.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>CUSTOMERS <span class="op">=</span> <span class="dv">9</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sync_customers(users: <span class="bu">list</span>[<span class="bu">tuple</span>[<span class="bu">str</span>, <span class="bu">str</span>]]) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""users is a list of (email, name) pairs from your own database."""</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    ids: <span class="bu">list</span>[<span class="bu">int</span>] <span class="op">=</span> []</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> email, name <span class="kw">in</span> users:</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        sub <span class="op">=</span> listmonk.subscriber_by_email(email)</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> sub <span class="kw">is</span> <span class="va">None</span>:</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>            sub <span class="op">=</span> listmonk.create_subscriber(email, name, pre_confirm<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        ids.append(sub.<span class="bu">id</span>)</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> start <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="bu">len</span>(ids), <span class="dv">500</span>):</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        listmonk.add_subscribers_to_lists(ids[start:start <span class="op">+</span> <span class="dv">500</span>], [CUSTOMERS])</span></code></pre></div>
-<p><a href="../reference/add_subscribers_to_lists.html#listmonk.add_subscribers_to_lists" class="gdls-link gdls-code">add_subscribers_to_lists()</a> takes IDs, de-duplicates them, and returns <code>False</code> rather than raising on an error, so check it if you need to. People already on the list are simply left there. This loop makes one lookup per user; for a very large table, pull everyone with <a href="../reference/subscribers.html#listmonk.subscribers" class="gdls-link gdls-code">subscribers()</a> once and build a dict by email instead. See <a href="../user-guide/lists.html#membership">Lists and segmentation</a>.</p>
-</section>
-<section id="send-a-newsletter-from-code" class="level1">
-<h1>Send a newsletter from code</h1>
-<p>Create, attach, test, then start. Keep yourself on a private staff list so the test send always has a known subscriber to go to.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>NEWSLETTER <span class="op">=</span> <span class="dv">7</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>STAFF <span class="op">=</span> [<span class="st">'you@example.com'</span>]</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> send_newsletter(subject: <span class="bu">str</span>, markdown_body: <span class="bu">str</span>, chart: Path) <span class="op">-&gt;</span> <span class="bu">int</span>:</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    media <span class="op">=</span> listmonk.upload_media(chart)</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    campaign <span class="op">=</span> listmonk.create_campaign(</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        name<span class="op">=</span>subject, subject<span class="op">=</span>subject, list_ids<span class="op">=</span>{NEWSLETTER},</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        content_type<span class="op">=</span><span class="st">'markdown'</span>, body<span class="op">=</span>markdown_body, media_ids<span class="op">=</span>[media.<span class="bu">id</span>],</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    listmonk.test_campaign(campaign.<span class="bu">id</span>, STAFF)</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">input</span>(<span class="ss">f'Test sent to </span><span class="sc">{</span>STAFF<span class="sc">}</span><span class="ss">. Press Enter to send campaign </span><span class="sc">{</span>campaign<span class="sc">.</span><span class="bu">id</span><span class="sc">}</span><span class="ss"> to the list...'</span>)</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    listmonk.start_campaign(campaign.<span class="bu">id</span>)</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> campaign.<span class="bu">id</span></span></code></pre></div>
-<p>Swap the <code>input()</code> for whatever approval step fits your workflow. To schedule instead of sending now, pass <code>send_at=</code> to <a href="../reference/create_campaign.html#listmonk.create_campaign" class="gdls-link gdls-code">create_campaign()</a> and move the campaign to <code>CampaignStatuses.scheduled</code> with <a href="../reference/set_campaign_status.html#listmonk.set_campaign_status" class="gdls-link gdls-code">set_campaign_status()</a>. See <a href="../user-guide/campaigns.html">Campaigns</a>.</p>
-</section>
-<section id="add-a-health-check-to-your-app" class="level1">
-<h1>Add a health check to your app</h1>
-<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> httpx2</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> listmonk_ok() <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> listmonk.is_healthy(timeout_config<span class="op">=</span>httpx2.Timeout(timeout<span class="op">=</span><span class="dv">3</span>))</span></code></pre></div>
-<p><a href="../reference/is_healthy.html#listmonk.is_healthy" class="gdls-link gdls-code">is_healthy()</a> never raises; it returns <code>False</code> for an unreachable server, a rejected credential, or a client that was never configured, so it is safe to call from a readiness probe. The short timeout keeps the probe fast when the mail server is down. See <a href="../user-guide/error-handling.html#timeouts">Errors and troubleshooting</a>.</p>
+<div class="section-cards section-cards-list" style="display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 0.5rem;">
+<a href="../recipes/signup-form.html" class="section-card" style="display: block; padding: 1.25rem 1.5rem; border: 1px solid #dee2e6; border-radius: 0.5rem; color: inherit; text-decoration: none;">
+<div class="section-card-title" style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.35rem; color: #0d6efd;">
+Handle a signup form
+</div>
+<div class="section-card-desc" style="font-size: 0.9rem; color: #6c757d; line-height: 1.45;">
+Subscribe someone from your signup form, whether they are new, already known, or coming back after unsubscribing.
+</div>
+</a> <a href="../recipes/unsubscribe-link.html" class="section-card" style="display: block; padding: 1.25rem 1.5rem; border: 1px solid #dee2e6; border-radius: 0.5rem; color: inherit; text-decoration: none;">
+<div class="section-card-title" style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.35rem; color: #0d6efd;">
+Handle an unsubscribe link
+</div>
+<div class="section-card-desc" style="font-size: 0.9rem; color: #6c757d; line-height: 1.45;">
+Take someone off one list, or stop emailing them entirely, from your own unsubscribe page.
+</div>
+</a> <a href="../recipes/receipt-with-pdf.html" class="section-card" style="display: block; padding: 1.25rem 1.5rem; border: 1px solid #dee2e6; border-radius: 0.5rem; color: inherit; text-decoration: none;">
+<div class="section-card-title" style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.35rem; color: #0d6efd;">
+Send a receipt with a PDF
+</div>
+<div class="section-card-desc" style="font-size: 0.9rem; color: #6c757d; line-height: 1.45;">
+Email a receipt, PDF attached, to whoever paid, subscriber or not.
+</div>
+</a> <a href="../recipes/password-reset.html" class="section-card" style="display: block; padding: 1.25rem 1.5rem; border: 1px solid #dee2e6; border-radius: 0.5rem; color: inherit; text-decoration: none;">
+<div class="section-card-title" style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.35rem; color: #0d6efd;">
+Send a password reset
+</div>
+<div class="section-card-desc" style="font-size: 0.9rem; color: #6c757d; line-height: 1.45;">
+Send a reset link to anyone who asks, with their name when Listmonk knows them.
+</div>
+</a> <a href="../recipes/sync-user-table.html" class="section-card" style="display: block; padding: 1.25rem 1.5rem; border: 1px solid #dee2e6; border-radius: 0.5rem; color: inherit; text-decoration: none;">
+<div class="section-card-title" style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.35rem; color: #0d6efd;">
+Sync your user table into a list
+</div>
+<div class="section-card-desc" style="font-size: 0.9rem; color: #6c757d; line-height: 1.45;">
+A nightly job that keeps a Listmonk list in step with your customers.
+</div>
+</a> <a href="../recipes/newsletter.html" class="section-card" style="display: block; padding: 1.25rem 1.5rem; border: 1px solid #dee2e6; border-radius: 0.5rem; color: inherit; text-decoration: none;">
+<div class="section-card-title" style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.35rem; color: #0d6efd;">
+Send a newsletter from code
+</div>
+<div class="section-card-desc" style="font-size: 0.9rem; color: #6c757d; line-height: 1.45;">
+Create, attach, test, and send a campaign from code, with an approval step before it goes out.
+</div>
+</a> <a href="../recipes/health-check.html" class="section-card" style="display: block; padding: 1.25rem 1.5rem; border: 1px solid #dee2e6; border-radius: 0.5rem; color: inherit; text-decoration: none;">
+<div class="section-card-title" style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.35rem; color: #0d6efd;">
+Add a health check to your app
+</div>
+<div class="section-card-desc" style="font-size: 0.9rem; color: #6c757d; line-height: 1.45;">
+Report whether Listmonk is reachable from your app’s health endpoint, without slowing it down.
+</div>
+</a>
+</div>
 
 
-</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -898,13 +735,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../user-guide/templates.html" class="pagination-link" aria-label="Templates">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Templates</span>
-      </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../user-guide/testing.html" class="pagination-link" aria-label="Testing your integration">
-        <span class="nav-page-text">Testing your integration</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../recipes/signup-form.html" class="pagination-link" aria-label="Handle a signup form">
+        <span class="nav-page-text">Handle a signup form</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

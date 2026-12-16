@@ -43,7 +43,7 @@ ok = listmonk.add_subscribers_to_lists([201, 202, 203], [7, 9])
 ok = listmonk.add_subscribers_to_lists([201], [7], status='unconfirmed')
 ```
 
-It de-duplicates both ID sets, marks the new subscriptions `confirmed` unless you say `unconfirmed`, and returns `False` rather than raising when either set is empty or the server answers with an error. It takes subscriber IDs, not emails, so look people up first; the [sync recipe](recipes.qmd#sync-your-user-table-into-a-list) does that in bulk.
+It de-duplicates both ID sets, marks the new subscriptions `confirmed` unless you say `unconfirmed`, and returns `False` rather than raising when either set is empty or the server answers with an error. It takes subscriber IDs, not emails, so look people up first; the [sync recipe](../recipes/sync-user-table.qmd) does that in bulk.
 
 ## Single and double opt-in
 

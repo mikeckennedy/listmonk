@@ -7,14 +7,14 @@ Find the thing you are trying to do, and the table gives you the call that does 
 | I want to… | Call | Read more |
 |----|----|----|
 | Add someone who just signed up | `create_subscriber(email, name, list_ids={7}, pre_confirm=True)` | [Subscribers](subscribers.md#creating-one) |
-| Sign someone up who might already be in Listmonk | [subscriber_by_email()](../reference/subscriber_by_email.md#listmonk.subscriber_by_email), then [create_subscriber()](../reference/create_subscriber.md#listmonk.create_subscriber) or [update_subscriber()](../reference/update_subscriber.md#listmonk.update_subscriber) | [Recipe](recipes.md#handle-a-signup-form) |
+| Sign someone up who might already be in Listmonk | [subscriber_by_email()](../reference/subscriber_by_email.md#listmonk.subscriber_by_email), then [create_subscriber()](../reference/create_subscriber.md#listmonk.create_subscriber) or [update_subscriber()](../reference/update_subscriber.md#listmonk.update_subscriber) | [Recipe](../recipes/signup-form.md) |
 | Look someone up by their email | `subscriber_by_email(email)`, which returns `None` if there's no match | [Subscribers](subscribers.md#finding-one) |
 | Store my app's data on a person (plan, signup source) | `attribs={...}` on create, or change `sub.attribs` and call `update_subscriber(sub)` | [Subscribers](subscribers.md#changing-one) |
 | Find everyone on the pro plan, or in Portland | `subscribers(query_text="subscribers.attribs->>'plan' = 'pro'")` | [Subscribers](subscribers.md#finding-many) |
 | Stop emailing someone who clicked unsubscribe | `block_subscriber(sub)` | [Subscribers](subscribers.md#pausing-unsubscribing-and-deleting) |
 | Pause someone's email without unsubscribing them | `disable_subscriber(sub)`, and `enable_subscriber(sub)` to resume | [Subscribers](subscribers.md#pausing-unsubscribing-and-deleting) |
 | Take someone back after they unsubscribed | `unblock_subscriber(sub)`; [enable_subscriber()](../reference/enable_subscriber.md#listmonk.enable_subscriber) alone leaves them on no lists | [Subscribers](subscribers.md#pausing-unsubscribing-and-deleting) |
-| Erase someone completely (a "forget me" request) | `delete_subscriber(email)` | [Recipe](recipes.md#handle-an-unsubscribe-link) |
+| Erase someone completely (a "forget me" request) | `delete_subscriber(email)` | [Subscribers](subscribers.md#pausing-unsubscribing-and-deleting) |
 
 ## Lists
 
@@ -22,8 +22,8 @@ Find the thing you are trying to do, and the table gives you the call that does 
 |----|----|----|
 | Create a list from code | `create_list('Beta testers', optin='single')` | [Lists](lists.md#creating-and-changing-lists) |
 | Put many existing people on a list | `add_subscribers_to_lists(subscriber_ids, [list_id])` | [Lists](lists.md#membership) |
-| Keep a list in step with my user table | [subscriber_by_email()](../reference/subscriber_by_email.md#listmonk.subscriber_by_email) per user, then [add_subscribers_to_lists()](../reference/add_subscribers_to_lists.md#listmonk.add_subscribers_to_lists) in batches | [Recipe](recipes.md#sync-your-user-table-into-a-list) |
-| Take someone off one list but leave the others | `update_subscriber(sub, remove_from_lists={list_id})` | [Recipe](recipes.md#handle-an-unsubscribe-link) |
+| Keep a list in step with my user table | [subscriber_by_email()](../reference/subscriber_by_email.md#listmonk.subscriber_by_email) per user, then [add_subscribers_to_lists()](../reference/add_subscribers_to_lists.md#listmonk.add_subscribers_to_lists) in batches | [Recipe](../recipes/sync-user-table.md) |
+| Take someone off one list but leave the others | `update_subscriber(sub, remove_from_lists={list_id})` | [Recipe](../recipes/unsubscribe-link.md) |
 | Confirm a double opt-in from my own confirmation page | `confirm_optin(sub.uuid, the_list.uuid)` | [Lists](lists.md#single-and-double-opt-in) |
 | Skip the confirmation email because my form already asked | `create_subscriber(..., pre_confirm=True)` | [Lists](lists.md#single-and-double-opt-in) |
 
@@ -31,12 +31,12 @@ Find the thing you are trying to do, and the table gives you the call that does 
 
 | I want to… | Call | Read more |
 |----|----|----|
-| Send a password reset | `send_transactional_email(email, tx_template_id, subscriber_mode='fallback', template_data={...})` | [Recipe](recipes.md#send-a-password-reset) |
+| Send a password reset | `send_transactional_email(email, tx_template_id, subscriber_mode='fallback', template_data={...})` | [Recipe](../recipes/password-reset.md) |
 | Email someone who isn't a subscriber (an invite, a guest's receipt) | `send_transactional_email(..., subscriber_mode='external')` | [Transactional email](transactional-email.md#people-who-are-not-subscribers) |
 | Put my data in the email (a name, a reset link) | `template_data={'reset_url': url}`, read in the template as `{{ .Tx.Data.reset_url }}` | [Transactional email](transactional-email.md#where-the-data-goes) |
-| Attach a PDF to a receipt | `send_transactional_email(..., attachments=[Path('receipt.pdf')])` | [Recipe](recipes.md#send-a-receipt-with-a-pdf) |
+| Attach a PDF to a receipt | `send_transactional_email(..., attachments=[Path('receipt.pdf')])` | [Recipe](../recipes/receipt-with-pdf.md) |
 | Send one email to several people | Pass a list of addresses instead of one string | [Transactional email](transactional-email.md#several-recipients-in-one-call) |
-| Send a newsletter to a list | [create_campaign()](../reference/create_campaign.md#listmonk.create_campaign), then [test_campaign()](../reference/test_campaign.md#listmonk.test_campaign), then [start_campaign()](../reference/start_campaign.md#listmonk.start_campaign) | [Recipe](recipes.md#send-a-newsletter-from-code) |
+| Send a newsletter to a list | [create_campaign()](../reference/create_campaign.md#listmonk.create_campaign), then [test_campaign()](../reference/test_campaign.md#listmonk.test_campaign), then [start_campaign()](../reference/start_campaign.md#listmonk.start_campaign) | [Recipe](../recipes/newsletter.md) |
 | Read the newsletter in my own inbox before it goes out | `test_campaign(campaign_id, ['you@example.com'])` | [Campaigns](campaigns.md#test-before-you-send) |
 | Send a newsletter later | `create_campaign(..., send_at=when)`, then `set_campaign_status(id, CampaignStatuses.scheduled)` | [Campaigns](campaigns.md#send-pause-cancel) |
 | Stop a newsletter that is sending | `pause_campaign(id)` to resume later, `cancel_campaign(id)` for good | [Campaigns](campaigns.md#send-pause-cancel) |

@@ -90,19 +90,29 @@ user_guide:
       - i-want-to.qmd
       - getting-started.qmd
       - web-apps.qmd
-      - error-handling.qmd
-  - section: Working with Listmonk
+  - section: Everyday jobs
     contents:
       - subscribers.qmd
       - lists.qmd
       - transactional-email.qmd
       - campaigns.qmd
       - templates.qmd
-      - recipes.qmd
-  - section: Under the hood
+  - section: Help
     contents:
+      - error-handling.qmd
       - testing.qmd
+  - section: Background
+    contents:
       - how-it-works.qmd
+
+# Recipes live in docs-source/recipes/, one page each, and get their own navbar item with a
+# generated index of cards (title and frontmatter description). The numeric filename prefixes
+# set the order and are dropped from the URLs, so link to them as ../recipes/signup-form.qmd.
+sections:
+  - title: Recipes
+    dir: recipes
+    index: true
+    navbar_after: User Guide
 
 authors:
   - name: Michael Kennedy

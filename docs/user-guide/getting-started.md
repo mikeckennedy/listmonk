@@ -66,7 +66,8 @@ Looking for one specific job? [I want to…](i-want-to.md) maps everyday goals t
 - [Transactional email](transactional-email.md): password resets, receipts, and invites, including to people who are not subscribers.
 - [Campaigns](campaigns.md): the campaign life cycle from draft to sent, with media, previews, and test sends.
 - [Templates](templates.md): the frame around every message, and the one rule every template must follow.
-- [Recipes](recipes.md): copy-ready handlers for signup forms, unsubscribe links, receipts, and syncing your user table.
 - [Errors and troubleshooting](error-handling.md): which calls raise, which return `False` or `None`, and what the common errors mean.
 - [Testing your integration](testing.md): fake the server so your app's tests never touch a real Listmonk.
 - [How it works](how-it-works.md): module-level state, httpx2, the models, and what the client does not cover.
+
+Want working code for a whole job? The [Recipes](../recipes/index.md) section has one short page each for a signup form, an unsubscribe link, a receipt with a PDF, a password reset, syncing your user table into a list, sending a newsletter, and a health check.
