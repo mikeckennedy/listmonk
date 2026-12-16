@@ -4,7 +4,7 @@ Send a one-off test copy of a campaign to specific addresses.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3485-L3535)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3482-L3532)
 
 ``` python
 test_campaign(

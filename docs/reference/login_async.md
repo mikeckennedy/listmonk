@@ -4,7 +4,7 @@ Log into Listmonk and cache the credentials for the life of your app.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L161-L204)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L162-L205)
 
 ``` python
 login_async(

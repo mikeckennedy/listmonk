@@ -4,7 +4,7 @@ Create a new template on the Listmonk instance.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3695-L3741)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3692-L3738)
 
 ``` python
 create_template(

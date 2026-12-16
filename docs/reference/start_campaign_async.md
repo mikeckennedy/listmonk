@@ -4,7 +4,7 @@ Start sending a campaign.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3306-L3337)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3303-L3334)
 
 ``` python
 start_campaign_async(

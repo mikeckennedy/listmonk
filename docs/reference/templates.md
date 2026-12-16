@@ -4,7 +4,7 @@ Retrieve all templates defined on the Listmonk instance.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3623-L3651)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3620-L3648)
 
 ``` python
 templates(timeout_config=None)

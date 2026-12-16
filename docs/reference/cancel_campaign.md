@@ -4,7 +4,7 @@ Stop a campaign for good.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3413-L3440)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3410-L3437)
 
 ``` python
 cancel_campaign(

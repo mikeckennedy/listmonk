@@ -4,7 +4,7 @@ Stop a campaign for good.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3443-L3477)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3440-L3474)
 
 ``` python
 cancel_campaign_async(

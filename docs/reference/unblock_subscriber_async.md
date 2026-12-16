@@ -4,7 +4,7 @@ Reverse block_subscriber_async(): enable the subscriber and confirm their list s
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1761-L1815)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1758-L1812)
 
 ``` python
 unblock_subscriber_async(

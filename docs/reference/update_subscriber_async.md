@@ -4,7 +4,7 @@ Update many aspects of a subscriber: email and name, custom attribute data, list
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1389-L1453)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1386-L1450)
 
 ``` python
 update_subscriber_async(

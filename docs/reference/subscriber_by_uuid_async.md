@@ -4,7 +4,7 @@ Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740a8
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L780-L821)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L777-L818)
 
 ``` python
 subscriber_by_uuid_async(

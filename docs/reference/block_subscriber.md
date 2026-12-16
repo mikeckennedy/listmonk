@@ -4,7 +4,7 @@ Add a subscriber to the blocklist, effectively unsubscribing them so they will n
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1632-L1662)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1629-L1659)
 
 ``` python
 block_subscriber(

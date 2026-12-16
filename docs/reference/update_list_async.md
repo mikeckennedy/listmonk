@@ -4,7 +4,7 @@ Update an existing mailing list on the server.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L4650-L4707)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L4647-L4704)
 
 ``` python
 update_list_async(

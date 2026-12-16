@@ -4,7 +4,7 @@ Pause a campaign that is currently sending.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3374-L3405)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3371-L3402)
 
 ``` python
 pause_campaign_async(

@@ -4,7 +4,7 @@ Set a subscriber's global status to enabled.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1558-L1588)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1555-L1585)
 
 ``` python
 enable_subscriber(

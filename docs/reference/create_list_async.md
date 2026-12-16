@@ -4,7 +4,7 @@ Create a new mailing list on the server.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L4417-L4464)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L4414-L4461)
 
 ``` python
 create_list_async(

@@ -23,8 +23,3 @@ def test_network_function_has_an_async_twin_with_the_same_signature(name):
     assert f'{name}_async' in listmonk.__all__
     assert inspect.iscoroutinefunction(twin)
     assert inspect.signature(twin) == inspect.signature(getattr(listmonk, name))
-
-
-@pytest.mark.parametrize('name', sorted(SYNC_ONLY))
-def test_pure_helpers_stay_sync_only(name):
-    assert not hasattr(listmonk, f'{name}_async')

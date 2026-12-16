@@ -4,7 +4,7 @@ Check whether the server is reachable and the stored credentials are valid.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2195-L2224)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2192-L2221)
 
 ``` python
 is_healthy(timeout_config=None)

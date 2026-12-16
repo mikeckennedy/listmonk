@@ -4,7 +4,7 @@ Upload a file to the Listmonk media library.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2131-L2172)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2128-L2169)
 
 ``` python
 upload_media_async(

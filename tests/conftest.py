@@ -1,7 +1,7 @@
 """Shared test infrastructure for the listmonk client test suite.
 
-The library talks to a Listmonk server through module-level httpx2 calls. These
-fixtures swap those calls for an in-memory fake server, so every test exercises
+The library talks to a Listmonk server through module-level httpx2 calls (sync) and
+httpx2.AsyncClient methods (async). These fixtures swap both for an in-memory fake server, so every test exercises
 the real public API end to end (URL building, payload construction, response
 parsing, and error handling) without any network traffic.
 """
@@ -113,12 +113,14 @@ def async_client_verb(server: FakeListmonkServer, method: str) -> Callable[..., 
     return handle
 
 
-class ListmonkApi:
-    """The public listmonk functions, called directly (sync) or as their awaited _async twins (async).
+@pytest.fixture(params=['sync', 'async'])
+def api(request: pytest.FixtureRequest) -> 'ListmonkApi':
+    """A test that calls `api.lists()` runs twice, against lists() and against lists_async()."""
+    return ListmonkApi(request.param)
 
-    A test that takes the `api` fixture and calls `api.lists()` runs twice, so every
-    behavior the suite pins holds for both halves of the API.
-    """
+
+class ListmonkApi:
+    """The public listmonk functions, called directly (sync) or as their awaited _async twins (async)."""
 
     def __init__(self, mode: str) -> None:
         self.mode = mode
@@ -133,11 +135,6 @@ class ListmonkApi:
             return anyio.run(functools.partial(async_function, *args, **kwargs))
 
         return run
-
-
-@pytest.fixture(params=['sync', 'async'])
-def api(request: pytest.FixtureRequest) -> ListmonkApi:
-    return ListmonkApi(request.param)
 
 
 @pytest.fixture(autouse=True)

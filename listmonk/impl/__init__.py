@@ -35,6 +35,7 @@ core_headers: dict[str, str] = {
 }
 
 default_timeout: Final[httpx2.Timeout] = httpx2.Timeout(timeout=10)
+subscribers_per_page: Final[int] = 500
 
 # The same pattern Listmonk uses to check a campaign template for its content slot.
 content_placeholder: Final[re.Pattern[str]] = re.compile(r'{{(\s+)?template\s+?"content"(\s+)?\.(\s+)?}}')
@@ -499,7 +500,6 @@ async def subscribers_async(
         page_num += 1
         page_results, more = await subscriber_page_async(page_num, list_id, query_text, timeout_config)
         raw_results.extend(page_results)
-        # Logging someday: print(f"subscribers_async(): Got {len(raw_results)} so far on page {page_num}, more? {more}")
 
     return [models.Subscriber(**d) for d in raw_results]
 
@@ -523,9 +523,6 @@ async def subscriber_page_async(
     """Fetch one page of subscribers, and whether more pages follow it."""
     resp = await api_get_async(subscriber_page_path(page_num, list_id, query_text), timeout_config)
     return subscriber_page_results(parsed_json(resp), page_num)
-
-
-subscribers_per_page: Final[int] = 500
 
 
 def subscriber_page_path(page_num: int, list_id: Optional[int], query_text: Optional[str]) -> str:
@@ -4812,9 +4809,8 @@ def api_delete(path: str, timeout_config: Optional[httpx2.Timeout]) -> httpx2.Re
     )
 
 
-# The async helpers open a client per call, as httpx2.get does for the sync ones: no pool
-# to close, and nothing tied to one event loop. Tests patch httpx2.AsyncClient.get and
-# friends, the async counterpart of patching httpx2.get.
+# A client per call, as httpx2.get does for the sync helpers: no pool to close, and nothing
+# tied to one event loop. Tests patch httpx2.AsyncClient.get and friends, so call those methods.
 async def api_get_async(path: str, timeout_config: Optional[httpx2.Timeout]) -> httpx2.Response:
     async with httpx2.AsyncClient() as client:
         return await client.get(

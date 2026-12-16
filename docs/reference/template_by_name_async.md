@@ -4,7 +4,7 @@ Retrieve a single template by its exact name.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3953-L3997)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L3950-L3994)
 
 ``` python
 template_by_name_async(

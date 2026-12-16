@@ -4,7 +4,7 @@ Get the full details of a single mailing list by its ID.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L354-L384)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L355-L385)
 
 ``` python
 list_by_id_async(

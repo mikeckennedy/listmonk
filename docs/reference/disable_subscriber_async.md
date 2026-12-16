@@ -4,7 +4,7 @@ Set a subscriber's status to disabled, pausing their subscription so they will n
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1520-L1550)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1517-L1547)
 
 ``` python
 disable_subscriber_async(
