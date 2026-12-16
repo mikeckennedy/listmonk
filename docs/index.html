@@ -267,13 +267,33 @@ section.level2:first-of-type > h2:first-child,
 <h1>Listmonk Email API Client for Python</h1>
 <p>Somewhere in your app, a person just clicked “Sign up”. A welcome email has to leave the building, a newsletter needs them on the right list, and next Tuesday they will forget their password. <a href="https://listmonk.app">Listmonk</a> is the open source, self-hosted mail platform that handles all of that. This package is how your Python code talks to it.</p>
 <p><code>listmonk</code> is built on <a href="https://github.com/pydantic/httpx2">httpx2</a> and <a href="https://pydantic.dev">pydantic</a> and is meant for wiring a Listmonk instance into your web app. The <a href="https://listmonk.app/docs/apis/apis/">Listmonk API is extensive</a>; this client deliberately covers the subset most apps need day to day: subscribe, unsubscribe, segment people into lists, send the one-off emails your app depends on, and run campaigns.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>listmonk.set_url_base(<span class="st">'https://listmonk.your.domain'</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> listmonk.login(<span class="st">'api_user'</span>, <span class="st">'token-from-listmonk'</span>):</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">SystemExit</span>(<span class="st">'Listmonk rejected the credentials or is unreachable.'</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Jane signs up for the newsletter...</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>jane <span class="op">=</span> listmonk.create_subscriber(<span class="st">'jane@example.com'</span>, <span class="st">'Jane Doe'</span>, list_ids<span class="op">=</span>{<span class="dv">7</span>}, pre_confirm<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># ...forgets her password a week later...</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>listmonk.send_transactional_email(<span class="st">'jane@example.com'</span>, template_id<span class="op">=</span><span class="dv">3</span>, template_data<span class="op">=</span>{<span class="st">'reset_code'</span>: <span class="st">'abc123'</span>})</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># ...and one day clicks unsubscribe.</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>listmonk.block_subscriber(jane)</span></code></pre></div>
 <p>It does not cover every endpoint yet. Campaign analytics and bulk subscriber deletion, for example, are not implemented. If you need one of those, open an issue first and then send a PR; they are welcome.</p>
 <p>🔀 Async is planned but not yet implemented. With httpx2 underneath, it should be a small step when the time comes. Until then, the <a href="https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html">web app guide</a> shows how to call it from async views without blocking the event loop.</p>
+<section id="installation" class="level2">
+<h2 class="anchored" data-anchor-id="installation">Installation</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install listmonk    <span class="co"># or: uv add listmonk</span></span></code></pre></div>
+<p>It needs Python 3.10 or newer. You need two things from your Listmonk instance: its address, and an API user. Recent Listmonk versions want you to create a dedicated API user with a token under Users rather than reusing your own login, and the role you give that user decides what the client is allowed to do. <a href="https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html">Getting started</a> walks through it.</p>
+</section>
 <section id="documentation" class="level2">
 <h2 class="anchored" data-anchor-id="documentation">Documentation</h2>
 <p>📚 Full documentation lives at <strong><a href="https://mkennedy.codes/docs/listmonk/">mkennedy.codes/docs/listmonk</a></strong>, including the complete <a href="https://mkennedy.codes/docs/listmonk/reference/">API Reference</a> for every function, model, and exception in the library.</p>
+<p>🚶 New here? <a href="https://mkennedy.codes/docs/listmonk/user-guide/tour.html">A tour with Jane</a> follows one subscriber from signup to goodbye in seven short scenes and touches most of the library on the way.</p>
 <p>🎯 Know what you want to do? <a href="https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html">I want to…</a> maps everyday goals (unsubscribe someone, email a non-subscriber, schedule a newsletter) to the call that does it.</p>
-<p>📖 The <a href="https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html">User Guide</a> goes deeper than the tour below, one topic per page: <a href="https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html">using it in your web app</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html">subscribers</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/lists.html">lists</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html">transactional email</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html">campaigns</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/templates.html">templates</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html">errors and troubleshooting</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/testing.html">testing your integration</a>, and <a href="https://mkennedy.codes/docs/listmonk/user-guide/how-it-works.html">how it works</a>.</p>
+<p>📖 The <a href="https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html">User Guide</a> covers one topic per page: <a href="https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html">using it in your web app</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html">subscribers</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/lists.html">lists</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html">transactional email</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html">campaigns</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/templates.html">templates</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html">errors and troubleshooting</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/testing.html">testing your integration</a>, and <a href="https://mkennedy.codes/docs/listmonk/user-guide/how-it-works.html">how it works</a>.</p>
 <p>🍳 <a href="https://mkennedy.codes/docs/listmonk/recipes/">Recipes</a> are copy-ready code for whole jobs, one page each: a signup form, an unsubscribe link, a receipt with a PDF, a password reset, syncing your user table, sending a newsletter, and a health check.</p>
 <p>🤖 Using a coding agent? Point it at the <a href="https://mkennedy.codes/docs/listmonk/skills.html">Agent Skill</a> (a cheat sheet of the rules of this package) or at <a href="https://mkennedy.codes/docs/listmonk/llms-full.txt">llms-full.txt</a>, which holds every signature and docstring in one file.</p>
 </section>
@@ -296,291 +316,15 @@ section.level2:first-of-type > h2:first-child,
 <li>✅ Fully type annotated and ships <code>py.typed</code>, so ty, mypy, and pyright type checking works out of the box.</li>
 </ul>
 </section>
-<section id="installation" class="level2">
-<h2 class="anchored" data-anchor-id="installation">Installation</h2>
-<p>Just <code>pip install listmonk</code> (or <code>uv add listmonk</code>). It needs Python 3.10 or newer. You need two things from your Listmonk instance: its address, and an API user. Recent Listmonk versions want you to create a dedicated API user with a token under Users rather than reusing your own login, and the role you give that user decides what the calls below are allowed to do.</p>
-</section>
-<section id="usage-a-tour-in-seven-scenes" class="level2">
-<h2 class="anchored" data-anchor-id="usage-a-tour-in-seven-scenes">Usage: a tour in seven scenes</h2>
-<p>Meet Jane. She has just signed up for your app. Over the next few scenes she will get onto a couple of lists, receive a password reset, be sent a newsletter, and eventually (sorry, Jane) be deleted. Each scene builds on the one before, and by the end you will have touched most of the library.</p>
-<section id="scene-1-knock-on-the-door" class="level3">
-<h3 class="anchored" data-anchor-id="scene-1-knock-on-the-door">Scene 1: Knock on the door</h3>
-<p>Everything starts with two calls: where the server is, and who you are. Authentication is stored at module level, so you do this once at startup and every later call reuses it. Note that <a href="./reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> answers with a bool rather than an exception; a <code>False</code> means the server said no, or could not be reached at all.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pathlib</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> listmonk.models <span class="im">import</span> MailingList, Subscriber</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>listmonk.set_url_base(<span class="st">'https://yourlistmonkurl.com'</span>)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> listmonk.login(<span class="st">'sammy_z'</span>, <span class="st">'1234'</span>):</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">SystemExit</span>(<span class="st">'Listmonk rejected the credentials or is unreachable.'</span>)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>valid: <span class="bu">bool</span> <span class="op">=</span> listmonk.verify_login()</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Is it alive and working?</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>up: <span class="bu">bool</span> <span class="op">=</span> listmonk.is_healthy()</span></code></pre></div>
-</section>
-<section id="scene-2-the-guest-lists" class="level3">
-<h3 class="anchored" data-anchor-id="scene-2-the-guest-lists">Scene 2: The guest lists</h3>
-<p>Lists are how Listmonk segments people: the newsletter, the beta testers, the folks who bought the advanced course. You can create and reshape them from code, or just read the ones already set up in the admin UI.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create, update, and delete lists</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>new_list: MailingList <span class="op">=</span> listmonk.create_list(list_name<span class="op">=</span><span class="st">'my_new_list'</span>)</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>listmonk.update_list(list_id<span class="op">=</span>new_list.<span class="bu">id</span>, description<span class="op">=</span><span class="st">'Updated description'</span>)</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>listmonk.delete_list(new_list.<span class="bu">id</span>)</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Read data about your lists</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>lists: <span class="bu">list</span>[MailingList] <span class="op">=</span> listmonk.lists()</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>the_list: MailingList <span class="op">=</span> listmonk.list_by_id(list_id<span class="op">=</span><span class="dv">7</span>)</span></code></pre></div>
-</section>
-<section id="scene-3-jane-signs-up" class="level3">
-<h3 class="anchored" data-anchor-id="scene-3-jane-signs-up">Scene 3: Jane signs up</h3>
-<p>Creating a subscriber is one call. <code>pre_confirm=True</code> tells Listmonk that your app already handled consent, so no double opt-in email goes out. The <code>attribs</code> dict is a free-form bag of custom data (a plan name, a signup source, a rating) that you can query later. Once Jane exists you can find her again by email, ID, or UUID; each of those returns <code>None</code> rather than raising when nobody matches.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Various ways to access existing subscribers</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>subscribers: <span class="bu">list</span>[Subscriber] <span class="op">=</span> listmonk.subscribers(list_id<span class="op">=</span><span class="dv">9</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>subscriber: Subscriber <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> listmonk.subscriber_by_email(<span class="st">'testuser@some.domain'</span>)</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>subscriber: Subscriber <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> listmonk.subscriber_by_id(<span class="dv">2001</span>)</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>subscriber: Subscriber <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> listmonk.subscriber_by_uuid(<span class="st">'f6668cf0-1c...'</span>)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a new subscriber</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>new_subscriber <span class="op">=</span> listmonk.create_subscriber(</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">'testuser@some.domain'</span>, <span class="st">'Jane Doe'</span>, {<span class="dv">1</span>, <span class="dv">7</span>, <span class="dv">9</span>}, pre_confirm<span class="op">=</span><span class="va">True</span>, attribs<span class="op">=</span>{<span class="st">'rating'</span>: <span class="dv">5</span>}</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
-<p>Updates follow one pattern throughout the library: fetch the model, change what you like, pass it back. The client sends the whole record and returns the server’s fresh copy. List membership is worked out as “what she has now, minus the removals, plus the additions”. Her global status (enabled, disabled, or blocklisted) stays whatever it already was unless you say otherwise.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Change the email, custom rating, and add to lists 4 &amp; 6, remove from 5.</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>subscriber.email <span class="op">=</span> <span class="st">'newemail@some.domain'</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>subscriber.attribs[<span class="st">'rating'</span>] <span class="op">=</span> <span class="dv">7</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>subscriber <span class="op">=</span> listmonk.update_subscriber(subscriber, {<span class="dv">4</span>, <span class="dv">6</span>}, {<span class="dv">5</span>})</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Bulk-add existing subscribers to lists in one call</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>listmonk.add_subscribers_to_lists([<span class="dv">2001</span>, <span class="dv">2002</span>], [<span class="dv">4</span>, <span class="dv">6</span>])</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Confirm single-opt-ins via the API (e.g. for when you manage that on your platform)</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>listmonk.confirm_optin(subscriber.uuid, the_list.uuid)</span></code></pre></div>
-</section>
-<section id="scene-4-jane-changes-her-mind" class="level3">
-<h3 class="anchored" data-anchor-id="scene-4-jane-changes-her-mind">Scene 4: Jane changes her mind</h3>
-<p>People pause, people leave, and occasionally people ask to be forgotten entirely. Those are three different operations and it matters which one you reach for. Disabling pauses delivery and is reversible. Blocking is the proper unsubscribe: Jane’s record stays, so she can never be accidentally re-added by an import, but nothing is sent to her again. If she changes her mind back, unblock her; <a href="./reference/enable_subscriber.html#listmonk.enable_subscriber" class="gdls-link gdls-code">enable_subscriber()</a> alone is not enough, because blocking also unsubscribed her from every list. Deleting erases her as if she had never existed.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Disable then re-enable a subscriber</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>subscriber <span class="op">=</span> listmonk.disable_subscriber(subscriber)</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>subscriber <span class="op">=</span> listmonk.enable_subscriber(subscriber)</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Block (unsubscribe) them</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>subscriber <span class="op">=</span> listmonk.block_subscriber(subscriber)</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Undo a block: re-enable them and resubscribe them to their lists</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co"># (or pass list_ids=[...] to choose the lists)</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>subscriber <span class="op">=</span> listmonk.unblock_subscriber(subscriber)</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Fully delete them from your system</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>listmonk.delete_subscriber(subscriber.email)</span></code></pre></div>
-</section>
-<section id="scene-5-the-password-reset-that-cannot-wait" class="level3">
-<h3 class="anchored" data-anchor-id="scene-5-the-password-reset-that-cannot-wait">Scene 5: The password reset that cannot wait</h3>
-<p>Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a reset code, a receipt, an invite. You write a <code>tx</code> template in Listmonk once, then send it with the data that fills in the blanks. Listmonk templates are Go templates, so the merge data shows up in the template as <code>{{ .Tx.Data.reset_code }}</code>, not Jinja.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Send an individual, transactional email (e.g. password reset)</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>to_email <span class="op">=</span> <span class="st">'testuser@some.domain'</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>from_email <span class="op">=</span> <span class="st">'app@your.domain'</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>template_id <span class="op">=</span> <span class="dv">3</span>  <span class="co"># *TX* template ID from listmonk</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>template_data <span class="op">=</span> {<span class="st">'full_name'</span>: <span class="st">'Test User'</span>, <span class="st">'reset_code'</span>: <span class="st">'abc123'</span>}</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>status: <span class="bu">bool</span> <span class="op">=</span> listmonk.send_transactional_email(</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    to_email, template_id, from_email<span class="op">=</span>from_email, template_data<span class="op">=</span>template_data, content_type<span class="op">=</span><span class="st">'html'</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Optional plaintext fallback for multipart HTML emails.</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>status <span class="op">=</span> listmonk.send_transactional_email(</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    to_email,</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    template_id,</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    from_email<span class="op">=</span>from_email,</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    template_data<span class="op">=</span>template_data,</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    content_type<span class="op">=</span><span class="st">'html'</span>,</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    altbody<span class="op">=</span><span class="st">'Plaintext order summary for mail clients that prefer text.'</span>,</span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="co"># You can also add one or multiple attachments with transactional mails</span></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>attachments <span class="op">=</span> [pathlib.Path(<span class="st">'/path/to/your/file1.pdf'</span>), pathlib.Path(<span class="st">'/path/to/your/file2.png'</span>)]</span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>status: <span class="bu">bool</span> <span class="op">=</span> listmonk.send_transactional_email(</span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    to_email,</span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    template_id,</span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    from_email<span class="op">=</span>from_email,</span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>    template_data<span class="op">=</span>template_data,</span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    attachments<span class="op">=</span>attachments,</span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    content_type<span class="op">=</span><span class="st">'html'</span>,</span>
-<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    altbody<span class="op">=</span><span class="st">'Plaintext fallback body'</span>,</span>
-<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
-<p>Here is the twist. By default Listmonk will only send a transactional email to someone who is already a subscriber. That is fine for Jane, but what about the colleague she just invited, who has no account yet? Pass <code>subscriber_mode='external'</code> and Listmonk skips the lookup and sends to anyone. The price is that only <code>{{ .Subscriber.Email }}</code> is available inside the template, so anything else it needs has to ride along in <code>template_data</code>.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># By default the recipient must already be a subscriber. To email anyone at all</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (password resets, invites, receipts) use subscriber_mode='external'; in that mode</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># only {{ .Subscriber.Email }} is available in the template, so pass everything</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># else via template_data and read it as {{ .Tx.Data.&lt;key&gt; }}.</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>listmonk.send_transactional_email(</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">'stranger@some.domain'</span>,</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    template_id,</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    subscriber_mode<span class="op">=</span><span class="st">'external'</span>,</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    template_data<span class="op">=</span>{<span class="st">'name'</span>: <span class="st">'Sam'</span>, <span class="st">'reset_code'</span>: <span class="st">'abc123'</span>},</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Several recipients in one call: pass a list of addresses instead of one string.</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>listmonk.send_transactional_email([<span class="st">'one@some.domain'</span>, <span class="st">'two@some.domain'</span>], template_id, subscriber_mode<span class="op">=</span><span class="st">'external'</span>)</span></code></pre></div>
-</section>
-<section id="scene-6-the-newsletter" class="level3">
-<h3 class="anchored" data-anchor-id="scene-6-the-newsletter">Scene 6: The newsletter</h3>
-<p>Now for the bulk send. A campaign is a message aimed at one or more lists, and it has a life cycle: it is born a draft, it can be scheduled, it runs, it can be paused, and it ends up finished or cancelled. The single most useful thing to know is that creating a campaign does not send it. That is a separate, deliberate step, and there is a test send in between so you can read it in your own inbox first.</p>
-<p>Attachments for campaigns are a two-step dance: upload the file to Listmonk’s media library, then reference its ID. A default Listmonk install only accepts image extensions in the media library, which you can widen in its settings.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Access existing campaigns</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> listmonk.models <span class="im">import</span> Campaign, CampaignStatuses</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datetime <span class="im">import</span> datetime, timedelta</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>campaigns: <span class="bu">list</span>[Campaign] <span class="op">=</span> listmonk.campaigns()</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>campaign: Campaign <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> listmonk.campaign_by_id(<span class="dv">15</span>)</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Filter on the server: query is a substring search over names and subjects (not an</span></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co"># exact match); statuses and tags narrow it further. include_body=False skips the bodies.</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>drafts: <span class="bu">list</span>[Campaign] <span class="op">=</span> listmonk.campaigns(</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    query<span class="op">=</span><span class="st">'newsletter'</span>, statuses<span class="op">=</span>[CampaignStatuses.draft], tags<span class="op">=</span>[<span class="st">'weekly'</span>], include_body<span class="op">=</span><span class="va">False</span></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>exact <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> drafts <span class="cf">if</span> c.name <span class="op">==</span> <span class="st">'Weekly newsletter'</span>]</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Link straight to a campaign in the Listmonk admin UI (no network call)</span></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>url: <span class="bu">str</span> <span class="op">=</span> listmonk.campaign_admin_url(<span class="dv">15</span>)</span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Upload media and create a campaign with attachments. A default Listmonk install only</span></span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="co"># accepts image extensions here; widen Settings &gt; Media &gt; Upload extensions for others.</span></span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>media <span class="op">=</span> listmonk.upload_media(pathlib.Path(<span class="st">'/path/to/chart.png'</span>))</span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Or upload from bytes: media = listmonk.upload_media(png_bytes, filename="chart.png")</span></span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>listmonk.create_campaign(</span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">'This is my Great Campaign!'</span>,</span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    subject<span class="op">=</span><span class="st">"You won't believe this!"</span>,</span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    body<span class="op">=</span><span class="st">'&lt;p&gt;Some Insane HTML!&lt;/p&gt;'</span>,  <span class="co"># Optional</span></span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    alt_body<span class="op">=</span><span class="st">'Some Insane TXT!'</span>,  <span class="co"># Optional</span></span>
-<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    send_at<span class="op">=</span>datetime.now() <span class="op">+</span> timedelta(hours<span class="op">=</span><span class="dv">1</span>),  <span class="co"># Optional; still a draft until scheduled (below)</span></span>
-<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    template_id<span class="op">=</span><span class="dv">5</span>,  <span class="co"># Optional; defaults to None (server uses its default template)</span></span>
-<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>    list_ids<span class="op">=</span>{<span class="dv">1</span>, <span class="dv">2</span>},  <span class="co"># Optional; defaults to {1}</span></span>
-<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>    tags<span class="op">=</span>[<span class="st">'good'</span>, <span class="st">'better'</span>, <span class="st">'best'</span>],  <span class="co"># Optional</span></span>
-<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>    media_ids<span class="op">=</span>[media.<span class="bu">id</span>],  <span class="co"># Optional, attach uploaded media</span></span>
-<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Update A Campaign</span></span>
-<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>campaign_to_update: Campaign <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> listmonk.campaign_by_id(<span class="dv">15</span>)</span>
-<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>campaign_to_update.name <span class="op">=</span> <span class="st">'More Elegant Name'</span></span>
-<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>campaign_to_update.subject <span class="op">=</span> <span class="st">'Even More Clickbait!!'</span></span>
-<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>campaign_to_update.body <span class="op">=</span> <span class="st">"&lt;p&gt;There's a lot more we need to say so we're updating this programmatically!"</span></span>
-<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>campaign_to_update.altbody <span class="op">=</span> <span class="st">"There's a lot more we need to say so we're updating this programmatically!"</span></span>
-<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>campaign_to_update.lists <span class="op">=</span> [{<span class="st">'id'</span>: <span class="dv">3</span>}, {<span class="st">'id'</span>: <span class="dv">4</span>}]  <span class="co"># target lists, by ID</span></span>
-<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a><span class="co"># Existing attachments are kept on update; pass media_ids=[...] to change them</span></span>
-<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a><span class="co"># (or media_ids=[] to remove them all).</span></span>
-<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>listmonk.update_campaign(campaign_to_update)</span>
-<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a><span class="co"># Preview Campaign</span></span>
-<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a>preview <span class="op">=</span> listmonk.campaign_preview_by_id(<span class="dv">15</span>)</span>
-<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(preview.preview)</span></code></pre></div>
-<p>The send itself goes through Listmonk’s dedicated status endpoint, which is why <a href="./reference/update_campaign.html#listmonk.update_campaign" class="gdls-link gdls-code">update_campaign()</a> cannot start a campaign no matter what you set <code>status</code> to. Test first (every test address must already be a subscriber, or the server refuses with a 400), then start.</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Creating a campaign does not send it. Send a test copy to yourself first (each</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># address must already be a subscriber), then start it. update_campaign() cannot</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># change the status; these calls use Listmonk's dedicated status endpoint.</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>listmonk.test_campaign(<span class="dv">15</span>, [<span class="st">'you@your.domain'</span>])</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>listmonk.start_campaign(<span class="dv">15</span>)  <span class="co"># draft -&gt; running; the same as set_campaign_status(15, CampaignStatuses.running)</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co"># ...or, instead of starting it now, schedule it: it starts itself at its send_at time.</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co"># listmonk.set_campaign_status(15, CampaignStatuses.scheduled)</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>listmonk.pause_campaign(<span class="dv">15</span>)  <span class="co"># running -&gt; paused; resume with start_campaign()</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>listmonk.cancel_campaign(<span class="dv">15</span>)  <span class="co"># stop for good</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Delete a Campaign (by its numeric ID)</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>listmonk.delete_campaign(<span class="dv">15</span>)</span></code></pre></div>
-</section>
-<section id="scene-7-dressing-it-up" class="level3">
-<h3 class="anchored" data-anchor-id="scene-7-dressing-it-up">Scene 7: Dressing it up</h3>
-<p>Templates are the frame around every message: the header, the footer, the brand colours. There are two kinds, <code>campaign</code> and <code>tx</code>. A campaign template has one hard rule: the body must contain <code>{{ template "content" . }}</code> exactly where the campaign body goes, or the client refuses to create it before a single byte reaches the server. A <code>tx</code> template has no such slot, because it is the whole message, filled in from the data you send with it.</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Access existing Templates</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> listmonk.models <span class="im">import</span> Template</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>templates: <span class="bu">list</span>[Template] <span class="op">=</span> listmonk.templates()</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>template: Template <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> listmonk.template_by_id(<span class="dv">2</span>)</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>template: Template <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> listmonk.template_by_name(<span class="st">'Welcome Email'</span>)  <span class="co"># exact, case-sensitive</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a new Template for Campaigns</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>new_template <span class="op">=</span> listmonk.create_template(</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">'NEW TEMPLATE'</span>,</span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    body<span class="op">=</span><span class="st">'&lt;p&gt;Some Insane HTML! </span><span class="sc">{{</span><span class="st"> template "content" . </span><span class="sc">}}</span><span class="st"> &lt;/p&gt;'</span>,</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">type</span><span class="op">=</span><span class="st">'campaign'</span>,</span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Update A Template</span></span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>new_template.name <span class="op">=</span> <span class="st">"Bob's Great Template"</span></span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>listmonk.update_template(new_template)</span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Mark a template as the default for its type</span></span>
-<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>listmonk.set_default_template(new_template.<span class="bu">id</span>)</span>
-<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Delete a Template</span></span>
-<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>listmonk.delete_template(<span class="dv">3</span>)</span>
-<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Preview Template</span></span>
-<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>preview <span class="op">=</span> listmonk.template_preview_by_id(<span class="dv">3</span>)</span>
-<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(preview.preview)</span>
-<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a new template for Transactional Emails</span></span>
-<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a><span class="co"># (a tx template is the whole message, so it needs no {{ template "content" . }} placeholder)</span></span>
-<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>new_tx_template <span class="op">=</span> listmonk.create_template(</span>
-<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">'NEW TX TEMPLATE'</span>,</span>
-<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>    subject<span class="op">=</span><span class="st">'Your Transactional Email Subject'</span>,</span>
-<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>    body<span class="op">=</span><span class="st">'&lt;p&gt;Hi </span><span class="sc">{{</span><span class="st"> .Subscriber.FirstName </span><span class="sc">}}</span><span class="st">! Your order </span><span class="sc">{{</span><span class="st"> .Tx.Data.order_id </span><span class="sc">}}</span><span class="st"> has shipped.&lt;/p&gt;'</span>,</span>
-<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>    <span class="bu">type</span><span class="op">=</span><span class="st">'tx'</span>,</span>
-<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
-<p>That is the whole tour. Jane has been welcomed, segmented, reset, newslettered, and deleted, and you have seen every corner of the library that matters. The rest of this page is about what happens when something goes wrong.</p>
-</section>
-</section>
-<section id="error-handling" class="level2">
-<h2 class="anchored" data-anchor-id="error-handling">Error handling</h2>
-<p>The short version lives here; the guide’s <a href="https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html">Errors and troubleshooting</a> page has the full list of return contracts and every known error with its fix.</p>
-<p>Bad news arrives in two shapes in this library, and it pays to know which shape a call uses before you wrap it in <code>try/except</code>. Some calls raise. Others hand you a <code>False</code> or a <code>None</code> and expect you to look.</p>
-<p><strong>Calls that raise.</strong> Every data call first checks the client state and raises <a href="./reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">listmonk.errors.OperationNotAllowedError</a> if <a href="./reference/set_url_base.html#listmonk.set_url_base" class="gdls-link gdls-code">set_url_base()</a> or a successful <a href="./reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> has not happened yet. Bad arguments (an empty email, a campaign template body without the <code>{{ template "content" . }}</code> placeholder, an unknown list type) raise <code>ValueError</code> before any request is sent. A 4xx or 5xx response raises <code>httpx2.HTTPStatusError</code>, and an empty or non-JSON response body raises <a href="./reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">listmonk.errors.ValidationError</a>. Note the module name: this library uses <a href="https://github.com/pydantic/httpx2">httpx2</a>, so catch <code>httpx2.HTTPStatusError</code>, not <code>httpx.HTTPStatusError</code>.</p>
-<p><strong>Calls that return a value instead.</strong> <a href="./reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a>, <a href="./reference/is_healthy.html#listmonk.is_healthy" class="gdls-link gdls-code">is_healthy()</a>, and <a href="./reference/verify_login.html#listmonk.verify_login" class="gdls-link gdls-code">verify_login()</a> return <code>False</code> when the credentials are rejected or the server cannot be reached; they never raise for those cases. <a href="./reference/confirm_optin.html#listmonk.confirm_optin" class="gdls-link gdls-code">confirm_optin()</a> and <a href="./reference/add_subscribers_to_lists.html#listmonk.add_subscribers_to_lists" class="gdls-link gdls-code">add_subscribers_to_lists()</a> return <code>False</code> on a non-2xx response. The single-item lookups (<a href="./reference/subscriber_by_email.html#listmonk.subscriber_by_email" class="gdls-link gdls-code">subscriber_by_email()</a>, <a href="./reference/subscriber_by_id.html#listmonk.subscriber_by_id" class="gdls-link gdls-code">subscriber_by_id()</a>, <a href="./reference/subscriber_by_uuid.html#listmonk.subscriber_by_uuid" class="gdls-link gdls-code">subscriber_by_uuid()</a>, <a href="./reference/campaign_by_id.html#listmonk.campaign_by_id" class="gdls-link gdls-code">campaign_by_id()</a>, <a href="./reference/template_by_id.html#listmonk.template_by_id" class="gdls-link gdls-code">template_by_id()</a>, <a href="./reference/template_by_name.html#listmonk.template_by_name" class="gdls-link gdls-code">template_by_name()</a>) return <code>None</code> when nothing matches, as do <a href="./reference/set_campaign_status.html#listmonk.set_campaign_status" class="gdls-link gdls-code">set_campaign_status()</a> and its <code>start</code>/<code>pause</code>/<code>cancel</code> wrappers for an unknown campaign ID, and the subscriber status calls (<a href="./reference/enable_subscriber.html#listmonk.enable_subscriber" class="gdls-link gdls-code">enable_subscriber()</a>, <a href="./reference/disable_subscriber.html#listmonk.disable_subscriber" class="gdls-link gdls-code">disable_subscriber()</a>, <a href="./reference/block_subscriber.html#listmonk.block_subscriber" class="gdls-link gdls-code">block_subscriber()</a>, <a href="./reference/unblock_subscriber.html#listmonk.unblock_subscriber" class="gdls-link gdls-code">unblock_subscriber()</a>) when the subscriber can no longer be found. <a href="./reference/template_by_name.html#listmonk.template_by_name" class="gdls-link gdls-code">template_by_name()</a> raises <a href="./reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">ValidationError</a> if two templates share the name. <a href="./reference/delete_subscriber.html#listmonk.delete_subscriber" class="gdls-link gdls-code">delete_subscriber()</a>, <a href="./reference/delete_campaign.html#listmonk.delete_campaign" class="gdls-link gdls-code">delete_campaign()</a>, <a href="./reference/delete_template.html#listmonk.delete_template" class="gdls-link gdls-code">delete_template()</a>, and <a href="./reference/test_campaign.html#listmonk.test_campaign" class="gdls-link gdls-code">test_campaign()</a> return <code>False</code> when the target does not exist.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> httpx2</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> listmonk.errors <span class="im">import</span> OperationNotAllowedError, ValidationError</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    subscriber <span class="op">=</span> listmonk.subscriber_by_email(<span class="st">'someone@some.domain'</span>)</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> OperationNotAllowedError:</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    ...  <span class="co"># call set_url_base() and login() first</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> httpx2.HTTPStatusError <span class="im">as</span> e:</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    ...  <span class="co"># e.response.status_code, e.response.text</span></span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> ValidationError:</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    ...  <span class="co"># the server answered with something that is not JSON (a proxy error page, say)</span></span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> subscriber <span class="kw">is</span> <span class="va">None</span>:</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    ...  <span class="co"># no such subscriber; not an error</span></span></code></pre></div>
-<p>Every network call accepts an optional <code>timeout_config</code>, an <code>httpx2.Timeout</code>, and defaults to 10 seconds. Pass a longer one for slow or self-hosted instances, for example <code>listmonk.subscribers(timeout_config=httpx2.Timeout(timeout=60))</code>.</p>
-</section>
-<section id="faq" class="level2">
-<h2 class="anchored" data-anchor-id="faq">FAQ</h2>
-<section id="i-got-operationnotallowederror-you-must-login-before-proceeding" class="level3">
-<h3 class="anchored" data-anchor-id="i-got-operationnotallowederror-you-must-login-before-proceeding">I got OperationNotAllowedError: You must login before proceeding</h3>
-<p>Authentication is module-level state. Call <code>listmonk.set_url_base(url)</code> and then <code>listmonk.login(user, password)</code> once at startup, before any other function, and check that <a href="./reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> returned <code>True</code>. A <code>False</code> return means the server rejected the credentials or could not be reached; no exception is raised in that case.</p>
-</section>
-<section id="i-got-httpx2.httpstatuserror-client-error-403-forbidden" class="level3">
-<h3 class="anchored" data-anchor-id="i-got-httpx2.httpstatuserror-client-error-403-forbidden">I got httpx2.HTTPStatusError: Client error ‘403 Forbidden’</h3>
-<p>If you encounter an error like this in your console:</p>
-<pre class="text"><code>httpx2.HTTPStatusError: Client error '403 Forbidden' for url 'https://yoursite.local/api/subscribers?page=1&amp;per_page=100&amp;query=subscribers.email='john@example.com''</code></pre>
-<p>It means the authenticated user doesn’t have sufficient permissions to run SQL queries on subscriber data. Your password was fine (a bad one makes <a href="./reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> return <code>False</code> much earlier); it is the role that is missing something.</p>
-<p><strong>Solution:</strong> Check the role assigned to your user. It must include the <code>subscribers:sql_query</code> permission to allow executing SQL queries on subscriber data. You can review and update user roles in your system’s admin panel. [<a href="https://listmonk.app/docs/roles-and-permissions/#user-roles">Reference</a>] <a href="./reference/subscriber_by_email.html#listmonk.subscriber_by_email" class="gdls-link gdls-code">subscriber_by_email()</a> and <a href="./reference/subscriber_by_uuid.html#listmonk.subscriber_by_uuid" class="gdls-link gdls-code">subscriber_by_uuid()</a> use this same query mechanism, so they need the permission too. <a href="./reference/subscriber_by_id.html#listmonk.subscriber_by_id" class="gdls-link gdls-code">subscriber_by_id()</a> and <code>subscribers(list_id=...)</code> do not.</p>
-</section>
-<section id="test_campaign-raised-400-bad-request-no-known-subscribers-to-test" class="level3">
-<h3 class="anchored" data-anchor-id="test_campaign-raised-400-bad-request-no-known-subscribers-to-test">test_campaign() raised 400 Bad Request: No known subscribers to test</h3>
-<p>Listmonk only sends campaign tests to addresses that already exist as subscribers. It does not create them, and when none of the addresses you passed are known it rejects the request with HTTP 400, which the client raises as <code>httpx2.HTTPStatusError</code>. Create the subscriber first (<code>create_subscriber(email, pre_confirm=True)</code>) or use an address that is already on a list.</p>
-</section>
-<section id="i-got-an-ssl-certificate-verification-error-against-my-self-hosted-listmonk" class="level3">
-<h3 class="anchored" data-anchor-id="i-got-an-ssl-certificate-verification-error-against-my-self-hosted-listmonk">I got an SSL certificate verification error against my self-hosted Listmonk</h3>
-<p><a href="https://github.com/pydantic/httpx2">httpx2</a> validates TLS certificates against your operating system’s trust store by default (through <code>truststore</code>). If you self-host Listmonk behind a custom or corporate Certificate Authority that the OS does not trust, you may see an error like:</p>
-<pre class="text"><code>ssl.SSLCertVerificationError: certificate verify failed: unable to get local issuer certificate</code></pre>
-<p><strong>Solution:</strong> The cleanest fix is to install your CA in the operating system’s trust store. If you cannot, point the client at a CA bundle with the standard environment variables before using the library. Note that this replaces the system trust store rather than adding to it, so the bundle must contain every CA you need:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SSL_CERT_FILE</span><span class="op">=</span>/path/to/your-ca-bundle.pem   <span class="co"># or SSL_CERT_DIR=/path/to/ca-dir</span></span></code></pre></div>
-</section>
+<section id="when-something-goes-wrong" class="level2">
+<h2 class="anchored" data-anchor-id="when-something-goes-wrong">When something goes wrong</h2>
+<p>Bad news arrives in two shapes in this library. Some calls raise: <a href="./reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">OperationNotAllowedError</a> before you have logged in, <code>ValueError</code> for bad arguments, <code>httpx2.HTTPStatusError</code> for an error response (note the module: it is httpx2, not httpx), and <a href="./reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">listmonk.errors.ValidationError</a> for a response that is not JSON and for a bad URL or empty credentials in <a href="./reference/set_url_base.html#listmonk.set_url_base" class="gdls-link gdls-code">set_url_base()</a> and <a href="./reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a>. Others hand you a <code>False</code> or a <code>None</code> and expect you to look: <a href="./reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> returns <code>False</code> rather than raising, and the lookups return <code>None</code> when nothing matches. <a href="https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html">Errors and troubleshooting</a> has the full table, and a fix for each of the usual suspects:</p>
+<ul>
+<li><a href="https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#operationnotallowederror-you-must-login-before-proceeding">OperationNotAllowedError: You must login before proceeding</a></li>
+<li><a href="https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#forbidden-403">403 Forbidden on an email lookup</a>: the API user’s role needs <code>subscribers:sql_query</code>.</li>
+<li><a href="https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#test_campaign-raised-400-no-known-subscribers-to-test">test_campaign() raised 400: No known subscribers to test</a></li>
+<li><a href="https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#ssl-certificate-verification-failed">SSL certificate verification failed</a> against a self-hosted instance behind a corporate CA.</li>
+</ul>
 </section>
 <section id="want-to-contribute" class="level2">
 <h2 class="anchored" data-anchor-id="want-to-contribute">Want to contribute?</h2>

@@ -24,6 +24,7 @@ A missing attachment path in `send_transactional_email()` or `upload_media()` ra
 | `confirm_optin()`, `add_subscribers_to_lists()` | `False` | Any non-2xx response. `add_subscribers_to_lists()` also returns `False` for empty inputs. |
 | `subscriber_by_email()`, `subscriber_by_id()`, `subscriber_by_uuid()`, `campaign_by_id()`, `template_by_id()`, `template_by_name()` | `None` | Nothing matches. `template_by_name()` raises `ValidationError` instead when several templates share the name. |
 | `set_campaign_status()`, `start_campaign()`, `pause_campaign()`, `cancel_campaign()` | `None` | No campaign has that ID. |
+| `enable_subscriber()`, `disable_subscriber()`, `block_subscriber()`, `unblock_subscriber()` | `None` | The subscriber can no longer be found when the client re-fetches it. |
 | `delete_subscriber()`, `delete_campaign()`, `delete_template()`, `test_campaign()` | `False` | The target does not exist. |
 | `update_subscriber()`, `update_campaign()`, `update_template()` | `None` | The follow-up fetch after a successful update finds nothing. Rare. |
 

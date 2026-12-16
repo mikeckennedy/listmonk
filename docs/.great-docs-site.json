@@ -259,6 +259,8 @@
     "user-guide/templates.md",
     "user-guide/testing.html",
     "user-guide/testing.md",
+    "user-guide/tour.html",
+    "user-guide/tour.md",
     "user-guide/transactional-email.html",
     "user-guide/transactional-email.md",
     "user-guide/web-apps.html",

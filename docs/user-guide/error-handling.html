@@ -241,6 +241,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../user-guide/tour.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A tour with Jane</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../user-guide/web-apps.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">In your web app</span></a>
   </div>
@@ -405,11 +411,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>No campaign has that ID.</td>
 </tr>
 <tr class="odd">
+<td><a href="../reference/enable_subscriber.html#listmonk.enable_subscriber" class="gdls-link gdls-code">enable_subscriber()</a>, <a href="../reference/disable_subscriber.html#listmonk.disable_subscriber" class="gdls-link gdls-code">disable_subscriber()</a>, <a href="../reference/block_subscriber.html#listmonk.block_subscriber" class="gdls-link gdls-code">block_subscriber()</a>, <a href="../reference/unblock_subscriber.html#listmonk.unblock_subscriber" class="gdls-link gdls-code">unblock_subscriber()</a></td>
+<td><code>None</code></td>
+<td>The subscriber can no longer be found when the client re-fetches it.</td>
+</tr>
+<tr class="even">
 <td><a href="../reference/delete_subscriber.html#listmonk.delete_subscriber" class="gdls-link gdls-code">delete_subscriber()</a>, <a href="../reference/delete_campaign.html#listmonk.delete_campaign" class="gdls-link gdls-code">delete_campaign()</a>, <a href="../reference/delete_template.html#listmonk.delete_template" class="gdls-link gdls-code">delete_template()</a>, <a href="../reference/test_campaign.html#listmonk.test_campaign" class="gdls-link gdls-code">test_campaign()</a></td>
 <td><code>False</code></td>
 <td>The target does not exist.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="../reference/update_subscriber.html#listmonk.update_subscriber" class="gdls-link gdls-code">update_subscriber()</a>, <a href="../reference/update_campaign.html#listmonk.update_campaign" class="gdls-link gdls-code">update_campaign()</a>, <a href="../reference/update_template.html#listmonk.update_template" class="gdls-link gdls-code">update_template()</a></td>
 <td><code>None</code></td>
 <td>The follow-up fetch after a successful update finds nothing. Rare.</td>

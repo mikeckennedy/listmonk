@@ -103,7 +103,7 @@ The `query=` in the URL means a SQL-filtered lookup, so the 403 is the missing `
 
 - Documentation: <https://mkennedy.codes/docs/listmonk/>
 - API reference: <https://mkennedy.codes/docs/listmonk/reference/> (append `.md` instead of `.html` to any page for plain Markdown)
-- User guide: <https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html> (I want to… goal index, getting started, web apps, subscribers, lists, transactional email, campaigns, templates, testing, how it works)
+- User guide: <https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html> (I want to… goal index, getting started, a tour, web apps, subscribers, lists, transactional email, campaigns, templates, testing, how it works)
 - In your web app (Flask, FastAPI, Django, async views): <https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html>
 - I want to… (goals mapped to calls): <https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html>
 - Errors and troubleshooting: <https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html>

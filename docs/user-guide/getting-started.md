@@ -58,7 +58,7 @@ That is the shape of most work with this library: look something up, get a Pydan
 
 ## Where to go next
 
-Looking for one specific job? [I want to…](i-want-to.md) maps everyday goals to the call that does them. Or read by topic:
+New to the library? [A tour with Jane](tour.md) follows one subscriber from signup to goodbye and touches most of it in seven short scenes. Looking for one specific job? [I want to…](i-want-to.md) maps everyday goals to the call that does them. Or read by topic:
 
 - [In your web app](web-apps.md): where the calls go in Flask, FastAPI, and Django, and how to use the sync client from async views.
 - [Subscribers](subscribers.md): create, find, update, pause, unsubscribe, and delete people, and query them by custom attributes.

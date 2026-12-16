@@ -89,6 +89,7 @@ user_guide:
     contents:
       - i-want-to.qmd
       - getting-started.qmd
+      - tour.qmd
       - web-apps.qmd
   - section: Everyday jobs
     contents:
