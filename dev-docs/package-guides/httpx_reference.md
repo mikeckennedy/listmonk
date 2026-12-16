@@ -89,7 +89,7 @@ httpx.stream(
 Used as a context manager:
 
 ```python
-with httpx.stream("GET", "https://example.com") as response:
+with httpx.stream('GET', 'https://example.com') as response:
     for chunk in response.iter_bytes():
         print(chunk)
 ```
@@ -114,24 +114,24 @@ httpx.options(url, *, params, headers, cookies, auth, proxy, follow_redirects, v
 import httpx
 
 # Simple GET
-response = httpx.get("https://httpbin.org/get")
+response = httpx.get('https://httpbin.org/get')
 print(response.status_code)  # 200
 print(response.json())
 
 # POST with JSON body
-response = httpx.post("https://httpbin.org/post", json={"key": "value"})
+response = httpx.post('https://httpbin.org/post', json={'key': 'value'})
 
 # POST with form data
-response = httpx.post("https://httpbin.org/post", data={"key": "value"})
+response = httpx.post('https://httpbin.org/post', data={'key': 'value'})
 
 # Custom headers
-response = httpx.get("https://example.com", headers={"Authorization": "Bearer token123"})
+response = httpx.get('https://example.com', headers={'Authorization': 'Bearer token123'})
 
 # Query parameters
-response = httpx.get("https://httpbin.org/get", params={"page": 1, "limit": 10})
+response = httpx.get('https://httpbin.org/get', params={'page': 1, 'limit': 10})
 
 # Follow redirects (disabled by default)
-response = httpx.get("http://github.com", follow_redirects=True)
+response = httpx.get('http://github.com', follow_redirects=True)
 ```
 
 ---
@@ -240,25 +240,25 @@ import httpx
 
 # Recommended: use as context manager
 with httpx.Client() as client:
-    response = client.get("https://example.com")
+    response = client.get('https://example.com')
 
 # With base URL
-with httpx.Client(base_url="https://api.example.com/v1") as client:
-    response = client.get("/users")  # GET https://api.example.com/v1/users
+with httpx.Client(base_url='https://api.example.com/v1') as client:
+    response = client.get('/users')  # GET https://api.example.com/v1/users
 
 # With default headers and auth
 with httpx.Client(
-    headers={"User-Agent": "my-app/1.0"},
-    auth=("username", "password"),
+    headers={'User-Agent': 'my-app/1.0'},
+    auth=('username', 'password'),
 ) as client:
-    response = client.get("https://example.com/protected")
+    response = client.get('https://example.com/protected')
 
 # Configuration merging: headers, params, cookies are COMBINED;
 # all other settings use request-level values over client-level
-with httpx.Client(headers={"X-Client": "app"}) as client:
+with httpx.Client(headers={'X-Client': 'app'}) as client:
     response = client.get(
-        "https://example.com",
-        headers={"X-Request": "specific"},
+        'https://example.com',
+        headers={'X-Request': 'specific'},
     )
     # Both X-Client and X-Request headers are sent
 ```
@@ -311,31 +311,38 @@ await client.aclose() -> None
 import asyncio
 import httpx
 
+
 async def main():
     async with httpx.AsyncClient() as client:
-        response = await client.get("https://www.example.com/")
+        response = await client.get('https://www.example.com/')
         print(response.status_code)
+
 
 asyncio.run(main())
 
 # Async streaming
 async with httpx.AsyncClient() as client:
-    async with client.stream("GET", "https://www.example.com/") as response:
+    async with client.stream('GET', 'https://www.example.com/') as response:
         async for chunk in response.aiter_bytes():
             print(chunk)
 
+
 # Event hooks for async clients must be async functions
 async def log_request(request):
-    print(f"Request: {request.method} {request.url}")
+    print(f'Request: {request.method} {request.url}')
+
 
 async def log_response(response):
-    print(f"Response: {response.status_code}")
+    print(f'Response: {response.status_code}')
 
-async with httpx.AsyncClient(event_hooks={
-    "request": [log_request],
-    "response": [log_response],
-}) as client:
-    await client.get("https://example.com")
+
+async with httpx.AsyncClient(
+    event_hooks={
+        'request': [log_request],
+        'response': [log_response],
+    }
+) as client:
+    await client.get('https://example.com')
 ```
 
 ---
@@ -388,15 +395,15 @@ await request.aread() -> bytes  # Read body asynchronously
 import httpx
 
 # Build and send a request manually
-request = httpx.Request("GET", "https://example.com", headers={"Host": "example.com"})
+request = httpx.Request('GET', 'https://example.com', headers={'Host': 'example.com'})
 with httpx.Client() as client:
     response = client.send(request)
 
 # Build request with client (applies client defaults)
-with httpx.Client(headers={"X-Api-Key": "secret"}) as client:
-    request = client.build_request("GET", "https://api.example.com")
+with httpx.Client(headers={'X-Api-Key': 'secret'}) as client:
+    request = client.build_request('GET', 'https://api.example.com')
     # request.headers includes X-Api-Key
-    del request.headers["X-Api-Key"]  # modify before sending
+    del request.headers['X-Api-Key']  # modify before sending
     response = client.send(request)
 ```
 
@@ -498,27 +505,27 @@ await response.aclose() -> None
 ```python
 import httpx
 
-response = httpx.get("https://httpbin.org/get")
+response = httpx.get('https://httpbin.org/get')
 
 # Status
-print(response.status_code)        # 200
-print(response.is_success)         # True
+print(response.status_code)  # 200
+print(response.is_success)  # True
 
 # Body access
-print(response.text)               # decoded string
-print(response.content)            # raw bytes
-print(response.json())             # parsed JSON
+print(response.text)  # decoded string
+print(response.content)  # raw bytes
+print(response.json())  # parsed JSON
 
 # Chaining with raise_for_status
-data = httpx.get("https://api.example.com/data").raise_for_status().json()
+data = httpx.get('https://api.example.com/data').raise_for_status().json()
 
 # Redirect info
-response = httpx.get("http://github.com/")
-print(response.status_code)        # 301
-print(response.next_request)       # <Request('GET', 'https://github.com/')>
+response = httpx.get('http://github.com/')
+print(response.status_code)  # 301
+print(response.next_request)  # <Request('GET', 'https://github.com/')>
 
-response = httpx.get("http://github.com/", follow_redirects=True)
-print(response.history)            # [<Response [301 Moved Permanently]>]
+response = httpx.get('http://github.com/', follow_redirects=True)
+print(response.history)  # [<Response [301 Moved Permanently]>]
 ```
 
 ---
@@ -563,12 +570,12 @@ url.copy_with(**kwargs) -> URL  # Return modified copy
 ```python
 import httpx
 
-url = httpx.URL("https://example.org:8080/path?query=value#fragment")
-print(url.scheme)    # "https"
-print(url.host)      # "example.org"
-print(url.port)      # 8080
-print(url.path)      # "/path"
-print(url.is_ssl)    # True
+url = httpx.URL('https://example.org:8080/path?query=value#fragment')
+print(url.scheme)  # "https"
+print(url.host)  # "example.org"
+print(url.port)  # 8080
+print(url.path)  # "/path"
+print(url.is_ssl)  # True
 ```
 
 ---
@@ -605,8 +612,8 @@ Headers implements `MutableMapping` with **case-insensitive** key access.
 ```python
 import httpx
 
-headers = httpx.Headers({"Content-Type": "application/json", "Accept": "text/html"})
-print(headers["content-type"])  # "application/json" (case-insensitive)
+headers = httpx.Headers({'Content-Type': 'application/json', 'Accept': 'text/html'})
+print(headers['content-type'])  # "application/json" (case-insensitive)
 ```
 
 ---
@@ -626,7 +633,7 @@ cookies = Cookies(cookies: CookieTypes | None = None)
 ### Key Methods
 
 ```python
-cookies.set(name, value, domain=None, path="/")
+cookies.set(name, value, domain=None, path='/')
 cookies.get(name, default=None, domain=None, path=None)
 cookies.delete(name, domain=None, path=None)
 cookies.clear(domain=None, path=None)
@@ -641,11 +648,11 @@ Implements `MutableMapping[str, str]`.
 import httpx
 
 cookies = httpx.Cookies()
-cookies.set("session", "abc123", domain="example.org")
-cookies.set("other", "xyz", domain="other.org")
+cookies.set('session', 'abc123', domain='example.org')
+cookies.set('other', 'xyz', domain='other.org')
 
 # Only matching domain cookies are sent
-response = httpx.get("http://example.org/", cookies=cookies)
+response = httpx.get('http://example.org/', cookies=cookies)
 ```
 
 ---
@@ -681,9 +688,9 @@ params.merge(other) -> QueryParams             # Return merged instance
 ```python
 import httpx
 
-params = httpx.QueryParams({"page": 1})
-params = params.add("tag", "python")
-params = params.add("tag", "http")
+params = httpx.QueryParams({'page': 1})
+params = params.add('tag', 'python')
+params = params.add('tag', 'http')
 print(str(params))  # "page=1&tag=python&tag=http"
 ```
 
@@ -745,7 +752,7 @@ timeout = httpx.Timeout(10.0, connect=60.0)
 client = httpx.Client(timeout=timeout)
 
 # Per-request override
-response = client.get("https://example.com", timeout=30.0)
+response = client.get('https://example.com', timeout=30.0)
 ```
 
 ---
@@ -826,29 +833,29 @@ proxy = Proxy(
 import httpx
 
 # Simple proxy for all requests
-with httpx.Client(proxy="http://localhost:8030") as client:
-    response = client.get("https://example.com")
+with httpx.Client(proxy='http://localhost:8030') as client:
+    response = client.get('https://example.com')
 
 # Proxy with authentication
-with httpx.Client(proxy="http://user:pass@localhost:8030") as client:
-    response = client.get("https://example.com")
+with httpx.Client(proxy='http://user:pass@localhost:8030') as client:
+    response = client.get('https://example.com')
 
 # Different proxies per protocol using mounts
 proxy_mounts = {
-    "http://": httpx.HTTPTransport(proxy="http://localhost:8030"),
-    "https://": httpx.HTTPTransport(proxy="http://localhost:8031"),
+    'http://': httpx.HTTPTransport(proxy='http://localhost:8030'),
+    'https://': httpx.HTTPTransport(proxy='http://localhost:8031'),
 }
 with httpx.Client(mounts=proxy_mounts) as client:
-    response = client.get("https://example.com")
+    response = client.get('https://example.com')
 
 # No-proxy bypass for specific domains
 mounts = {
-    "all://": httpx.HTTPTransport(proxy="http://localhost:8030"),
-    "all://example.com": None,  # bypass proxy
+    'all://': httpx.HTTPTransport(proxy='http://localhost:8030'),
+    'all://example.com': None,  # bypass proxy
 }
 
 # SOCKS proxy (requires pip install httpx[socks])
-client = httpx.Client(proxy="socks5://user:pass@host:port")
+client = httpx.Client(proxy='socks5://user:pass@host:port')
 ```
 
 ### Mount Routing Patterns
@@ -887,21 +894,22 @@ import httpx
 import ssl
 
 # Default: verify SSL certificates
-response = httpx.get("https://example.com")
+response = httpx.get('https://example.com')
 
 # Disable verification (insecure)
-response = httpx.get("https://example.com", verify=False)
+response = httpx.get('https://example.com', verify=False)
 
 # Custom CA bundle
-response = httpx.get("https://example.com", verify="/path/to/ca-bundle.crt")
+response = httpx.get('https://example.com', verify='/path/to/ca-bundle.crt')
 
 # Custom SSL context
 ctx = ssl.create_default_context()
-ctx.load_cert_chain(certfile="client.pem", keyfile="client.key")
+ctx.load_cert_chain(certfile='client.pem', keyfile='client.key')
 client = httpx.Client(verify=ctx)
 
 # Using truststore for system certificate store
 import truststore
+
 ctx = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
 client = httpx.Client(verify=ctx)
 ```
@@ -956,16 +964,17 @@ class Auth:
 import httpx
 
 # Tuple shorthand for BasicAuth
-response = httpx.get("https://example.com", auth=("user", "pass"))
+response = httpx.get('https://example.com', auth=('user', 'pass'))
 
 # Explicit BasicAuth
-client = httpx.Client(auth=httpx.BasicAuth("user", "pass"))
+client = httpx.Client(auth=httpx.BasicAuth('user', 'pass'))
 
 # Digest authentication
-client = httpx.Client(auth=httpx.DigestAuth("user", "pass"))
+client = httpx.Client(auth=httpx.DigestAuth('user', 'pass'))
 
 # NetRC file
 client = httpx.Client(auth=httpx.NetRCAuth())
+
 
 # Custom auth class
 class TokenAuth(httpx.Auth):
@@ -973,10 +982,12 @@ class TokenAuth(httpx.Auth):
         self.token = token
 
     def auth_flow(self, request):
-        request.headers["Authorization"] = f"Bearer {self.token}"
+        request.headers['Authorization'] = f'Bearer {self.token}'
         yield request
 
-client = httpx.Client(auth=TokenAuth("my-token"))
+
+client = httpx.Client(auth=TokenAuth('my-token'))
+
 
 # Custom auth with response handling (e.g., token refresh)
 class RefreshableTokenAuth(httpx.Auth):
@@ -986,14 +997,14 @@ class RefreshableTokenAuth(httpx.Auth):
         self.refresh_url = refresh_url
 
     def auth_flow(self, request):
-        request.headers["Authorization"] = f"Bearer {self.access_token}"
+        request.headers['Authorization'] = f'Bearer {self.access_token}'
         response = yield request
 
         if response.status_code == 401:
             # Refresh token and retry
-            refresh_response = yield httpx.Request("POST", self.refresh_url, json={"refresh": self.refresh_token})
-            self.access_token = refresh_response.json()["access_token"]
-            request.headers["Authorization"] = f"Bearer {self.access_token}"
+            refresh_response = yield httpx.Request('POST', self.refresh_url, json={'refresh': self.refresh_token})
+            self.access_token = refresh_response.json()['access_token']
+            request.headers['Authorization'] = f'Bearer {self.access_token}'
             yield request
 ```
 
@@ -1015,32 +1026,40 @@ Event hooks allow you to install callbacks that are called on every request or r
 ```python
 import httpx
 
+
 def log_request(request):
-    print(f"Request: {request.method} {request.url}")
+    print(f'Request: {request.method} {request.url}')
+
 
 def log_response(response):
-    print(f"Response: {response.status_code}")
+    print(f'Response: {response.status_code}')
+
 
 def raise_on_4xx_5xx(response):
     response.raise_for_status()
 
+
 # Set via constructor
-client = httpx.Client(event_hooks={
-    "request": [log_request],
-    "response": [log_response, raise_on_4xx_5xx],
-})
+client = httpx.Client(
+    event_hooks={
+        'request': [log_request],
+        'response': [log_response, raise_on_4xx_5xx],
+    }
+)
 
 # Set via property
 client = httpx.Client()
-client.event_hooks["request"] = [log_request]
-client.event_hooks["response"] = [log_response]
+client.event_hooks['request'] = [log_request]
+client.event_hooks['response'] = [log_response]
+
 
 # Async clients require async hook functions
 async def async_log_request(request):
-    print(f"Request: {request.method} {request.url}")
+    print(f'Request: {request.method} {request.url}')
 
-async with httpx.AsyncClient(event_hooks={"request": [async_log_request]}) as client:
-    await client.get("https://example.com")
+
+async with httpx.AsyncClient(event_hooks={'request': [async_log_request]}) as client:
+    await client.get('https://example.com')
 ```
 
 **Important:** If you need the response body inside a hook, call `response.read()` (sync) or `await response.aread()` (async).
@@ -1055,13 +1074,13 @@ async with httpx.AsyncClient(event_hooks={"request": [async_log_request]}) as cl
 import httpx
 
 # Top-level API
-with httpx.stream("GET", "https://example.com/large-file") as response:
+with httpx.stream('GET', 'https://example.com/large-file') as response:
     for chunk in response.iter_bytes():
         process(chunk)
 
 # Client API
 with httpx.Client() as client:
-    with client.stream("GET", "https://example.com/large-file") as response:
+    with client.stream('GET', 'https://example.com/large-file') as response:
         for chunk in response.iter_bytes():
             process(chunk)
 ```
@@ -1070,7 +1089,7 @@ with httpx.Client() as client:
 
 ```python
 async with httpx.AsyncClient() as client:
-    async with client.stream("GET", "https://example.com/large-file") as response:
+    async with client.stream('GET', 'https://example.com/large-file') as response:
         async for chunk in response.aiter_bytes():
             process(chunk)
 ```
@@ -1087,8 +1106,8 @@ async with httpx.AsyncClient() as client:
 ### Conditional Reading
 
 ```python
-with httpx.stream("GET", url) as response:
-    content_length = int(response.headers.get("Content-Length", 0))
+with httpx.stream('GET', url) as response:
+    content_length = int(response.headers.get('Content-Length', 0))
     if content_length < MAX_SIZE:
         response.read()
         print(response.text)
@@ -1100,9 +1119,9 @@ with httpx.stream("GET", url) as response:
 import httpx
 from tqdm import tqdm
 
-with httpx.stream("GET", url) as response:
-    total = int(response.headers["Content-Length"])
-    with tqdm(total=total, unit_scale=True, unit_divisor=1024, unit="B") as progress:
+with httpx.stream('GET', url) as response:
+    total = int(response.headers['Content-Length'])
+    with tqdm(total=total, unit_scale=True, unit_divisor=1024, unit='B') as progress:
         num_bytes = response.num_bytes_downloaded
         for chunk in response.iter_bytes():
             file.write(chunk)
@@ -1119,47 +1138,47 @@ with httpx.stream("GET", url) as response:
 ```python
 import httpx
 
-with open("report.xls", "rb") as f:
-    files = {"upload-file": f}
-    response = httpx.post("https://httpbin.org/post", files=files)
+with open('report.xls', 'rb') as f:
+    files = {'upload-file': f}
+    response = httpx.post('https://httpbin.org/post', files=files)
 ```
 
 ### File with Explicit MIME Type
 
 ```python
-with open("report.xls", "rb") as f:
-    files = {"upload-file": ("report.xls", f, "application/vnd.ms-excel")}
-    response = httpx.post("https://httpbin.org/post", files=files)
+with open('report.xls', 'rb') as f:
+    files = {'upload-file': ('report.xls', f, 'application/vnd.ms-excel')}
+    response = httpx.post('https://httpbin.org/post', files=files)
 ```
 
 ### Multiple Files
 
 ```python
-with open("foo.png", "rb") as foo, open("bar.png", "rb") as bar:
+with open('foo.png', 'rb') as foo, open('bar.png', 'rb') as bar:
     files = [
-        ("images", ("foo.png", foo, "image/png")),
-        ("images", ("bar.png", bar, "image/png")),
+        ('images', ('foo.png', foo, 'image/png')),
+        ('images', ('bar.png', bar, 'image/png')),
     ]
-    response = httpx.post("https://httpbin.org/post", files=files)
+    response = httpx.post('https://httpbin.org/post', files=files)
 ```
 
 ### Files with Form Data
 
 ```python
-data = {"message": "Hello, world!"}
-with open("report.xls", "rb") as f:
-    files = {"file": f}
-    response = httpx.post("https://httpbin.org/post", data=data, files=files)
+data = {'message': 'Hello, world!'}
+with open('report.xls', 'rb') as f:
+    files = {'file': f}
+    response = httpx.post('https://httpbin.org/post', data=data, files=files)
 ```
 
 ### File Types
 
 ```python
 # Supported file value formats:
-files = {"field": file_object}                                    # file-like object
-files = {"field": ("filename.txt", file_object)}                  # (filename, file)
-files = {"field": ("filename.txt", file_object, "text/plain")}   # (filename, file, content_type)
-files = {"field": ("filename.txt", b"raw bytes", "text/plain")}  # (filename, bytes, content_type)
+files = {'field': file_object}  # file-like object
+files = {'field': ('filename.txt', file_object)}  # (filename, file)
+files = {'field': ('filename.txt', file_object, 'text/plain')}  # (filename, file, content_type)
+files = {'field': ('filename.txt', b'raw bytes', 'text/plain')}  # (filename, bytes, content_type)
 ```
 
 ---
@@ -1175,12 +1194,12 @@ import httpx
 
 # Enable HTTP/2 on client
 client = httpx.Client(http2=True)
-response = client.get("https://www.example.com/")
+response = client.get('https://www.example.com/')
 print(response.http_version)  # "HTTP/2" or "HTTP/1.1" (fallback)
 
 # Async client
 async with httpx.AsyncClient(http2=True) as client:
-    response = await client.get("https://www.example.com/")
+    response = await client.get('https://www.example.com/')
 ```
 
 **Key points:**
@@ -1233,14 +1252,16 @@ import httpx
 
 app = Flask(__name__)
 
-@app.route("/")
+
+@app.route('/')
 def hello():
-    return "Hello World!"
+    return 'Hello World!'
+
 
 transport = httpx.WSGITransport(app=app)
-with httpx.Client(transport=transport, base_url="http://testserver") as client:
-    response = client.get("/")
-    assert response.text == "Hello World!"
+with httpx.Client(transport=transport, base_url='http://testserver') as client:
+    response = client.get('/')
+    assert response.text == 'Hello World!'
 ```
 
 ### ASGITransport (Testing ASGI Apps)
@@ -1260,15 +1281,17 @@ from starlette.responses import HTMLResponse
 from starlette.routing import Route
 import httpx
 
-async def hello(request):
-    return HTMLResponse("Hello World!")
 
-app = Starlette(routes=[Route("/", hello)])
+async def hello(request):
+    return HTMLResponse('Hello World!')
+
+
+app = Starlette(routes=[Route('/', hello)])
 
 transport = httpx.ASGITransport(app=app)
-async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
-    response = await client.get("/")
-    assert response.text == "Hello World!"
+async with httpx.AsyncClient(transport=transport, base_url='http://testserver') as client:
+    response = await client.get('/')
+    assert response.text == 'Hello World!'
 ```
 
 ### MockTransport (Testing)
@@ -1276,16 +1299,18 @@ async with httpx.AsyncClient(transport=transport, base_url="http://testserver") 
 ```python
 import httpx
 
+
 def handler(request: httpx.Request) -> httpx.Response:
-    return httpx.Response(200, json={"message": "Hello"})
+    return httpx.Response(200, json={'message': 'Hello'})
+
 
 transport = httpx.MockTransport(handler)
 client = httpx.Client(transport=transport)
-response = client.get("https://example.com")
+response = client.get('https://example.com')
 
 # Mock specific domains with mounts
 mounts = {
-    "all://api.example.com": httpx.MockTransport(handler),
+    'all://api.example.com': httpx.MockTransport(handler),
 }
 client = httpx.Client(mounts=mounts)
 ```
@@ -1295,13 +1320,15 @@ client = httpx.Client(mounts=mounts)
 ```python
 import httpx
 
+
 class MyTransport(httpx.BaseTransport):
     def handle_request(self, request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json={"text": "Hello, world!"})
+        return httpx.Response(200, json={'text': 'Hello, world!'})
+
 
 class MyAsyncTransport(httpx.AsyncBaseTransport):
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json={"text": "Hello, world!"})
+        return httpx.Response(200, json={'text': 'Hello, world!'})
 ```
 
 ### Mounting Transports
@@ -1311,20 +1338,22 @@ import httpx
 
 # Different transport configs per domain
 mounts = {
-    "all://": httpx.HTTPTransport(http2=True),
-    "all://*example.org": httpx.HTTPTransport(),  # HTTP/1.1 only for this domain
+    'all://': httpx.HTTPTransport(http2=True),
+    'all://*example.org': httpx.HTTPTransport(),  # HTTP/1.1 only for this domain
 }
 client = httpx.Client(mounts=mounts)
+
 
 # HTTPS redirect transport
 class HTTPSRedirect(httpx.BaseTransport):
     def handle_request(self, request):
-        url = request.url.copy_with(scheme="https")
-        return httpx.Response(303, headers={"Location": str(url)})
+        url = request.url.copy_with(scheme='https')
+        return httpx.Response(303, headers={'Location': str(url)})
+
 
 mounts = {
-    "http://": HTTPSRedirect(),
-    "https://": httpx.HTTPTransport(),
+    'http://': HTTPSRedirect(),
+    'https://': httpx.HTTPTransport(),
 }
 client = httpx.Client(mounts=mounts)
 ```
@@ -1385,28 +1414,28 @@ import httpx
 
 # Catch all HTTP errors
 try:
-    response = httpx.get("https://example.com")
+    response = httpx.get('https://example.com')
     response.raise_for_status()
 except httpx.HTTPError as exc:
-    print(f"Error: {exc}")
+    print(f'Error: {exc}')
 
 # Catch request/transport errors separately
 try:
-    response = httpx.get("https://example.com")
+    response = httpx.get('https://example.com')
 except httpx.ConnectTimeout:
-    print("Connection timed out")
+    print('Connection timed out')
 except httpx.ReadTimeout:
-    print("Read timed out")
+    print('Read timed out')
 except httpx.NetworkError:
-    print("Network error")
+    print('Network error')
 except httpx.RequestError as exc:
-    print(f"Request error for {exc.request.url}: {exc}")
+    print(f'Request error for {exc.request.url}: {exc}')
 
 # Catch HTTP status errors
 try:
     response.raise_for_status()
 except httpx.HTTPStatusError as exc:
-    print(f"HTTP {exc.response.status_code}: {exc.response.text}")
+    print(f'HTTP {exc.response.status_code}: {exc.response.text}')
 ```
 
 ---
@@ -1427,7 +1456,7 @@ All environment variable usage can be disabled with `trust_env=False`:
 ```python
 client = httpx.Client(trust_env=False)
 # or
-httpx.get("https://example.com", trust_env=False)
+httpx.get('https://example.com', trust_env=False)
 ```
 
 ---
@@ -1449,36 +1478,37 @@ import httpx
 
 # Enable debug logging
 logging.basicConfig(
-    format="%(levelname)s [%(asctime)s] %(name)s - %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
+    format='%(levelname)s [%(asctime)s] %(name)s - %(message)s',
+    datefmt='%Y-%m-%d %H:%M:%S',
     level=logging.DEBUG,
 )
 
-httpx.get("https://www.example.com")
+httpx.get('https://www.example.com')
 
 # Fine-grained control
 LOGGING_CONFIG = {
-    "version": 1,
-    "handlers": {
-        "default": {
-            "class": "logging.StreamHandler",
-            "formatter": "http",
-            "stream": "ext://sys.stderr",
+    'version': 1,
+    'handlers': {
+        'default': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'http',
+            'stream': 'ext://sys.stderr',
         }
     },
-    "formatters": {
-        "http": {
-            "format": "%(levelname)s [%(asctime)s] %(name)s - %(message)s",
-            "datefmt": "%Y-%m-%d %H:%M:%S",
+    'formatters': {
+        'http': {
+            'format': '%(levelname)s [%(asctime)s] %(name)s - %(message)s',
+            'datefmt': '%Y-%m-%d %H:%M:%S',
         }
     },
-    "loggers": {
-        "httpx": {"handlers": ["default"], "level": "DEBUG"},
-        "httpcore": {"handlers": ["default"], "level": "DEBUG"},
+    'loggers': {
+        'httpx': {'handlers': ['default'], 'level': 'DEBUG'},
+        'httpcore': {'handlers': ['default'], 'level': 'DEBUG'},
     },
 }
 
 import logging.config
+
 logging.config.dictConfig(LOGGING_CONFIG)
 ```
 
@@ -1496,11 +1526,11 @@ HTTPX uses the `charset` from the `Content-Type` header. If not present, falls b
 import httpx
 
 # Client-level default encoding
-client = httpx.Client(default_encoding="shift-jis")
+client = httpx.Client(default_encoding='shift-jis')
 
 # Per-response override
-response = httpx.get("https://example.com")
-response.encoding = "ISO-8859-1"
+response = httpx.get('https://example.com')
+response.encoding = 'ISO-8859-1'
 print(response.text)  # decoded with ISO-8859-1
 ```
 
@@ -1512,11 +1542,13 @@ print(response.text)  # decoded with ISO-8859-1
 import chardet
 import httpx
 
+
 def autodetect(content: bytes) -> str:
-    return chardet.detect(content).get("encoding", "utf-8")
+    return chardet.detect(content).get('encoding', 'utf-8')
+
 
 client = httpx.Client(default_encoding=autodetect)
-response = client.get("https://example.com")
+response = client.get('https://example.com')
 # encoding auto-detected from response content when not in headers
 ```
 
@@ -1531,9 +1563,9 @@ HTTPX provides named constants for HTTP status codes:
 ```python
 import httpx
 
-response = httpx.get("https://example.com")
+response = httpx.get('https://example.com')
 print(response.status_code == httpx.codes.OK)  # True
-print(response.status_code == 200)              # True
+print(response.status_code == 200)  # True
 ```
 
 ---
@@ -1556,14 +1588,16 @@ client = httpx.Client(transport=transport)
 import httpx
 
 # Raw bytes
-response = httpx.post("https://example.com", content=b"raw bytes")
+response = httpx.post('https://example.com', content=b'raw bytes')
+
 
 # Streaming upload with generator
 def upload_chunks():
-    yield b"chunk1"
-    yield b"chunk2"
+    yield b'chunk1'
+    yield b'chunk2'
 
-response = httpx.post("https://example.com", content=upload_chunks())
+
+response = httpx.post('https://example.com', content=upload_chunks())
 ```
 
 ### Request Extensions
@@ -1571,30 +1605,32 @@ response = httpx.post("https://example.com", content=upload_chunks())
 ```python
 import httpx
 
+
 # Trace events
 def log(event_name, info):
     print(event_name, info)
 
+
 client = httpx.Client()
-response = client.get("https://example.com", extensions={"trace": log})
+response = client.get('https://example.com', extensions={'trace': log})
 
 # SNI hostname override
 response = httpx.get(
-    "https://185.199.108.153/path",
-    headers={"Host": "www.encode.io"},
-    extensions={"sni_hostname": "www.encode.io"},
+    'https://185.199.108.153/path',
+    headers={'Host': 'www.encode.io'},
+    extensions={'sni_hostname': 'www.encode.io'},
 )
 
 # Access network stream info from response
-response = httpx.get("https://example.com")
-network_stream = response.extensions["network_stream"]
-client_addr = network_stream.get_extra_info("client_addr")
-server_addr = network_stream.get_extra_info("server_addr")
+response = httpx.get('https://example.com')
+network_stream = response.extensions['network_stream']
+client_addr = network_stream.get_extra_info('client_addr')
+server_addr = network_stream.get_extra_info('server_addr')
 
 # SSL info (keep connection open via streaming)
-with httpx.stream("GET", "https://example.com") as response:
-    ssl_object = response.extensions["network_stream"].get_extra_info("ssl_object")
-    print("TLS version:", ssl_object.version())
+with httpx.stream('GET', 'https://example.com') as response:
+    ssl_object = response.extensions['network_stream'].get_extra_info('ssl_object')
+    print('TLS version:', ssl_object.version())
 ```
 
 ### Unix Domain Sockets
@@ -1602,9 +1638,9 @@ with httpx.stream("GET", "https://example.com") as response:
 ```python
 import httpx
 
-transport = httpx.HTTPTransport(uds="/var/run/docker.sock")
+transport = httpx.HTTPTransport(uds='/var/run/docker.sock')
 client = httpx.Client(transport=transport)
-response = client.get("http://docker/v1.40/containers/json")
+response = client.get('http://docker/v1.40/containers/json')
 ```
 
 ### Sending Pre-Built Requests
@@ -1612,8 +1648,8 @@ response = client.get("http://docker/v1.40/containers/json")
 ```python
 import httpx
 
-with httpx.Client(headers={"X-Api-Key": "secret"}) as client:
-    request = client.build_request("GET", "https://api.example.com")
+with httpx.Client(headers={'X-Api-Key': 'secret'}) as client:
+    request = client.build_request('GET', 'https://api.example.com')
     # Inspect or modify before sending
     print(request.headers)
     response = client.send(request)
@@ -1625,7 +1661,9 @@ with httpx.Client(headers={"X-Api-Key": "secret"}) as client:
 # Key type aliases from httpx/_types.py
 URLTypes = URL | str
 QueryParamTypes = QueryParams | Mapping[str, str | Sequence[str]] | list[tuple[str, str]] | str | bytes
-HeaderTypes = Headers | Mapping[str, str] | Mapping[bytes, bytes] | Sequence[tuple[str, str]] | Sequence[tuple[bytes, bytes]]
+HeaderTypes = (
+    Headers | Mapping[str, str] | Mapping[bytes, bytes] | Sequence[tuple[str, str]] | Sequence[tuple[bytes, bytes]]
+)
 CookieTypes = Cookies | CookieJar | dict[str, str] | list[tuple[str, str]]
 TimeoutTypes = float | None | tuple[float | None, float | None, float | None, float | None] | Timeout
 ProxyTypes = URL | str | Proxy

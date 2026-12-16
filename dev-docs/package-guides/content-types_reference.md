@@ -34,20 +34,21 @@ pipx install content-types
 import content_types
 
 # From a filename
-content_types.get_content_type("photo.jpg")        # "image/jpeg"
+content_types.get_content_type('photo.jpg')  # "image/jpeg"
 
 # From an extension (with or without dot)
-content_types.get_content_type(".png")              # "image/png"
-content_types.get_content_type("png")               # "image/png"
+content_types.get_content_type('.png')  # "image/png"
+content_types.get_content_type('png')  # "image/png"
 
 # From a Path object
 from pathlib import Path
-content_types.get_content_type(Path("doc.pdf"))     # "application/pdf"
+
+content_types.get_content_type(Path('doc.pdf'))  # "application/pdf"
 
 # Use convenience constants
-content_types.jpg    # "image/jpeg"
-content_types.json   # "application/json"
-content_types.pdf    # "application/pdf"
+content_types.jpg  # "image/jpeg"
+content_types.json  # "application/json"
+content_types.pdf  # "application/pdf"
 ```
 
 ---
@@ -103,25 +104,25 @@ def get_content_type(
 from content_types import get_content_type
 
 # Web server content-type headers
-get_content_type("index.html")     # "text/html"
-get_content_type("styles.css")     # "text/css"
-get_content_type("app.js")         # "text/javascript"
-get_content_type("logo.svg")       # "image/svg+xml"
-get_content_type("data.json")      # "application/json"
+get_content_type('index.html')  # "text/html"
+get_content_type('styles.css')  # "text/css"
+get_content_type('app.js')  # "text/javascript"
+get_content_type('logo.svg')  # "image/svg+xml"
+get_content_type('data.json')  # "application/json"
 
 # S3 / cloud storage metadata
-get_content_type("report.pdf")     # "application/pdf"
-get_content_type("data.parquet")   # "application/vnd.apache.parquet"
-get_content_type("db.sqlite")      # "application/vnd.sqlite3"
+get_content_type('report.pdf')  # "application/pdf"
+get_content_type('data.parquet')  # "application/vnd.apache.parquet"
+get_content_type('db.sqlite')  # "application/vnd.sqlite3"
 
 # Data science workflows
-get_content_type("notebook.ipynb") # "application/x-ipynb+json"
-get_content_type("model.pkl")      # "application/octet-stream"
-get_content_type("config.yaml")    # "text/yaml"
-get_content_type("config.toml")    # "application/toml"
+get_content_type('notebook.ipynb')  # "application/x-ipynb+json"
+get_content_type('model.pkl')  # "application/octet-stream"
+get_content_type('config.yaml')  # "text/yaml"
+get_content_type('config.toml')  # "application/toml"
 
 # Unknown extension with text fallback
-get_content_type("notes.xyz", treat_as_binary=False)  # "text/plain"
+get_content_type('notes.xyz', treat_as_binary=False)  # "text/plain"
 ```
 
 ---
@@ -193,7 +194,7 @@ import content_types
 import content_types
 
 # Use as Content-Type headers
-headers = {"Content-Type": content_types.json}
+headers = {'Content-Type': content_types.json}
 
 # Compare types
 if detected_type == content_types.pdf:
@@ -219,13 +220,13 @@ EXTENSION_TO_CONTENT_TYPE: Dict[str, str]
 ```python
 from content_types import EXTENSION_TO_CONTENT_TYPE
 
-EXTENSION_TO_CONTENT_TYPE['jpg']      # "image/jpeg"
+EXTENSION_TO_CONTENT_TYPE['jpg']  # "image/jpeg"
 EXTENSION_TO_CONTENT_TYPE['parquet']  # "application/vnd.apache.parquet"
 EXTENSION_TO_CONTENT_TYPE.get('xyz')  # None (not found)
 
 # Iterate all known extensions
 for ext, mime in EXTENSION_TO_CONTENT_TYPE.items():
-    print(f".{ext} -> {mime}")
+    print(f'.{ext} -> {mime}')
 ```
 
 > **Note:** Prefer `get_content_type()` for lookups — it handles filenames, Path objects, case normalization, query strings, and fallback behavior. Use the dictionary directly only when you need raw access to the mapping (e.g., iteration, bulk operations, checking if an extension is known).
@@ -238,6 +239,7 @@ The package version, dynamically pulled from distribution metadata at import tim
 
 ```python
 import content_types
+
 print(content_types.__version__)  # e.g., "0.4.0"
 ```
 

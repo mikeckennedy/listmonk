@@ -187,7 +187,7 @@ new_sub = listmonk.create_subscriber(
     email='user@example.com',
     name='Jane Doe',
     list_ids={1, 7, 9},
-    pre_confirm=True,        # Skip double opt-in confirmation
+    pre_confirm=True,  # Skip double opt-in confirmation
     attribs={'city': 'Portland', 'plan': 'pro'},
 )
 print(f'Created with ID: {new_sub.id}')
@@ -329,8 +329,8 @@ Create a new mailing list.
 ```python
 new_list = listmonk.create_list(
     list_name='Newsletter',
-    list_type='public',     # 'public' or 'private'
-    optin='single',         # 'single' or 'double'
+    list_type='public',  # 'public' or 'private'
+    optin='single',  # 'single' or 'double'
     tags=['newsletter', 'weekly'],
     description='Our weekly newsletter',
 )
@@ -414,11 +414,11 @@ campaign = listmonk.create_campaign(
     name='Weekly Update',
     subject='This Week at Acme',
     body='<p>Hello {{ .Subscriber.FirstName }}!</p>',
-    alt_body='Hello!',                              # Plain text fallback
-    list_ids={1, 2},                                # Default: {1}
-    template_id=5,                                  # Default: None
-    content_type='html',                            # 'richtext', 'html', 'markdown', 'plain'
-    send_at=datetime.now() + timedelta(hours=1),    # Schedule for later
+    alt_body='Hello!',  # Plain text fallback
+    list_ids={1, 2},  # Default: {1}
+    template_id=5,  # Default: None
+    content_type='html',  # 'richtext', 'html', 'markdown', 'plain'
+    send_at=datetime.now() + timedelta(hours=1),  # Schedule for later
     tags=['weekly', 'update'],
     from_email='newsletter@yourdomain.com',
     headers={'X-Custom-Header': 'value'},
@@ -577,13 +577,13 @@ Send a one-off transactional email (e.g. password resets, order confirmations).
 # Basic transactional email
 success = listmonk.send_transactional_email(
     subscriber_email='user@example.com',
-    template_id=3,                          # Must be a *transactional* template
-    from_email='app@yourdomain.com',        # Optional, uses server default
-    template_data={                          # Available as {{ .Tx.Data.* }} in template
+    template_id=3,  # Must be a *transactional* template
+    from_email='app@yourdomain.com',  # Optional, uses server default
+    template_data={  # Available as {{ .Tx.Data.* }} in template
         'full_name': 'Jane Doe',
         'reset_code': 'abc123',
     },
-    content_type='html',                    # 'html', 'markdown', or 'plain'
+    content_type='html',  # 'html', 'markdown', or 'plain'
 )
 ```
 
@@ -640,8 +640,13 @@ All models are Pydantic `BaseModel` subclasses, importable from `listmonk.models
 
 ```python
 from listmonk.models import (
-    Subscriber, MailingList, Campaign, Template,
-    CampaignPreview, TemplatePreview, SubscriberStatuses,
+    Subscriber,
+    MailingList,
+    Campaign,
+    Template,
+    CampaignPreview,
+    TemplatePreview,
+    SubscriberStatuses,
 )
 ```
 

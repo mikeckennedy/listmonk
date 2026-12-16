@@ -47,6 +47,7 @@ pip install tenacity
 ```python
 from tenacity import retry
 
+
 @retry
 def do_something_unreliable():
     # Retries forever on any Exception, no wait between retries
@@ -58,9 +59,9 @@ With options:
 ```python
 from tenacity import retry, stop_after_attempt, wait_exponential
 
+
 @retry(stop=stop_after_attempt(5), wait=wait_exponential(multiplier=1, min=1, max=10))
-def call_api():
-    ...
+def call_api(): ...
 ```
 
 ---
@@ -92,9 +93,11 @@ tenacity.retry(
 @retry
 def f(): ...
 
+
 # Form 2: With keyword arguments
 @retry(stop=stop_after_attempt(3))
 def f(): ...
+
 
 # Form 3: Wrapping an existing function
 retrying = Retrying(stop=stop_after_attempt(3))
@@ -239,11 +242,13 @@ Stop when a `threading.Event` is set. Useful for graceful shutdown.
 
 ```python
 import threading
+
 shutdown = threading.Event()
 
+
 @retry(stop=stop_when_event_set(shutdown))
-def poll():
-    ...
+def poll(): ...
+
 
 # From another thread:
 shutdown.set()  # will stop retrying
@@ -425,8 +430,9 @@ Wait time determined by inspecting the raised exception. The predicate receives 
 def http_error_wait(exception):
     if isinstance(exception, requests.HTTPError):
         if exception.response.status_code == 429:
-            return float(exception.response.headers.get("Retry-After", "1"))
+            return float(exception.response.headers.get('Retry-After', '1'))
     return 60.0
+
 
 @retry(stop=stop_after_attempt(3), wait=wait_exception(http_error_wait))
 def api_call():
@@ -542,7 +548,7 @@ def f():
     try:
         connect()
     except ConnectionError as e:
-        raise RuntimeError("wrapped") from e
+        raise RuntimeError('wrapped') from e
 ```
 
 ### `retry_if_result`
@@ -607,7 +613,8 @@ Use `|` (OR) and `&` (AND) operators:
 @retry(retry=retry_if_result(lambda x: x is None) | retry_if_exception_type())
 def f(): ...  # retry on None result OR on any exception
 
-@retry(retry=retry_if_exception_type(IOError) & retry_if_exception_message(match="temp"))
+
+@retry(retry=retry_if_exception_type(IOError) & retry_if_exception_message(match='temp'))
 def f(): ...  # retry only on IOError with "temp" in the message
 ```
 
@@ -620,25 +627,25 @@ These callbacks receive a `RetryCallState` argument and return `None`.
 ### `before` — runs before each attempt
 
 ```python
-before=before_nothing          # default, does nothing
-before=before_log(logger, logging.DEBUG)  # logs "Starting call to..."
-before=my_custom_function      # any Callable[[RetryCallState], None]
+before = before_nothing  # default, does nothing
+before = before_log(logger, logging.DEBUG)  # logs "Starting call to..."
+before = my_custom_function  # any Callable[[RetryCallState], None]
 ```
 
 ### `after` — runs after each failed attempt (before deciding whether to retry)
 
 ```python
-after=after_nothing            # default, does nothing
-after=after_log(logger, logging.DEBUG)  # logs "Finished call to..."
-after=my_custom_function       # any Callable[[RetryCallState], None]
+after = after_nothing  # default, does nothing
+after = after_log(logger, logging.DEBUG)  # logs "Finished call to..."
+after = my_custom_function  # any Callable[[RetryCallState], None]
 ```
 
 ### `before_sleep` — runs after a failed attempt, right before sleeping (only on retries)
 
 ```python
-before_sleep=None                                    # default, nothing
-before_sleep=before_sleep_log(logger, logging.DEBUG)  # logs retry info
-before_sleep=my_reconnect_function                    # e.g. re-establish connection
+before_sleep = None  # default, nothing
+before_sleep = before_sleep_log(logger, logging.DEBUG)  # logs retry info
+before_sleep = my_reconnect_function  # e.g. re-establish connection
 ```
 
 The `before_sleep` callback is ideal for:
@@ -667,11 +674,13 @@ A callable class that waits on an event instead of sleeping. If the event is set
 
 ```python
 import threading
+
 cancel = threading.Event()
 
+
 @retry(sleep=sleep_using_event(cancel), stop=stop_when_event_set(cancel))
-def poll():
-    ...
+def poll(): ...
+
 
 # From another thread:
 cancel.set()  # immediately wakes up and stops
@@ -737,7 +746,7 @@ Access attempt info via `attempt.retry_state`:
 ```python
 for attempt in Retrying(stop=stop_after_attempt(3)):
     with attempt:
-        print(f"Attempt #{attempt.retry_state.attempt_number}")
+        print(f'Attempt #{attempt.retry_state.attempt_number}')
         result = do_something()
 ```
 
@@ -781,8 +790,7 @@ Trio is auto-detected via `sniffio`. You can also explicitly pass the sleep func
 
 ```python
 @retry(sleep=trio.sleep)
-async def my_trio_function():
-    ...
+async def my_trio_function(): ...
 ```
 
 ### Async Retry Strategies
@@ -791,6 +799,7 @@ The `tenacity.asyncio.retry` module provides async versions of retry strategies 
 
 ```python
 from tenacity.asyncio.retry import retry_if_exception, retry_if_result
+
 
 # The predicate can be an async function
 @retry(retry=retry_if_result(my_async_predicate))
@@ -816,17 +825,17 @@ With `AsyncRetrying`, the `before`, `after`, `before_sleep`, and `retry_error_ca
 
 ```python
 class RetryCallState:
-    start_time: float              # time.monotonic() when retrying began
-    retry_object: BaseRetrying     # the Retrying instance
-    fn: Callable | None            # the wrapped function (None in context-manager mode)
-    args: tuple                    # positional args passed to the function
-    kwargs: dict                   # keyword args passed to the function
-    attempt_number: int            # current attempt (starts at 1)
-    outcome: Future | None         # last result/exception (None before first attempt)
+    start_time: float  # time.monotonic() when retrying began
+    retry_object: BaseRetrying  # the Retrying instance
+    fn: Callable | None  # the wrapped function (None in context-manager mode)
+    args: tuple  # positional args passed to the function
+    kwargs: dict  # keyword args passed to the function
+    attempt_number: int  # current attempt (starts at 1)
+    outcome: Future | None  # last result/exception (None before first attempt)
     outcome_timestamp: float | None  # timestamp of last outcome
-    idle_for: float                # total seconds spent sleeping
+    idle_for: float  # total seconds spent sleeping
     next_action: RetryAction | None  # decided by retry manager
-    upcoming_sleep: float          # seconds until next attempt
+    upcoming_sleep: float  # seconds until next attempt
 ```
 
 ### Key Properties and Methods
@@ -848,6 +857,7 @@ The `statistics` dict is available on both the decorated function and the `Retry
 ```python
 @retry(stop=stop_after_attempt(3))
 def f(): ...
+
 
 try:
     f()
@@ -894,7 +904,8 @@ When set, the *original* exception is re-raised instead of `RetryError`, making 
 ```python
 @retry(reraise=True, stop=stop_after_attempt(3))
 def f():
-    raise ValueError("bad")
+    raise ValueError('bad')
+
 
 try:
     f()
@@ -910,6 +921,7 @@ A callable invoked when retries are exhausted, *instead* of raising `RetryError`
 def return_last(retry_state):
     return retry_state.outcome.result()
 
+
 @retry(stop=stop_after_attempt(3), retry_error_callback=return_last, retry=retry_if_result(lambda x: x is None))
 def f():
     return None  # after 3 attempts, returns None instead of raising
@@ -923,9 +935,10 @@ Override the exception class raised on exhaustion (must subclass `RetryError`):
 class MyRetryError(RetryError):
     pass
 
+
 @retry(stop=stop_after_attempt(3), retry_error_cls=MyRetryError)
 def f():
-    raise Exception("fail")
+    raise Exception('fail')
 ```
 
 ### `TryAgain`
@@ -941,7 +954,7 @@ Raising `TryAgain` always triggers a retry, regardless of the `retry` condition:
 @retry
 def f():
     result = check_something()
-    if result == "not ready":
+    if result == 'not ready':
         raise TryAgain
     return result
 ```
@@ -958,6 +971,7 @@ Create a modified copy of a decorated function:
 @retry(stop=stop_after_attempt(3))
 def f(): ...
 
+
 # Returns a new decorated function with different settings
 g = f.retry_with(stop=stop_after_attempt(10))
 g()
@@ -970,10 +984,12 @@ For temporary changes (e.g., in tests), patch the `.retry` attribute:
 ```python
 from unittest import mock
 
+
 @retry(stop=stop_after_attempt(3), wait=wait_fixed(3))
 def f(): ...
 
-with mock.patch.object(f.retry, "wait", wait_fixed(0)):
+
+with mock.patch.object(f.retry, 'wait', wait_fixed(0)):
     try:
         f()  # no wait between retries during test
     except Exception:
@@ -985,8 +1001,8 @@ with mock.patch.object(f.retry, "wait", wait_fixed(0)):
 ### Direct `Retrying` Usage
 
 ```python
-def my_func(x, y):
-    ...
+def my_func(x, y): ...
+
 
 retryer = Retrying(stop=stop_after_attempt(5), reraise=True)
 result = retryer(my_func, 1, 2)
@@ -1001,13 +1017,13 @@ Set `enabled=False` to bypass all retry logic — the function is called directl
 ```python
 import os
 
+
 @retry(
-    enabled=os.getenv("ENABLE_RETRIES", "1") != "0",
+    enabled=os.getenv('ENABLE_RETRIES', '1') != '0',
     stop=stop_after_attempt(5),
     wait=wait_fixed(1),
 )
-def call_api():
-    ...
+def call_api(): ...
 ```
 
 Per-call disable:
@@ -1030,13 +1046,18 @@ Also, generators passed as *arguments* to a retried function will be exhausted a
 def process(items):
     for item in items:
         do_work(item)
+
+
 process(my_generator())  # retries see empty generator
+
 
 # GOOD: pass a factory
 @retry
 def process(items_factory):
     for item in items_factory():
         do_work(item)
+
+
 process(my_generator)  # fresh generator on each retry
 ```
 
@@ -1047,8 +1068,8 @@ process(my_generator)  # fresh generator on each retry
 ### Stop: `|` and `&`
 
 ```python
-stop_after_attempt(5) | stop_after_delay(30)   # stop_any: either condition
-stop_after_attempt(5) & stop_after_delay(30)   # stop_all: both conditions
+stop_after_attempt(5) | stop_after_delay(30)  # stop_any: either condition
+stop_after_attempt(5) & stop_after_delay(30)  # stop_all: both conditions
 ```
 
 ### Wait: `+`
@@ -1061,7 +1082,7 @@ wait_fixed(1) + wait_random(0, 2)  # wait_combine: sum of both
 
 ```python
 retry_if_exception_type(IOError) | retry_if_result(lambda x: x is None)  # retry_any
-retry_if_exception_type(IOError) & retry_if_exception_message(match="temp")  # retry_all
+retry_if_exception_type(IOError) & retry_if_exception_message(match='temp')  # retry_all
 ```
 
 ---
@@ -1075,25 +1096,31 @@ def my_stop(retry_state: RetryCallState) -> bool:
     """Return True to stop retrying."""
     ...
 
+
 def my_wait(retry_state: RetryCallState) -> float:
     """Return seconds to wait before next attempt."""
     ...
+
 
 def my_retry(retry_state: RetryCallState) -> bool:
     """Return True to retry, False to accept the result/exception."""
     ...
 
+
 def my_before(retry_state: RetryCallState) -> None:
     """Called before each attempt."""
     ...
+
 
 def my_after(retry_state: RetryCallState) -> None:
     """Called after each failed attempt."""
     ...
 
+
 def my_before_sleep(retry_state: RetryCallState) -> None:
     """Called after a failed attempt, just before sleeping."""
     ...
+
 
 def my_retry_error_callback(retry_state: RetryCallState) -> Any:
     """Called when retries are exhausted. Return value becomes the function's return value."""
@@ -1122,6 +1149,7 @@ Many parameters (`wait`, `stop`, `min`, `max`, etc.) accept `int | float | timed
 
 ```python
 from datetime import timedelta
+
 
 @retry(
     wait=wait_fixed(timedelta(milliseconds=500)),

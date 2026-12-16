@@ -56,10 +56,12 @@ The foundation of Pydantic. Define data models by subclassing `BaseModel`.
 ```python
 from pydantic import BaseModel
 
+
 class User(BaseModel):
     name: str
     age: int
     email: str | None = None
+
 
 user = User(name='Alice', age=30)
 ```
@@ -80,9 +82,9 @@ class BaseModel(metaclass=ModelMetaclass):
     __pydantic_root_model__: ClassVar[bool]
 
     # Instance vars
-    __pydantic_extra__: dict[str, Any] | None      # Extra fields (when extra='allow')
-    __pydantic_fields_set__: set[str]               # Fields explicitly set at init
-    __pydantic_private__: dict[str, Any] | None     # Private attribute values
+    __pydantic_extra__: dict[str, Any] | None  # Extra fields (when extra='allow')
+    __pydantic_fields_set__: set[str]  # Fields explicitly set at init
+    __pydantic_private__: dict[str, Any] | None  # Private attribute values
 ```
 
 ### Constructor
@@ -290,8 +292,8 @@ from pydantic import create_model
 
 DynamicModel = create_model(
     'DynamicModel',
-    name=(str, ...),           # required field
-    age=(int, 25),             # field with default
+    name=(str, ...),  # required field
+    age=(int, 25),  # field with default
     email=(str | None, None),  # optional field
 )
 ```
@@ -307,6 +309,7 @@ Customize field behavior. Use in `Annotated` (recommended) or as default value.
 ```python
 from pydantic import BaseModel, Field
 from typing import Annotated
+
 
 class User(BaseModel):
     # Annotated pattern (recommended for reusability)
@@ -431,6 +434,7 @@ class FieldInfo:
 ```python
 from pydantic import BaseModel, PrivateAttr
 
+
 class Model(BaseModel):
     _secret: str = PrivateAttr(default='hidden')
     _computed: list[int] = PrivateAttr(default_factory=list)
@@ -450,6 +454,7 @@ Private attributes are **not** included in validation, serialization, or JSON sc
 
 ```python
 from pydantic import BaseModel, computed_field
+
 
 class Rectangle(BaseModel):
     width: float
@@ -493,6 +498,7 @@ Four modes: `after` (default), `before`, `wrap`, `plain`.
 
 ```python
 from pydantic import BaseModel, field_validator
+
 
 class User(BaseModel):
     name: str
@@ -542,12 +548,15 @@ from typing import Annotated
 from pydantic import BaseModel
 from pydantic.functional_validators import AfterValidator, BeforeValidator, WrapValidator, PlainValidator
 
+
 def must_be_positive(v: int) -> int:
     if v <= 0:
         raise ValueError('Must be positive')
     return v
 
+
 PositiveInt = Annotated[int, AfterValidator(must_be_positive)]
+
 
 class Model(BaseModel):
     count: PositiveInt
@@ -573,6 +582,7 @@ Validate the entire model (all fields together).
 
 ```python
 from pydantic import BaseModel, model_validator
+
 
 class UserModel(BaseModel):
     username: str
@@ -615,6 +625,7 @@ Validators can receive `ValidationInfo` to access context and other validated da
 
 ```python
 from pydantic import BaseModel, field_validator, ValidationInfo
+
 
 class Model(BaseModel):
     country: str
@@ -661,6 +672,7 @@ field: Annotated[TargetType, ValidateAs(SourceType, transform_func)]
 ```python
 from pydantic import BaseModel, field_serializer
 
+
 class Model(BaseModel):
     dt: datetime
     password: str
@@ -694,9 +706,12 @@ from pydantic.functional_serializers import PlainSerializer, WrapSerializer
 # PlainSerializer: replaces default serialization
 DoubleInt = Annotated[int, PlainSerializer(lambda v: v * 2)]
 
+
 # WrapSerializer: wraps default serialization
 def add_one(v: Any, handler: SerializerFunctionWrapHandler) -> int:
     return handler(v) + 1
+
+
 IncrementedInt = Annotated[int, WrapSerializer(add_one)]
 ```
 
@@ -718,6 +733,7 @@ WrapSerializer(
 
 ```python
 from pydantic import BaseModel, model_serializer
+
 
 class Model(BaseModel):
     name: str
@@ -753,11 +769,14 @@ Force serialization using the runtime type instead of the declared type:
 ```python
 from pydantic import BaseModel, SerializeAsAny
 
+
 class Animal(BaseModel):
     name: str
 
+
 class Dog(Animal):
     breed: str
+
 
 class Owner(BaseModel):
     pet: SerializeAsAny[Animal]  # Will serialize breed if runtime type is Dog
@@ -774,9 +793,9 @@ model.model_dump(include={'id', 'name'})
 model.model_dump(exclude={'user': {'password'}})
 
 # Exclude by state
-model.model_dump(exclude_unset=True)      # Skip fields not explicitly set
-model.model_dump(exclude_defaults=True)    # Skip fields with default values
-model.model_dump(exclude_none=True)        # Skip None fields
+model.model_dump(exclude_unset=True)  # Skip fields not explicitly set
+model.model_dump(exclude_defaults=True)  # Skip fields with default values
+model.model_dump(exclude_none=True)  # Skip None fields
 
 # Use aliases
 model.model_dump(by_alias=True)
@@ -797,6 +816,7 @@ Configure model behavior via `model_config`:
 ```python
 from pydantic import BaseModel, ConfigDict
 
+
 class Model(BaseModel):
     model_config = ConfigDict(
         strict=True,
@@ -811,99 +831,99 @@ class Model(BaseModel):
 ```python
 class ConfigDict(TypedDict, total=False):
     # --- Title & Documentation ---
-    title: str | None                                                    # Model title for JSON schema
-    model_title_generator: Callable[[type], str] | None                  # Generate model titles programmatically
+    title: str | None  # Model title for JSON schema
+    model_title_generator: Callable[[type], str] | None  # Generate model titles programmatically
     field_title_generator: Callable[[str, FieldInfo | ComputedFieldInfo], str] | None
 
     # --- String Handling ---
-    str_to_lower: bool                     # Convert strings to lowercase (default: False)
-    str_to_upper: bool                     # Convert strings to uppercase (default: False)
-    str_strip_whitespace: bool             # Strip whitespace from strings (default: False)
-    str_min_length: int                    # Global minimum string length (default: 0)
-    str_max_length: int | None             # Global maximum string length (default: None)
+    str_to_lower: bool  # Convert strings to lowercase (default: False)
+    str_to_upper: bool  # Convert strings to uppercase (default: False)
+    str_strip_whitespace: bool  # Strip whitespace from strings (default: False)
+    str_min_length: int  # Global minimum string length (default: 0)
+    str_max_length: int | None  # Global maximum string length (default: None)
 
     # --- Extra Fields ---
     extra: Literal['allow', 'ignore', 'forbid'] | None  # How to handle extra fields (default: 'ignore')
 
     # --- Immutability ---
-    frozen: bool                           # Make model immutable (default: False)
+    frozen: bool  # Make model immutable (default: False)
 
     # --- Field Name Handling ---
-    populate_by_name: bool                 # DEPRECATED: use validate_by_name instead
-    validate_by_alias: bool                # Allow validation by alias (default: True)
-    validate_by_name: bool                 # Allow validation by field name (default: True when no alias, else False)
-    serialize_by_alias: bool               # Serialize using alias by default (default: False)
+    populate_by_name: bool  # DEPRECATED: use validate_by_name instead
+    validate_by_alias: bool  # Allow validation by alias (default: True)
+    validate_by_name: bool  # Allow validation by field name (default: True when no alias, else False)
+    serialize_by_alias: bool  # Serialize using alias by default (default: False)
 
     # --- Enum Handling ---
-    use_enum_values: bool                  # Use enum .value instead of enum instance (default: False)
+    use_enum_values: bool  # Use enum .value instead of enum instance (default: False)
 
     # --- Assignment Validation ---
-    validate_assignment: bool              # Validate on attribute assignment (default: False)
+    validate_assignment: bool  # Validate on attribute assignment (default: False)
 
     # --- Arbitrary Types ---
-    arbitrary_types_allowed: bool          # Allow types without pydantic schema (default: False)
+    arbitrary_types_allowed: bool  # Allow types without pydantic schema (default: False)
 
     # --- ORM Mode ---
-    from_attributes: bool                  # Extract data from object attributes (default: False)
+    from_attributes: bool  # Extract data from object attributes (default: False)
 
     # --- Error Formatting ---
-    loc_by_alias: bool                     # Use alias in error locations (default: True)
+    loc_by_alias: bool  # Use alias in error locations (default: True)
 
     # --- Alias Generation ---
     alias_generator: Callable[[str], str] | AliasGenerator | None  # Generate aliases (default: None)
 
     # --- Type Ignoring ---
-    ignored_types: tuple[type, ...]        # Types to ignore during model creation
+    ignored_types: tuple[type, ...]  # Types to ignore during model creation
 
     # --- Numeric ---
-    allow_inf_nan: bool                    # Allow inf/nan in floats (default: True)
-    coerce_numbers_to_str: bool            # Coerce numbers to strings (default: False)
+    allow_inf_nan: bool  # Allow inf/nan in floats (default: True)
+    coerce_numbers_to_str: bool  # Coerce numbers to strings (default: False)
 
     # --- JSON Schema ---
-    json_schema_extra: JsonDict | Callable | None     # Extra JSON schema properties
+    json_schema_extra: JsonDict | Callable | None  # Extra JSON schema properties
     json_schema_serialization_defaults_required: bool  # Mark fields with defaults as required in serialization schema
     json_schema_mode_override: Literal['validation', 'serialization'] | None
 
     # --- Strict Mode ---
-    strict: bool                           # Disable type coercion (default: False)
+    strict: bool  # Disable type coercion (default: False)
 
     # --- Revalidation ---
     revalidate_instances: Literal['always', 'never', 'subclass-instances']  # (default: 'never')
 
     # --- JSON Serialization Options ---
-    ser_json_timedelta: Literal['iso8601', 'float']               # (default: 'iso8601')
+    ser_json_timedelta: Literal['iso8601', 'float']  # (default: 'iso8601')
     ser_json_temporal: Literal['iso8601', 'seconds', 'milliseconds']  # (default: 'iso8601')
-    ser_json_bytes: Literal['utf8', 'base64', 'hex']              # (default: 'utf8')
-    ser_json_inf_nan: Literal['null', 'constants', 'strings']     # (default: 'null')
-    val_json_bytes: Literal['utf8', 'base64', 'hex']              # (default: 'utf8')
+    ser_json_bytes: Literal['utf8', 'base64', 'hex']  # (default: 'utf8')
+    ser_json_inf_nan: Literal['null', 'constants', 'strings']  # (default: 'null')
+    val_json_bytes: Literal['utf8', 'base64', 'hex']  # (default: 'utf8')
     val_temporal_unit: Literal['seconds', 'milliseconds', 'infer']  # (default: 'infer')
 
     # --- Validation Options ---
-    validate_default: bool                 # Validate default values (default: False)
-    validate_return: bool                  # Validate return types in validate_call (default: False)
+    validate_default: bool  # Validate default values (default: False)
+    validate_return: bool  # Validate return types in validate_call (default: False)
     protected_namespaces: tuple[str | Pattern[str], ...]  # Protected attribute prefixes (default: ('model_',))
-    hide_input_in_errors: bool             # Hide input values in errors (default: False)
-    validation_error_cause: bool           # Include cause in ValidationError (default: False)
+    hide_input_in_errors: bool  # Hide input values in errors (default: False)
+    validation_error_cause: bool  # Include cause in ValidationError (default: False)
 
     # --- Build Options ---
-    defer_build: bool                      # Defer schema building until first use (default: False)
+    defer_build: bool  # Defer schema building until first use (default: False)
     plugin_settings: dict[str, object] | None  # Plugin configuration
-    schema_generator: type | None          # Custom schema generator class
+    schema_generator: type | None  # Custom schema generator class
 
     # --- Regex ---
     regex_engine: Literal['rust-regex', 'python-re']  # (default: 'rust-regex')
 
     # --- Documentation ---
-    use_attribute_docstrings: bool         # Use field docstrings as descriptions (default: False)
+    use_attribute_docstrings: bool  # Use field docstrings as descriptions (default: False)
 
     # --- String Caching ---
     cache_strings: bool | Literal['all', 'keys', 'none']  # Cache strings during validation
 
     # --- URL ---
-    url_preserve_empty_path: bool          # Preserve empty URL paths (default: False)
+    url_preserve_empty_path: bool  # Preserve empty URL paths (default: False)
 
     # --- Polymorphism ---
-    polymorphic_serialization: bool        # Serialize subclass types with all fields (default: False)
+    polymorphic_serialization: bool  # Serialize subclass types with all fields (default: False)
 ```
 
 ### with_config Decorator
@@ -912,6 +932,7 @@ Apply config to TypedDicts, dataclasses, or other types:
 
 ```python
 from pydantic import with_config, ConfigDict
+
 
 @with_config(ConfigDict(strict=True))
 class MyTypedDict(TypedDict):
@@ -926,9 +947,15 @@ class MyTypedDict(TypedDict):
 
 ```python
 from pydantic import (
-    conint, confloat, constr, conbytes,
-    conlist, conset, confrozenset,
-    condecimal, condate,
+    conint,
+    confloat,
+    constr,
+    conbytes,
+    conlist,
+    conset,
+    confrozenset,
+    condecimal,
+    condate,
 )
 ```
 
@@ -956,15 +983,15 @@ These are equivalent to `Annotated[type, Strict()]`.
 
 ```python
 from pydantic import (
-    PositiveInt,      # Annotated[int, Gt(0)]
-    NegativeInt,      # Annotated[int, Lt(0)]
-    NonNegativeInt,   # Annotated[int, Ge(0)]
-    NonPositiveInt,   # Annotated[int, Le(0)]
-    PositiveFloat,    # Annotated[float, Gt(0)]
-    NegativeFloat,    # Annotated[float, Lt(0)]
-    NonNegativeFloat, # Annotated[float, Ge(0)]
-    NonPositiveFloat, # Annotated[float, Le(0)]
-    FiniteFloat,      # float excluding inf/nan
+    PositiveInt,  # Annotated[int, Gt(0)]
+    NegativeInt,  # Annotated[int, Lt(0)]
+    NonNegativeInt,  # Annotated[int, Ge(0)]
+    NonPositiveInt,  # Annotated[int, Le(0)]
+    PositiveFloat,  # Annotated[float, Gt(0)]
+    NegativeFloat,  # Annotated[float, Lt(0)]
+    NonNegativeFloat,  # Annotated[float, Ge(0)]
+    NonPositiveFloat,  # Annotated[float, Le(0)]
+    FiniteFloat,  # float excluding inf/nan
 )
 ```
 
@@ -973,17 +1000,21 @@ from pydantic import (
 ```python
 from pydantic import StringConstraints
 
+
 class Model(BaseModel):
-    name: Annotated[str, StringConstraints(
-        strip_whitespace=True,
-        to_upper=False,
-        to_lower=False,
-        strict=False,
-        min_length=1,
-        max_length=100,
-        pattern=r'^[a-zA-Z]+$',
-        ascii_only=False,
-    )]
+    name: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True,
+            to_upper=False,
+            to_lower=False,
+            strict=False,
+            min_length=1,
+            max_length=100,
+            pattern=r'^[a-zA-Z]+$',
+            ascii_only=False,
+        ),
+    ]
 ```
 
 ### UUID Types
@@ -999,11 +1030,12 @@ Each validates that the UUID is of the specified version.
 ```python
 from pydantic import FilePath, DirectoryPath, NewPath, SocketPath
 
+
 class Config(BaseModel):
-    input_file: FilePath          # Must exist and be a file
-    output_dir: DirectoryPath     # Must exist and be a directory
-    log_path: NewPath             # Must NOT exist (for creating new files)
-    sock: SocketPath              # Must be a Unix socket
+    input_file: FilePath  # Must exist and be a file
+    output_dir: DirectoryPath  # Must exist and be a directory
+    log_path: NewPath  # Must NOT exist (for creating new files)
+    sock: SocketPath  # Must be a Unix socket
 ```
 
 ### Secret Types
@@ -1011,14 +1043,16 @@ class Config(BaseModel):
 ```python
 from pydantic import SecretStr, SecretBytes, Secret
 
+
 class Config(BaseModel):
     password: SecretStr
     api_key: SecretBytes
-    token: Secret[str]           # Generic secret type
+    token: Secret[str]  # Generic secret type
+
 
 config = Config(password='s3cret', api_key=b'key', token='tok')
-print(config.password)                    # SecretStr('**********')
-print(config.password.get_secret_value()) # 's3cret'
+print(config.password)  # SecretStr('**********')
+print(config.password.get_secret_value())  # 's3cret'
 ```
 
 Secret types display `'**********'` in `__repr__` and `__str__` to prevent accidental logging.
@@ -1028,9 +1062,10 @@ Secret types display `'**********'` in `__repr__` and `__str__` to prevent accid
 ```python
 from pydantic import Base64Bytes, Base64Str, Base64UrlBytes, Base64UrlStr
 
+
 class Model(BaseModel):
-    data: Base64Bytes     # Accepts base64 string, stores as bytes
-    text: Base64Str       # Accepts base64 string, stores as str
+    data: Base64Bytes  # Accepts base64 string, stores as bytes
+    text: Base64Str  # Accepts base64 string, stores as str
 ```
 
 ### Special Types
@@ -1038,38 +1073,39 @@ class Model(BaseModel):
 ```python
 from pydantic import Json, ImportString, PaymentCardNumber, ByteSize
 
+
 class Model(BaseModel):
     # Json: accepts JSON string, validates inner type
-    metadata: Json[dict[str, Any]]    # '{"key": "val"}' -> {'key': 'val'}
+    metadata: Json[dict[str, Any]]  # '{"key": "val"}' -> {'key': 'val'}
 
     # ImportString: dotted import path resolved to Python object
-    handler: ImportString              # 'math.sqrt' -> <function sqrt>
+    handler: ImportString  # 'math.sqrt' -> <function sqrt>
 
     # PaymentCardNumber: validates Luhn algorithm
     card: PaymentCardNumber
 
     # ByteSize: human-readable byte sizes
-    max_size: ByteSize                 # '1.5GB' -> 1500000000
+    max_size: ByteSize  # '1.5GB' -> 1500000000
 ```
 
 ByteSize methods:
 ```python
 size = ByteSize(1_500_000_000)
-size.human_readable()                  # '1.4GiB'
-size.human_readable(decimal=True)      # '1.5GB'
-size.to('MB')                          # 1500.0
+size.human_readable()  # '1.4GiB'
+size.human_readable(decimal=True)  # '1.5GB'
+size.to('MB')  # 1500.0
 ```
 
 ### Temporal Types
 
 ```python
 from pydantic import (
-    PastDate,          # date in the past
-    FutureDate,        # date in the future
-    PastDatetime,      # datetime in the past
-    FutureDatetime,    # datetime in the future
-    AwareDatetime,     # datetime with timezone info
-    NaiveDatetime,     # datetime without timezone info
+    PastDate,  # date in the past
+    FutureDate,  # date in the future
+    PastDatetime,  # datetime in the past
+    FutureDatetime,  # datetime in the future
+    AwareDatetime,  # datetime with timezone info
+    NaiveDatetime,  # datetime without timezone info
 )
 ```
 
@@ -1077,13 +1113,13 @@ from pydantic import (
 
 ```python
 from pydantic import (
-    GetPydanticSchema,   # Custom schema provider
-    Discriminator,       # Union discriminator
-    Tag,                 # Field tagging for unions
-    JsonValue,           # Type alias for valid JSON values
-    OnErrorOmit,         # Omit item from list on validation error
-    FailFast,            # Stop sequence validation on first error
-    AllowInfNan,         # Allow infinity/NaN in float fields
+    GetPydanticSchema,  # Custom schema provider
+    Discriminator,  # Union discriminator
+    Tag,  # Field tagging for unions
+    JsonValue,  # Type alias for valid JSON values
+    OnErrorOmit,  # Omit item from list on validation error
+    FailFast,  # Stop sequence validation on first error
+    AllowInfNan,  # Allow infinity/NaN in float fields
 )
 ```
 
@@ -1093,19 +1129,16 @@ from pydantic import (
 from pydantic import GetCoreSchemaHandler
 from pydantic_core import core_schema
 
+
 class CustomType:
     def __init__(self, value: str):
         self.value = value
 
     @classmethod
-    def __get_pydantic_core_schema__(
-        cls, source_type: Any, handler: GetCoreSchemaHandler
-    ) -> core_schema.CoreSchema:
+    def __get_pydantic_core_schema__(cls, source_type: Any, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
         return core_schema.no_info_plain_validator_function(
             cls._validate,
-            serialization=core_schema.plain_serializer_function_ser_schema(
-                cls._serialize, info_arg=False
-            ),
+            serialization=core_schema.plain_serializer_function_ser_schema(cls._serialize, info_arg=False),
         )
 
     @classmethod
@@ -1125,35 +1158,32 @@ class CustomType:
 ```python
 from pydantic import (
     # URLs
-    AnyUrl,           # Any URL scheme
-    AnyHttpUrl,       # http or https
-    HttpUrl,          # http or https, max length 2083
+    AnyUrl,  # Any URL scheme
+    AnyHttpUrl,  # http or https
+    HttpUrl,  # http or https, max length 2083
     AnyWebsocketUrl,  # ws or wss
-    WebsocketUrl,     # ws or wss, max length 2083
-    FileUrl,          # file://
-    FtpUrl,           # ftp://
-
+    WebsocketUrl,  # ws or wss, max length 2083
+    FileUrl,  # file://
+    FtpUrl,  # ftp://
     # DSNs (Database Connection Strings)
-    PostgresDsn,      # postgres://, postgresql://, etc.
-    CockroachDsn,     # cockroachdb://
-    AmqpDsn,          # amqp://, amqps://
-    RedisDsn,         # redis://, rediss://
-    MongoDsn,         # mongodb://, mongodb+srv://
-    KafkaDsn,         # kafka://
-    NatsDsn,          # nats://, tls://, ws://
-    MySQLDsn,         # mysql://, mysql+*://
-    MariaDBDsn,       # mariadb://, mariadb+*://
-    ClickHouseDsn,    # clickhouse+*://
-    SnowflakeDsn,     # snowflake://
-
+    PostgresDsn,  # postgres://, postgresql://, etc.
+    CockroachDsn,  # cockroachdb://
+    AmqpDsn,  # amqp://, amqps://
+    RedisDsn,  # redis://, rediss://
+    MongoDsn,  # mongodb://, mongodb+srv://
+    KafkaDsn,  # kafka://
+    NatsDsn,  # nats://, tls://, ws://
+    MySQLDsn,  # mysql://, mysql+*://
+    MariaDBDsn,  # mariadb://, mariadb+*://
+    ClickHouseDsn,  # clickhouse+*://
+    SnowflakeDsn,  # snowflake://
     # Email
-    EmailStr,         # Validated email string (requires email-validator)
-    NameEmail,        # "Name <email>" format
-
+    EmailStr,  # Validated email string (requires email-validator)
+    NameEmail,  # "Name <email>" format
     # IP
-    IPvAnyAddress,    # IPv4Address | IPv6Address
+    IPvAnyAddress,  # IPv4Address | IPv6Address
     IPvAnyInterface,  # IPv4Interface | IPv6Interface
-    IPvAnyNetwork,    # IPv4Network | IPv6Network
+    IPvAnyNetwork,  # IPv4Network | IPv6Network
 )
 ```
 
@@ -1162,16 +1192,16 @@ from pydantic import (
 ```python
 url = HttpUrl('https://user:pass@example.com:8080/path?q=1#frag')
 
-url.scheme        # 'https'
-url.username      # 'user'
-url.password      # 'pass'
-url.host          # 'example.com'
-url.port          # 8080
-url.path          # '/path'
-url.query         # 'q=1'
-url.fragment      # 'frag'
-url.unicode_host()    # Decoded IDN host
-url.query_params()    # [('q', '1')]
+url.scheme  # 'https'
+url.username  # 'user'
+url.password  # 'pass'
+url.host  # 'example.com'
+url.port  # 8080
+url.path  # '/path'
+url.query  # 'q=1'
+url.fragment  # 'frag'
+url.unicode_host()  # Decoded IDN host
+url.query_params()  # [('q', '1')]
 url.unicode_string()  # Full URL as unicode
 url.encoded_string()  # Full URL as encoded string
 
@@ -1190,14 +1220,17 @@ url = HttpUrl.build(
 ```python
 from pydantic import UrlConstraints
 
-MyUrl = Annotated[AnyUrl, UrlConstraints(
-    max_length=500,
-    allowed_schemes=['https'],
-    host_required=True,
-    default_host='localhost',
-    default_port=443,
-    default_path='/api',
-)]
+MyUrl = Annotated[
+    AnyUrl,
+    UrlConstraints(
+        max_length=500,
+        allowed_schemes=['https'],
+        host_required=True,
+        default_host='localhost',
+        default_port=443,
+        default_path='/api',
+    ),
+]
 ```
 
 ### NameEmail
@@ -1205,13 +1238,15 @@ MyUrl = Annotated[AnyUrl, UrlConstraints(
 ```python
 from pydantic import NameEmail
 
+
 class Contact(BaseModel):
     email: NameEmail
 
+
 c = Contact(email='John Doe <john@example.com>')
-c.email.name   # 'John Doe'
+c.email.name  # 'John Doe'
 c.email.email  # 'john@example.com'
-str(c.email)   # 'John Doe <john@example.com>'
+str(c.email)  # 'John Doe <john@example.com>'
 ```
 
 ---
@@ -1223,9 +1258,11 @@ str(c.email)   # 'John Doe <john@example.com>'
 ```python
 from pydantic import BaseModel
 
+
 class User(BaseModel):
     name: str
     age: int
+
 
 # From model class
 schema = User.model_json_schema()
@@ -1251,6 +1288,7 @@ schemas, top_level = models_json_schema(
 ```python
 from pydantic.json_schema import WithJsonSchema, SkipJsonSchema, Examples
 
+
 class Model(BaseModel):
     # Override JSON schema for a field
     data: Annotated[CustomType, WithJsonSchema({'type': 'string', 'format': 'custom'})]
@@ -1267,11 +1305,13 @@ class Model(BaseModel):
 ```python
 from pydantic.json_schema import GenerateJsonSchema
 
+
 class MyGenerator(GenerateJsonSchema):
     def generate(self, schema, mode='validation'):
         json_schema = super().generate(schema, mode=mode)
         json_schema['$id'] = 'my-custom-id'
         return json_schema
+
 
 schema = Model.model_json_schema(schema_generator=MyGenerator)
 ```
@@ -1311,8 +1351,8 @@ result = adapter.validate_python(['1', '2', '3'])  # [1, 2, 3]
 result = adapter.validate_json(b'[1, 2, 3]')
 
 # Serialize
-adapter.dump_python([1, 2, 3])       # [1, 2, 3]
-adapter.dump_json([1, 2, 3])         # b'[1,2,3]'
+adapter.dump_python([1, 2, 3])  # [1, 2, 3]
+adapter.dump_json([1, 2, 3])  # b'[1,2,3]'
 
 # JSON schema
 adapter.json_schema()
@@ -1335,7 +1375,9 @@ class TypeAdapter(Generic[T]):
 
 ```python
 def validate_python(
-    self, object: Any, /,
+    self,
+    object: Any,
+    /,
     *,
     strict: bool | None = None,
     extra: ExtraValues | None = None,
@@ -1345,8 +1387,11 @@ def validate_python(
     by_name: bool | None = None,
 ) -> T: ...
 
+
 def validate_json(
-    self, data: str | bytes | bytearray, /,
+    self,
+    data: str | bytes | bytearray,
+    /,
     *,
     strict: bool | None = None,
     extra: ExtraValues | None = None,
@@ -1354,9 +1399,12 @@ def validate_json(
     by_alias: bool | None = None,
     by_name: bool | None = None,
 ) -> T: ...
+
 
 def validate_strings(
-    self, obj: Any, /,
+    self,
+    obj: Any,
+    /,
     *,
     strict: bool | None = None,
     extra: ExtraValues | None = None,
@@ -1365,8 +1413,11 @@ def validate_strings(
     by_name: bool | None = None,
 ) -> T: ...
 
+
 def dump_python(
-    self, instance: T, /,
+    self,
+    instance: T,
+    /,
     *,
     mode: Literal['json', 'python'] = 'python',
     include: IncEx | None = None,
@@ -1383,8 +1434,11 @@ def dump_python(
     context: Any | None = None,
 ) -> Any: ...
 
+
 def dump_json(
-    self, instance: T, /,
+    self,
+    instance: T,
+    /,
     *,
     indent: int | None = None,
     ensure_ascii: bool = False,
@@ -1402,6 +1456,7 @@ def dump_json(
     context: Any | None = None,
 ) -> bytes: ...
 
+
 def json_schema(
     self,
     *,
@@ -1412,9 +1467,11 @@ def json_schema(
     mode: Literal['validation', 'serialization'] = 'validation',
 ) -> dict[str, Any]: ...
 
+
 @staticmethod
 def json_schemas(
-    inputs: Iterable[tuple[JsonSchemaKeyT, JsonSchemaMode, TypeAdapter[Any]]], /,
+    inputs: Iterable[tuple[JsonSchemaKeyT, JsonSchemaMode, TypeAdapter[Any]]],
+    /,
     *,
     by_alias: bool = True,
     title: str | None = None,
@@ -1424,12 +1481,14 @@ def json_schemas(
     schema_generator: type[GenerateJsonSchema] = GenerateJsonSchema,
 ) -> tuple[dict, JsonSchemaValue]: ...
 
+
 def get_default_value(
     self,
     *,
     strict: bool | None = None,
     context: Any | None = None,
 ) -> Some[T] | None: ...
+
 
 def rebuild(
     self,
@@ -1451,11 +1510,13 @@ A model with a single root value (no named fields).
 ```python
 from pydantic import RootModel
 
+
 class Tags(RootModel[list[str]]):
     pass
 
+
 tags = Tags(['python', 'pydantic'])
-tags.root          # ['python', 'pydantic']
+tags.root  # ['python', 'pydantic']
 tags.model_dump()  # ['python', 'pydantic']  (returns root directly, not a dict)
 ```
 
@@ -1480,9 +1541,11 @@ class RootModel(BaseModel, Generic[RootModelRootType]):
 class UserList(RootModel[list[User]]):
     pass
 
+
 # Validated dict
 class UserMap(RootModel[dict[str, User]]):
     pass
+
 
 # Validated union
 class Response(RootModel[SuccessResponse | ErrorResponse]):
@@ -1498,6 +1561,7 @@ Pydantic-enhanced dataclasses with validation.
 ```python
 from pydantic.dataclasses import dataclass
 from pydantic import ConfigDict
+
 
 @dataclass(config=ConfigDict(strict=True))
 class User:
@@ -1555,13 +1619,16 @@ is_pydantic_dataclass(class_: type) -> TypeGuard[type[PydanticDataclass]]
 ```python
 from pydantic import AliasPath, AliasChoices, AliasGenerator
 
+
 # Simple alias
 class Model(BaseModel):
     name: str = Field(alias='userName')
 
+
 # Validation-only alias (input)
 class Model(BaseModel):
     name: str = Field(validation_alias='user_name')
+
 
 # Serialization-only alias (output)
 class Model(BaseModel):
@@ -1575,10 +1642,8 @@ class User(BaseModel):
     first_name: str = Field(validation_alias=AliasPath('names', 0))
     city: str = Field(validation_alias=AliasPath('address', 'city'))
 
-user = User.model_validate({
-    'names': ['Alice', 'Smith'],
-    'address': {'city': 'NYC'}
-})
+
+user = User.model_validate({'names': ['Alice', 'Smith'], 'address': {'city': 'NYC'}})
 ```
 
 ```python
@@ -1593,11 +1658,10 @@ class AliasPath:
 class User(BaseModel):
     name: str = Field(validation_alias=AliasChoices('name', 'username', 'user_name'))
 
+
 # Can combine with AliasPath
 class User(BaseModel):
-    name: str = Field(
-        validation_alias=AliasChoices('name', AliasPath('user', 'name'))
-    )
+    name: str = Field(validation_alias=AliasChoices('name', AliasPath('user', 'name')))
 ```
 
 ```python
@@ -1621,6 +1685,7 @@ Usage:
 from pydantic import ConfigDict, AliasGenerator
 from pydantic.alias_generators import to_camel, to_pascal, to_snake
 
+
 class Model(BaseModel):
     model_config = ConfigDict(
         alias_generator=AliasGenerator(
@@ -1630,6 +1695,7 @@ class Model(BaseModel):
     )
     user_name: str
     email_address: str
+
 
 # Validate with camelCase: {'userName': 'Alice', 'emailAddress': 'a@b.com'}
 # Serialize with PascalCase: {'UserName': 'Alice', 'EmailAddress': 'a@b.com'}
@@ -1641,9 +1707,9 @@ class Model(BaseModel):
 from pydantic.alias_generators import to_pascal, to_camel, to_snake
 
 to_pascal('user_name')  # 'UserName'
-to_camel('user_name')   # 'userName'
-to_snake('UserName')    # 'user_name'
-to_snake('camelCase')   # 'camel_case'
+to_camel('user_name')  # 'userName'
+to_snake('UserName')  # 'user_name'
+to_snake('camelCase')  # 'camel_case'
 to_snake('kebab-case')  # 'kebab_case'
 ```
 
@@ -1663,12 +1729,14 @@ Validate function arguments and return values using Pydantic.
 ```python
 from pydantic import validate_call
 
+
 @validate_call
 def greet(name: str, age: int) -> str:
     return f'Hello {name}, you are {age}'
 
+
 greet('Alice', '30')  # Works: '30' coerced to int
-greet('Alice', 'abc') # ValidationError
+greet('Alice', 'abc')  # ValidationError
 ```
 
 ### Signature
@@ -1704,19 +1772,19 @@ from pydantic import BaseModel, ValidationError
 try:
     User(name=123)
 except ValidationError as e:
-    e.errors()       # List of error dicts
+    e.errors()  # List of error dicts
     e.error_count()  # Number of errors
-    e.json()         # JSON representation
-    str(e)           # Human-readable string
+    e.json()  # JSON representation
+    str(e)  # Human-readable string
 ```
 
 Error dict structure:
 ```python
 {
-    'type': 'string_type',           # Error type code
-    'loc': ('name',),                # Location tuple
+    'type': 'string_type',  # Error type code
+    'loc': ('name',),  # Location tuple
     'msg': 'Input should be a valid string',
-    'input': 123,                    # The invalid input
+    'input': 123,  # The invalid input
     'url': 'https://errors.pydantic.dev/...',
 }
 ```
@@ -1725,12 +1793,12 @@ Error dict structure:
 
 ```python
 from pydantic import (
-    PydanticUserError,                # Incorrect use of Pydantic API
-    PydanticSchemaGenerationError,    # Failed to generate CoreSchema
-    PydanticInvalidForJsonSchema,     # Failed to generate JSON schema
-    PydanticImportError,              # Import error (V1 -> V2 changes)
-    PydanticUndefinedAnnotation,      # Undefined forward reference
-    PydanticForbiddenQualifier,       # Forbidden type qualifier (e.g., ClassVar)
+    PydanticUserError,  # Incorrect use of Pydantic API
+    PydanticSchemaGenerationError,  # Failed to generate CoreSchema
+    PydanticInvalidForJsonSchema,  # Failed to generate JSON schema
+    PydanticImportError,  # Import error (V1 -> V2 changes)
+    PydanticUndefinedAnnotation,  # Undefined forward reference
+    PydanticForbiddenQualifier,  # Forbidden type qualifier (e.g., ClassVar)
 )
 ```
 
@@ -1841,10 +1909,12 @@ class Model(BaseModel):
     model_config = ConfigDict(strict=True)
     value: int  # Only accepts int, not '123'
 
+
 # 2. Field-level
 class Model(BaseModel):
     strict_value: int = Field(strict=True)
     lax_value: int  # Still accepts '123'
+
 
 # 3. Validation-level (highest priority)
 Model.model_validate({'value': '123'}, strict=True)
@@ -1853,11 +1923,11 @@ Model.model_validate({'value': '123'}, strict=True)
 ### Convenience Type Aliases
 
 ```python
-StrictBool    # Annotated[bool, Strict()]
-StrictInt     # Annotated[int, Strict()]
-StrictFloat   # Annotated[float, Strict()]
-StrictStr     # Annotated[str, Strict()]
-StrictBytes   # Annotated[bytes, Strict()]
+StrictBool  # Annotated[bool, Strict()]
+StrictInt  # Annotated[int, Strict()]
+StrictFloat  # Annotated[float, Strict()]
+StrictStr  # Annotated[str, Strict()]
+StrictBytes  # Annotated[bytes, Strict()]
 ```
 
 ### Strict Mode Behavior
@@ -1879,10 +1949,12 @@ Pydantic attempts to find the best match:
 ```python
 from pydantic import BaseModel
 
+
 class Model(BaseModel):
     value: int | str  # Smart mode: prefers exact type match
 
-Model(value=42)    # int match
+
+Model(value=42)  # int match
 Model(value='hi')  # str match
 ```
 
@@ -1896,6 +1968,7 @@ Try each member in order:
 class Model(BaseModel):
     value: int | str = Field(union_mode='left_to_right')
 
+
 Model(value='42')  # Returns int(42) because int is tried first
 ```
 
@@ -1907,17 +1980,21 @@ Fastest and most predictable. Use a discriminator field:
 from pydantic import BaseModel, Field
 from typing import Literal, Union
 
+
 class Cat(BaseModel):
     pet_type: Literal['cat']
     name: str
+
 
 class Dog(BaseModel):
     pet_type: Literal['dog']
     name: str
     breed: str
 
+
 class Owner(BaseModel):
     pet: Union[Cat, Dog] = Field(discriminator='pet_type')
+
 
 Owner(pet={'pet_type': 'cat', 'name': 'Whiskers'})  # Cat instance
 Owner(pet={'pet_type': 'dog', 'name': 'Rex', 'breed': 'Lab'})  # Dog instance
@@ -1929,10 +2006,12 @@ Owner(pet={'pet_type': 'dog', 'name': 'Rex', 'breed': 'Lab'})  # Dog instance
 from pydantic import Discriminator, Tag
 from typing import Annotated, Union
 
+
 def get_pet_type(v: Any) -> str:
     if isinstance(v, dict):
         return v.get('type', 'unknown')
     return getattr(v, 'type', 'unknown')
+
 
 class Owner(BaseModel):
     pet: Annotated[
@@ -1969,14 +2048,22 @@ from pydantic import Field, FieldInfo, PrivateAttr, computed_field
 # Validators
 from pydantic import field_validator, model_validator, ValidationInfo
 from pydantic.functional_validators import (
-    AfterValidator, BeforeValidator, PlainValidator, WrapValidator,
-    InstanceOf, SkipValidation, ValidateAs, ModelWrapValidatorHandler,
+    AfterValidator,
+    BeforeValidator,
+    PlainValidator,
+    WrapValidator,
+    InstanceOf,
+    SkipValidation,
+    ValidateAs,
+    ModelWrapValidatorHandler,
 )
 
 # Serializers
 from pydantic import field_serializer, model_serializer
 from pydantic.functional_serializers import (
-    PlainSerializer, WrapSerializer, SerializeAsAny,
+    PlainSerializer,
+    WrapSerializer,
+    SerializeAsAny,
 )
 
 # Configuration
@@ -1987,9 +2074,20 @@ from pydantic import TypeAdapter
 
 # Types - Numeric
 from pydantic import (
-    PositiveInt, NegativeInt, NonNegativeInt, NonPositiveInt,
-    PositiveFloat, NegativeFloat, NonNegativeFloat, NonPositiveFloat,
-    FiniteFloat, StrictInt, StrictFloat, StrictBool, StrictStr, StrictBytes,
+    PositiveInt,
+    NegativeInt,
+    NonNegativeInt,
+    NonPositiveInt,
+    PositiveFloat,
+    NegativeFloat,
+    NonNegativeFloat,
+    NonPositiveFloat,
+    FiniteFloat,
+    StrictInt,
+    StrictFloat,
+    StrictBool,
+    StrictStr,
+    StrictBytes,
 )
 
 # Types - Constrained
@@ -1998,10 +2096,19 @@ from pydantic import StringConstraints
 
 # Types - Special
 from pydantic import (
-    Json, ImportString, PaymentCardNumber, ByteSize,
-    Secret, SecretStr, SecretBytes,
-    Base64Bytes, Base64Str, Base64UrlBytes, Base64UrlStr,
-    EncodedBytes, EncodedStr,
+    Json,
+    ImportString,
+    PaymentCardNumber,
+    ByteSize,
+    Secret,
+    SecretStr,
+    SecretBytes,
+    Base64Bytes,
+    Base64Str,
+    Base64UrlBytes,
+    Base64UrlStr,
+    EncodedBytes,
+    EncodedStr,
 )
 
 # Types - Path
@@ -2015,18 +2122,41 @@ from pydantic import UUID1, UUID3, UUID4, UUID5, UUID6, UUID7, UUID8
 
 # Types - Network
 from pydantic import (
-    AnyUrl, AnyHttpUrl, HttpUrl, WebsocketUrl, AnyWebsocketUrl, FileUrl, FtpUrl,
-    PostgresDsn, CockroachDsn, AmqpDsn, RedisDsn, MongoDsn, KafkaDsn,
-    NatsDsn, MySQLDsn, MariaDBDsn, ClickHouseDsn, SnowflakeDsn,
-    EmailStr, NameEmail,
-    IPvAnyAddress, IPvAnyInterface, IPvAnyNetwork,
+    AnyUrl,
+    AnyHttpUrl,
+    HttpUrl,
+    WebsocketUrl,
+    AnyWebsocketUrl,
+    FileUrl,
+    FtpUrl,
+    PostgresDsn,
+    CockroachDsn,
+    AmqpDsn,
+    RedisDsn,
+    MongoDsn,
+    KafkaDsn,
+    NatsDsn,
+    MySQLDsn,
+    MariaDBDsn,
+    ClickHouseDsn,
+    SnowflakeDsn,
+    EmailStr,
+    NameEmail,
+    IPvAnyAddress,
+    IPvAnyInterface,
+    IPvAnyNetwork,
     UrlConstraints,
 )
 
 # Types - Schema Metadata
 from pydantic import (
-    GetPydanticSchema, Discriminator, Tag, JsonValue,
-    OnErrorOmit, FailFast, AllowInfNan,
+    GetPydanticSchema,
+    Discriminator,
+    Tag,
+    JsonValue,
+    OnErrorOmit,
+    FailFast,
+    AllowInfNan,
 )
 
 # Aliases
@@ -2045,9 +2175,12 @@ from pydantic.dataclasses import dataclass, rebuild_dataclass, is_pydantic_datac
 # Errors
 from pydantic import ValidationError  # from pydantic_core
 from pydantic import (
-    PydanticUserError, PydanticSchemaGenerationError,
-    PydanticInvalidForJsonSchema, PydanticImportError,
-    PydanticUndefinedAnnotation, PydanticForbiddenQualifier,
+    PydanticUserError,
+    PydanticSchemaGenerationError,
+    PydanticInvalidForJsonSchema,
+    PydanticImportError,
+    PydanticUndefinedAnnotation,
+    PydanticForbiddenQualifier,
     PydanticErrorCodes,
 )
 
@@ -2067,6 +2200,7 @@ from pydantic import __version__, VERSION
 ```python
 from pydantic import BaseModel, ConfigDict, Field, field_validator, computed_field
 from typing import Annotated
+
 
 class User(BaseModel):
     model_config = ConfigDict(
@@ -2103,6 +2237,7 @@ class Address(BaseModel):
     city: str
     country: str = 'US'
 
+
 class User(BaseModel):
     name: str
     addresses: list[Address] = []
@@ -2122,9 +2257,11 @@ from typing import Generic, TypeVar
 
 T = TypeVar('T')
 
+
 class Response(BaseModel, Generic[T]):
     data: T
     error: str | None = None
+
 
 # Usage
 IntResponse = Response[int]
@@ -2137,13 +2274,16 @@ response = IntResponse(data=42)
 from pydantic import BaseModel, Field, RootModel
 from typing import Annotated, Literal, Union
 
+
 class Success(BaseModel):
     status: Literal['ok']
     data: dict
 
+
 class Error(BaseModel):
     status: Literal['error']
     message: str
+
 
 class ApiResponse(RootModel):
     root: Annotated[Union[Success, Error], Field(discriminator='status')]
@@ -2154,6 +2294,7 @@ class ApiResponse(RootModel):
 ```python
 # Requires: pip install pydantic-settings
 from pydantic_settings import BaseSettings
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(

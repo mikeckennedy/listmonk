@@ -46,7 +46,6 @@ Meet Jane. She has just signed up for your app. Over the next few scenes she wil
 Everything starts with two calls: where the server is, and who you are. Authentication is stored at module level, so you do this once at startup and every later call reuses it. Note that `login()` answers with a bool rather than an exception; a `False` means the server said no, or could not be reached at all.
 
 ```python
-
 import pathlib
 import listmonk
 from listmonk.models import MailingList, Subscriber
@@ -67,7 +66,7 @@ Lists are how Listmonk segments people: the newsletter, the beta testers, the fo
 
 ```python
 # Create, update, and delete lists
-new_list: MailingList = listmonk.create_list(list_name="my_new_list")
+new_list: MailingList = listmonk.create_list(list_name='my_new_list')
 listmonk.update_list(list_id=new_list.id, description='Updated description')
 listmonk.delete_list(new_list.id)
 
@@ -90,8 +89,8 @@ subscriber: Optional[Subscriber] = listmonk.subscriber_by_uuid('f6668cf0-1c...')
 
 # Create a new subscriber
 new_subscriber = listmonk.create_subscriber(
-    'testuser@some.domain', 'Jane Doe',
-    {1, 7, 9}, pre_confirm=True, attribs={...})
+    'testuser@some.domain', 'Jane Doe', {1, 7, 9}, pre_confirm=True, attribs={...}
+)
 ```
 
 Updates follow one pattern throughout the library: fetch the model, change what you like, pass it back. The client sends the whole record and returns the server's fresh copy. List membership is worked out as "what she has now, minus the removals, plus the additions". Her global status (enabled, disabled, or blocklisted) stays whatever it already was unless you say otherwise.
@@ -137,8 +136,8 @@ template_id = 3  # *TX* template ID from listmonk
 template_data = {'full_name': 'Test User', 'reset_code': 'abc123'}
 
 status: bool = listmonk.send_transactional_email(
-    to_email, template_id, from_email=from_email,
-    template_data=template_data, content_type='html')
+    to_email, template_id, from_email=from_email, template_data=template_data, content_type='html'
+)
 
 # Optional plaintext fallback for multipart HTML emails.
 status = listmonk.send_transactional_email(
@@ -147,14 +146,11 @@ status = listmonk.send_transactional_email(
     from_email=from_email,
     template_data=template_data,
     content_type='html',
-    altbody='Plaintext order summary for mail clients that prefer text.'
+    altbody='Plaintext order summary for mail clients that prefer text.',
 )
 
 # You can also add one or multiple attachments with transactional mails
-attachments = [
-    pathlib.Path("/path/to/your/file1.pdf"),
-    pathlib.Path("/path/to/your/file2.png")
-]
+attachments = [pathlib.Path('/path/to/your/file1.pdf'), pathlib.Path('/path/to/your/file2.png')]
 
 status: bool = listmonk.send_transactional_email(
     to_email,
@@ -163,7 +159,7 @@ status: bool = listmonk.send_transactional_email(
     template_data=template_data,
     attachments=attachments,
     content_type='html',
-    altbody='Plaintext fallback body'
+    altbody='Plaintext fallback body',
 )
 ```
 
@@ -175,12 +171,14 @@ Here is the twist. By default Listmonk will only send a transactional email to s
 # only {{ .Subscriber.Email }} is available in the template, so pass everything
 # else via template_data and read it as {{ .Tx.Data.<key> }}.
 listmonk.send_transactional_email(
-    'stranger@some.domain', template_id,
-    subscriber_mode='external', template_data={'name': 'Sam', 'reset_code': 'abc123'})
+    'stranger@some.domain',
+    template_id,
+    subscriber_mode='external',
+    template_data={'name': 'Sam', 'reset_code': 'abc123'},
+)
 
 # Several recipients in one call: pass a list of addresses instead of one string.
-listmonk.send_transactional_email(
-    ['one@some.domain', 'two@some.domain'], template_id, subscriber_mode='external')
+listmonk.send_transactional_email(['one@some.domain', 'two@some.domain'], template_id, subscriber_mode='external')
 ```
 
 ### Scene 6: The newsletter
@@ -199,24 +197,25 @@ campaign: Optional[Campaign] = listmonk.campaign_by_id(15)
 
 # Upload media and create a campaign with attachments. A default Listmonk install only
 # accepts image extensions here; widen Settings > Media > Upload extensions for others.
-media = listmonk.upload_media(pathlib.Path("/path/to/chart.png"))
+media = listmonk.upload_media(pathlib.Path('/path/to/chart.png'))
 # Or upload from bytes: media = listmonk.upload_media(png_bytes, filename="chart.png")
 
-listmonk.create_campaign(name='This is my Great Campaign!',
-                         subject="You won't believe this!",
-                         body='<p>Some Insane HTML!</p>',  # Optional
-                         alt_body='Some Insane TXT!',  # Optional
-                         send_at=datetime.now() + timedelta(hours=1),  # Optional
-                         template_id=5,  # Optional; defaults to None (server uses its default template)
-                         list_ids={1, 2},  # Optional Defaults to 1
-                         tags=['good', 'better', 'best'],  # Optional
-                         media_ids=[media.id],  # Optional, attach uploaded media
-                         )
+listmonk.create_campaign(
+    name='This is my Great Campaign!',
+    subject="You won't believe this!",
+    body='<p>Some Insane HTML!</p>',  # Optional
+    alt_body='Some Insane TXT!',  # Optional
+    send_at=datetime.now() + timedelta(hours=1),  # Optional
+    template_id=5,  # Optional; defaults to None (server uses its default template)
+    list_ids={1, 2},  # Optional Defaults to 1
+    tags=['good', 'better', 'best'],  # Optional
+    media_ids=[media.id],  # Optional, attach uploaded media
+)
 
 # Update A Campaign
 campaign_to_update: Optional[Campaign] = listmonk.campaign_by_id(15)
-campaign_to_update.name = "More Elegant Name"
-campaign_to_update.subject = "Even More Clickbait!!"
+campaign_to_update.name = 'More Elegant Name'
+campaign_to_update.subject = 'Even More Clickbait!!'
 campaign_to_update.body = "<p>There's a lot more we need to say so we're updating this programmatically!"
 campaign_to_update.altbody = "There's a lot more we need to say so we're updating this programmatically!"
 campaign_to_update.lists = [3, 4]
@@ -237,8 +236,8 @@ The send itself goes through Listmonk's dedicated status endpoint, which is why 
 # address must already be a subscriber), then start it. update_campaign() cannot
 # change the status; these calls use Listmonk's dedicated status endpoint.
 listmonk.test_campaign(15, ['you@your.domain'])
-listmonk.start_campaign(15)   # draft -> running; the same as set_campaign_status(15, CampaignStatuses.running)
-listmonk.pause_campaign(15)   # running -> paused; resume with start_campaign()
+listmonk.start_campaign(15)  # draft -> running; the same as set_campaign_status(15, CampaignStatuses.running)
+listmonk.pause_campaign(15)  # running -> paused; resume with start_campaign()
 listmonk.cancel_campaign(15)  # stop for good
 
 # Delete a Campaign (by its numeric ID)
@@ -252,6 +251,7 @@ Templates are the frame around every message: the header, the footer, the brand 
 ```python
 # Access existing Templates
 from listmonk.models import Template
+
 templates: list[Template] = listmonk.templates()
 template: Template = listmonk.template_by_id(2)
 

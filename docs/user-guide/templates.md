@@ -7,13 +7,13 @@ A template is the frame around every message: the header, the footer, the logo, 
 A campaign template's body must contain the placeholder `{ template "content" . }` exactly where the message goes. Listmonk renders the campaign body into that spot. [`create_template()`](../reference/create_template.md) checks for it, allowing any spacing inside the braces as the server does, and raises `ValueError` before sending anything if it is missing. A template created without a `type` is checked as a campaign template. Transactional (`tx`) templates have no such slot: the template is the whole message, filled in from the data sent with it, so the check does not apply to them.
 
 ``` python
-body = '''
+body = """
 <html><body>
   <header><img src="https://example.com/logo.png" alt="Example"></header>
   {{ template "content" . }}
   <footer><a href="{{ UnsubscribeURL }}">Unsubscribe</a></footer>
 </body></html>
-'''
+"""
 tmpl = listmonk.create_template(name='Brand frame', body=body, type='campaign')
 ```
 
@@ -40,7 +40,7 @@ The `tx` template's ID is what you pass to [`send_transactional_email()`](../ref
 for tmpl in listmonk.templates():
     print(tmpl.id, tmpl.type, tmpl.name, tmpl.is_default)
 
-tmpl = listmonk.template_by_id(3)          # Template or None
+tmpl = listmonk.template_by_id(3)  # Template or None
 tmpl = listmonk.template_by_name('Welcome Email')  # Template or None
 html = listmonk.template_preview_by_id(3).preview
 ```
@@ -60,7 +60,7 @@ tmpl = listmonk.update_template(tmpl)
 ## The default template
 
 ``` python
-listmonk.set_default_template(3)   # True, or False if there is no template 3
+listmonk.set_default_template(3)  # True, or False if there is no template 3
 ```
 
 [`set_default_template()`](../reference/set_default_template.md) marks a template as the default for its type. A campaign created with `template_id=None` renders with the default campaign template, so this is how you change the look of every campaign that does not pick one explicitly.
