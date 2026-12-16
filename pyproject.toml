@@ -80,6 +80,8 @@ exclude = [
     "/example_client",
     "settings.json",
     "/docs",
+    "/docs-source",
+    "/.great-docs-cache",
     "/test",
 ]
 
@@ -91,5 +93,7 @@ exclude = [
     "/example_client",
     "settings.json",
     "/docs",
+    "/docs-source",
+    "/.great-docs-cache",
     "/test",
 ]
