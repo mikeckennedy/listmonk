@@ -52,6 +52,15 @@ def test_list_by_id_raises_when_the_list_is_missing(fake_server):
         listmonk.list_by_id(99)
 
 
+@pytest.mark.parametrize('payload', [{'data': {}}, {'data': {'results': []}}, {}])
+def test_list_by_id_raises_the_library_error_for_an_empty_answer(fake_server, payload):
+    # An empty object or an empty page used to reach the model and raise pydantic's own
+    # ValidationError, which `except listmonk.errors.ValidationError` does not catch.
+    fake_server.respond('GET', '/api/lists/99', json=payload)
+    with pytest.raises(errors.ValidationError, match='99 not found'):
+        listmonk.list_by_id(99)
+
+
 def test_create_list_posts_payload_and_returns_the_new_list(fake_server):
     fake_server.respond('POST', '/api/lists', json={'data': mailing_list_json(id=9, name='Course Announcements')})
 

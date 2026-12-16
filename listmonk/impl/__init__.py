@@ -241,8 +241,8 @@ def list_by_id(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) ->
 
     Raises:
         OperationNotAllowedError: If the base URL is not set or you are not logged in.
-        ValidationError: If the server returns an empty or invalid JSON response, or a
-            result set that does not contain the requested list_id (a workaround for a
+        ValidationError: If the server returns an empty or invalid JSON response, no list,
+            or a result set that does not contain the requested list_id (a workaround for a
             known Listmonk server quirk).
         httpx2.HTTPStatusError: If the server responds with a 4xx or 5xx status.
 
@@ -260,11 +260,12 @@ def list_by_id(list_id: int, timeout_config: Optional[httpx2.Timeout] = None) ->
 
     # Some Listmonk versions answer with a page of lists rather than the one asked for:
     # https://github.com/knadh/listmonk/issues/2117
-    results: list[dict[str, Any]] = lst_data.get('results', [])
-    if results:
-        lst_data = next((lst for lst in results if lst['id'] == list_id), None)
-        if lst_data is None:
-            raise ValidationError(f'List with ID {list_id} not found.')
+    results: Optional[list[dict[str, Any]]] = lst_data.get('results')
+    if results is not None:
+        lst_data = next((lst for lst in results if lst.get('id') == list_id), None)
+
+    if not lst_data:
+        raise ValidationError(f'List with ID {list_id} not found.')
 
     return models.MailingList(**lst_data)
 

@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 ### Fixed
+* `list_by_id()` (and so `delete_list()`) raised pydantic's own `ValidationError` instead of `listmonk.errors.ValidationError` when the server answered with an empty list object or an empty page of results, so `except listmonk.errors.ValidationError` missed it. Both now raise the library's `ValidationError` ("List with ID … not found."), as they already did for a page without the requested list
 * The SSL troubleshooting entries in the README and the error-handling guide said httpx2 validates against the bundled `certifi` CA list. It uses the operating system trust store (through `truststore`), and setting `SSL_CERT_FILE` or `SSL_CERT_DIR` replaces that store rather than adding to it; both entries now say so
 * The tour's campaign update example assigned `campaign.lists = [3, 4]`, which works at runtime but contradicts the `list[dict]` annotation and fails type checking. It now uses `[{'id': 3}, {'id': 4}]`
 * The docs said or implied that passing `send_at` to `create_campaign()` schedules the campaign (the docstring, the skill's decision table, and the README and campaigns guide examples). It only sets the start time; the campaign stays a draft until it is moved to `CampaignStatuses.scheduled` with `set_campaign_status()`
