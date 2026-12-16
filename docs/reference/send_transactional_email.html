@@ -175,7 +175,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link" href="../user-guide/i-want-to.html"> 
+    <a class="nav-link" href="../user-guide/getting-started.html"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -274,7 +274,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="doc-usage-source">
 <p>Usage</p>
-<p><a href="https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1018-L1148" target="_blank" rel="noopener">Source</a></p>
+<p><a href="https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1018-L1149" target="_blank" rel="noopener">Source</a></p>
 </div>
 <div class="doc-signature doc-function">
 <div class="sourceCode" id="cb1"><pre class="sourceCode pythonsignature"><code class="sourceCode pythonsignature"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">send_transactional_email</span>(</span>
@@ -340,7 +340,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </dd>
 <dt><code><span class="doc-parameter-name">subscriber_mode</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">Optional[Literal[<span class="st">"default"</span>, <span class="st">"fallback"</span>, <span class="st">"external"</span>]]</span> <span class="doc-parameter-default-sep op">=</span> <span class="doc-parameter-default">None</span></code></dt>
 <dd>
-How the server resolves each recipient, on Listmonk servers that support it. One of ‘default’, ‘fallback’, or ‘external’. Omit it (None) and the field is left off the request entirely, so the server keeps its own default behavior of requiring a subscriber. ‘fallback’ looks the recipient up but sends anyway if not found. ‘external’ skips the lookup, so you can send to non-subscribers. In ‘fallback’ and ‘external’ modes, subscriber fields other than the email are unavailable in templates; use {{ .Tx.Data.* }} instead.
+How the server resolves each recipient, on Listmonk servers that support it. One of ‘default’, ‘fallback’, or ‘external’. Omit it (None) and the field is left off the request entirely, so the server keeps its own default behavior of requiring a subscriber. ‘fallback’ looks the recipient up but sends anyway if not found. ‘external’ skips the lookup, so you can send to non-subscribers. In ‘external’ mode, and in ‘fallback’ mode for a recipient who is not a subscriber, subscriber fields other than the email are unavailable in templates; use {{ .Tx.Data.* }} instead.
 </dd>
 </dl>
 </div>

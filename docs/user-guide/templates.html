@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="A template is the frame around every message: the header, the footer, the logo, the colours, the unsubscribe link. Campaigns are rendered inside a…">
+<meta name="description" content="Create and maintain campaign and transactional templates from code, and the one rule every campaign template must follow.">
 
 <title>Templates | Listmonk</title>
 <meta property="og:type" content="website">
@@ -146,11 +146,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="Templates | Listmonk">
-<meta property="og:description" content="A template is the frame around every message: the header, the footer, the logo, the colours, the unsubscribe link. Campaigns are rendered inside a…">
+<meta property="og:description" content="Create and maintain campaign and transactional templates from code, and the one rule every campaign template must follow.">
 <meta property="og:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta property="og:site_name" content="Listmonk">
 <meta name="twitter:title" content="Templates | Listmonk">
-<meta name="twitter:description" content="A template is the frame around every message: the header, the footer, the logo, the colours, the unsubscribe link. Campaigns are rendered inside a…">
+<meta name="twitter:description" content="Create and maintain campaign and transactional templates from code, and the one rule every campaign template must follow.">
 <meta name="twitter:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -176,7 +176,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../user-guide/i-want-to.html" aria-current="page"> 
+    <a class="nav-link active" href="../user-guide/getting-started.html" aria-current="page"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -229,14 +229,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">I want to…</span></a>
+  <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Getting started</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Getting started</span></a>
+  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">I want to…</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -337,6 +337,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#the-one-rule" id="toc-the-one-rule" class="nav-link active" data-scroll-target="#the-one-rule">The one rule</a></li>
   <li><a href="#campaign-templates-and-transactional-templates" id="toc-campaign-templates-and-transactional-templates" class="nav-link" data-scroll-target="#campaign-templates-and-transactional-templates">Campaign templates and transactional templates</a></li>
+  <li><a href="#the-unsubscribe-link" id="toc-the-unsubscribe-link" class="nav-link" data-scroll-target="#the-unsubscribe-link">The unsubscribe link</a></li>
   <li><a href="#reading-and-previewing" id="toc-reading-and-previewing" class="nav-link" data-scroll-target="#reading-and-previewing">Reading and previewing</a></li>
   <li><a href="#updating" id="toc-updating" class="nav-link" data-scroll-target="#updating">Updating</a></li>
   <li><a href="#the-default-template" id="toc-the-default-template" class="nav-link" data-scroll-target="#the-default-template">The default template</a></li>
@@ -352,6 +353,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 class="title d-none d-lg-block">Templates</h1>
 </div>
 
+<div>
+  <div class="description">
+    Create and maintain campaign and transactional templates from code, and the one rule every campaign template must follow.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -391,31 +397,40 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 <p>The <code>tx</code> template’s ID is what you pass to <a href="../reference/send_transactional_email.html"><code>send_transactional_email()</code></a>; a campaign template’s ID is what you pass to <a href="../reference/create_campaign.html"><code>create_campaign()</code></a>. They are not interchangeable.</p>
 </section>
+<section id="the-unsubscribe-link" class="level1">
+<h1>The unsubscribe link</h1>
+<p>Every campaign needs a way out, and Listmonk has one built in. Put <code>{{ UnsubscribeURL }}</code> in your campaign template, usually in the footer:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode html"><code class="sourceCode html"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">footer</span><span class="dt">&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">a</span><span class="ot"> href</span><span class="op">=</span><span class="st">"{{ UnsubscribeURL }}"</span><span class="dt">&gt;</span>Unsubscribe<span class="dt">&lt;/</span><span class="kw">a</span><span class="dt">&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">footer</span><span class="dt">&gt;</span></span></code></pre></div>
+<p>Listmonk fills in a link unique to each subscriber and campaign. It leads to Listmonk’s own unsubscribe page, which takes the person off that campaign’s lists. If “Allow blocklisting” is on in Listmonk’s privacy settings, the page also offers to block all future email, which is the same as <a href="../reference/block_subscriber.html"><code>block_subscriber()</code></a>. Turn on the <code>List-Unsubscribe</code> header setting there too, and mail clients show their own unsubscribe button that uses the same link. <code>{{ ManageURL }}</code> is the related link to a page where people manage their lists themselves.</p>
+<p>These are campaign functions; a <code>tx</code> template has no campaign to unsubscribe from. If you would rather keep unsubscribing inside your own app, link to your page instead and use the <a href="../recipes/unsubscribe-link.html">unsubscribe recipe</a>.</p>
+</section>
 <section id="reading-and-previewing" class="level1">
 <h1>Reading and previewing</h1>
-<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tmpl <span class="kw">in</span> listmonk.templates():</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(tmpl.<span class="bu">id</span>, tmpl.<span class="bu">type</span>, tmpl.name, tmpl.is_default)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.template_by_id(<span class="dv">3</span>)  <span class="co"># Template or None</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.template_by_name(<span class="st">'Welcome Email'</span>)  <span class="co"># Template or None</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>html <span class="op">=</span> listmonk.template_preview_by_id(<span class="dv">3</span>).preview</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tmpl <span class="kw">in</span> listmonk.templates():</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(tmpl.<span class="bu">id</span>, tmpl.<span class="bu">type</span>, tmpl.name, tmpl.is_default)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.template_by_id(<span class="dv">3</span>)  <span class="co"># Template or None</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.template_by_name(<span class="st">'Welcome Email'</span>)  <span class="co"># Template or None</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>html <span class="op">=</span> listmonk.template_preview_by_id(<span class="dv">3</span>).preview</span></code></pre></div>
 <p><a href="../reference/templates.html"><code>templates()</code></a> returns both kinds in one request. <a href="../reference/template_by_name.html"><code>template_by_name()</code></a> matches the name exactly (case-sensitive, surrounding spaces in your argument ignored) across both kinds; Listmonk lets two templates share a name, and rather than guess it raises <a href="../reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">ValidationError</a> listing their IDs. <a href="../reference/template_preview_by_id.html"><code>template_preview_by_id()</code></a> renders the template with lorem-ipsum sample content so you can check the frame without sending anything.</p>
 </section>
 <section id="updating" class="level1">
 <h1>Updating</h1>
-<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.template_by_id(<span class="dv">3</span>)</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>tmpl.body <span class="op">=</span> tmpl.body.replace(<span class="st">'2025'</span>, <span class="st">'2026'</span>)</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.update_template(tmpl)</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.template_by_id(<span class="dv">3</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>tmpl.body <span class="op">=</span> tmpl.body.replace(<span class="st">'2025'</span>, <span class="st">'2026'</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>tmpl <span class="op">=</span> listmonk.update_template(tmpl)</span></code></pre></div>
 <p><a href="../reference/update_template.html"><code>update_template()</code></a> sends the name, subject, body, and type and returns the re-fetched template. It does not change the default flag; that is a separate call. Note that the placeholder check runs on create only, so keep <code>{{ template "content" . }}</code> in a campaign template’s body when you edit it, or the server will reject the update.</p>
 </section>
 <section id="the-default-template" class="level1">
 <h1>The default template</h1>
-<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>listmonk.set_default_template(<span class="dv">3</span>)  <span class="co"># True, or False if there is no template 3</span></span></code></pre></div>
-<p><a href="../reference/set_default_template.html"><code>set_default_template()</code></a> marks a template as the default for its type. A campaign created with <code>template_id=None</code> renders with the default campaign template, so this is how you change the look of every campaign that does not pick one explicitly.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>listmonk.set_default_template(<span class="dv">3</span>)  <span class="co"># True, or False if there is no template 3</span></span></code></pre></div>
+<p><a href="../reference/set_default_template.html"><code>set_default_template()</code></a> marks a template as the default for its type. A campaign created with <code>template_id=None</code> renders with the default campaign template, so this is how you change the look of every campaign created afterwards that does not pick one explicitly. Campaigns that already exist keep the template they were created with.</p>
 </section>
 <section id="deleting" class="level1">
 <h1>Deleting</h1>
-<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>listmonk.delete_template(<span class="dv">3</span>)  <span class="co"># True, or False if it did not exist</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>listmonk.delete_template(<span class="dv">3</span>)  <span class="co"># True, or False if it did not exist</span></span></code></pre></div>
 <p>Listmonk refuses to delete the default template for a type, which comes back as an <code>httpx2.HTTPStatusError</code>; make another template the default first.</p>
 
 

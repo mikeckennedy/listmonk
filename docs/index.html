@@ -175,7 +175,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link" href="./user-guide/i-want-to.html"> 
+    <a class="nav-link" href="./user-guide/getting-started.html"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -225,7 +225,7 @@ section.level2:first-of-type > h2:first-child,
 }
 </style>
 <div class="gd-hero">
-<img src="assets/listmonk-banner.png" alt="Logo" class="gd-hero-logo" style="max-height:420px">
+<img src="assets/listmonk-banner.png" alt="listmonk: the Python client for Listmonk" class="gd-hero-logo" style="max-height:420px">
 </div>
 
 
@@ -281,7 +281,6 @@ section.level2:first-of-type > h2:first-child,
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># ...and one day clicks unsubscribe.</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>listmonk.block_subscriber(jane)</span></code></pre></div>
-<p>It does not cover every endpoint yet. Campaign analytics and bulk subscriber deletion, for example, are not implemented. If you need one of those, open an issue first and then send a PR; they are welcome.</p>
 <p>🔀 Async is planned but not yet implemented. With httpx2 underneath, it should be a small step when the time comes. Until then, the <a href="https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html">web app guide</a> shows how to call it from async views without blocking the event loop.</p>
 <section id="installation" class="level2">
 <h2 class="anchored" data-anchor-id="installation">Installation</h2>
@@ -290,12 +289,13 @@ section.level2:first-of-type > h2:first-child,
 </section>
 <section id="documentation" class="level2">
 <h2 class="anchored" data-anchor-id="documentation">Documentation</h2>
-<p>📚 Full documentation lives at <strong><a href="https://mkennedy.codes/docs/listmonk/">mkennedy.codes/docs/listmonk</a></strong>, including the complete <a href="https://mkennedy.codes/docs/listmonk/reference/">API Reference</a> for every function, model, and exception in the library.</p>
-<p>🚶 New here? <a href="https://mkennedy.codes/docs/listmonk/user-guide/tour.html">A tour with Jane</a> follows one subscriber from signup to goodbye in seven short scenes and touches most of the library on the way.</p>
-<p>🎯 Know what you want to do? <a href="https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html">I want to…</a> maps everyday goals (unsubscribe someone, email a non-subscriber, schedule a newsletter) to the call that does it.</p>
-<p>📖 The <a href="https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html">User Guide</a> covers one topic per page: <a href="https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html">using it in your web app</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html">subscribers</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/lists.html">lists</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html">transactional email</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html">campaigns</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/templates.html">templates</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html">errors and troubleshooting</a>, <a href="https://mkennedy.codes/docs/listmonk/user-guide/testing.html">testing your integration</a>, and <a href="https://mkennedy.codes/docs/listmonk/user-guide/how-it-works.html">how it works</a>.</p>
-<p>🍳 <a href="https://mkennedy.codes/docs/listmonk/recipes/">Recipes</a> are copy-ready code for whole jobs, one page each: a signup form, an unsubscribe link, a receipt with a PDF, a password reset, syncing your user table, sending a newsletter, and a health check.</p>
-<p>🤖 Using a coding agent? Point it at the <a href="https://mkennedy.codes/docs/listmonk/skills.html">Agent Skill</a> (a cheat sheet of the rules of this package) or at <a href="https://mkennedy.codes/docs/listmonk/llms-full.txt">llms-full.txt</a>, which holds every signature and docstring in one file.</p>
+<p>📚 Full documentation lives at <strong><a href="https://mkennedy.codes/docs/listmonk/">mkennedy.codes/docs/listmonk</a></strong>, including the <a href="https://mkennedy.codes/docs/listmonk/reference/">API Reference</a>. Three good places to start:</p>
+<ul>
+<li>🚀 <a href="https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html">Getting started</a>: install, create an API user, and make your first call.</li>
+<li>🎯 <a href="https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html">I want to…</a>: everyday goals (unsubscribe someone, email a non-subscriber, schedule a newsletter) mapped to the call that does each.</li>
+<li>🍳 <a href="https://mkennedy.codes/docs/listmonk/recipes/">Recipes</a>: copy-ready code for whole jobs, one page each, from a signup form to a nightly user sync.</li>
+</ul>
+<p>🤖 Using a coding agent? Point it at the <a href="https://mkennedy.codes/docs/listmonk/skills.html">Agent Skill</a> (a cheat sheet of the rules of this package) or at <a href="https://mkennedy.codes/docs/listmonk/llms-full.txt">llms-full.txt</a>, which holds the whole documentation, API reference, guide, and recipes, in one file.</p>
 </section>
 <section id="core-features" class="level2">
 <h2 class="anchored" data-anchor-id="core-features">Core Features</h2>
@@ -318,7 +318,7 @@ section.level2:first-of-type > h2:first-child,
 </section>
 <section id="when-something-goes-wrong" class="level2">
 <h2 class="anchored" data-anchor-id="when-something-goes-wrong">When something goes wrong</h2>
-<p>Bad news arrives in two shapes in this library. Some calls raise: <a href="./reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">OperationNotAllowedError</a> before you have logged in, <code>ValueError</code> for bad arguments, <code>httpx2.HTTPStatusError</code> for an error response (note the module: it is httpx2, not httpx), and <a href="./reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">listmonk.errors.ValidationError</a> for a response that is not JSON and for a bad URL or empty credentials in <a href="./reference/set_url_base.html#listmonk.set_url_base" class="gdls-link gdls-code">set_url_base()</a> and <a href="./reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a>. Others hand you a <code>False</code> or a <code>None</code> and expect you to look: <a href="./reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> returns <code>False</code> rather than raising, and the lookups return <code>None</code> when nothing matches. <a href="https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html">Errors and troubleshooting</a> has the full table, and a fix for each of the usual suspects:</p>
+<p>Bad news arrives in two shapes in this library. Some calls raise: <a href="./reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">OperationNotAllowedError</a> before you have logged in, <code>ValueError</code> for bad arguments, <code>httpx2.HTTPStatusError</code> for an error response (note the module: it is httpx2, not httpx), and <a href="./reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">listmonk.errors.ValidationError</a> for a response that is not JSON and for a bad URL or empty credentials in <a href="./reference/set_url_base.html#listmonk.set_url_base" class="gdls-link gdls-code">set_url_base()</a> and <a href="./reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a>. Others hand you a <code>False</code> or a <code>None</code> and expect you to look: <a href="./reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> returns <code>False</code> rather than raising, and most lookups return <code>None</code> when nothing matches (<a href="./reference/list_by_id.html#listmonk.list_by_id" class="gdls-link gdls-code">list_by_id()</a> raises instead). <a href="https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html">Errors and troubleshooting</a> has the full table, and a fix for each of the usual suspects:</p>
 <ul>
 <li><a href="https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#operationnotallowederror-you-must-login-before-proceeding">OperationNotAllowedError: You must login before proceeding</a></li>
 <li><a href="https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#forbidden-403">403 Forbidden on an email lookup</a>: the API user’s role needs <code>subscribers:sql_query</code>.</li>
@@ -328,7 +328,7 @@ section.level2:first-of-type > h2:first-child,
 </section>
 <section id="want-to-contribute" class="level2">
 <h2 class="anchored" data-anchor-id="want-to-contribute">Want to contribute?</h2>
-<p>PRs are welcome. But please open an issue first to see if the proposed feature fits with the direction of this library.</p>
+<p>This client does not cover every Listmonk endpoint yet; campaign analytics and bulk subscriber deletion, for example, are not implemented. PRs are welcome, but please open an issue first to see if the proposed feature fits with the direction of this library.</p>
 <p>Enjoy.</p>
 
 

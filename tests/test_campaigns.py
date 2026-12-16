@@ -412,6 +412,12 @@ def test_set_campaign_status_requires_an_id(fake_server):
     assert fake_server.requests == []
 
 
+def test_set_campaign_status_rejects_an_unknown_status_before_any_request(fake_server):
+    with pytest.raises(ValueError):
+        listmonk.set_campaign_status(7, 'sending')  # ty: ignore[invalid-argument-type]  # deliberate bad status
+    assert fake_server.requests == []
+
+
 @pytest.mark.parametrize(
     'func, expected_status',
     [

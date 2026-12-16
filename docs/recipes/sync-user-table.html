@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="A nightly job that keeps a Listmonk list in step with your customers.">
+<meta name="description" content="A nightly job that adds your customers to a Listmonk list without signing anyone back up who left.">
 
 <title>Sync your user table into a list | Listmonk</title>
 <meta property="og:type" content="website">
@@ -146,11 +146,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="Sync your user table into a list | Listmonk">
-<meta property="og:description" content="A nightly job that keeps a Listmonk list in step with your customers.">
+<meta property="og:description" content="A nightly job that adds your customers to a Listmonk list without signing anyone back up who left.">
 <meta property="og:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta property="og:site_name" content="Listmonk">
 <meta name="twitter:title" content="Sync your user table into a list | Listmonk">
-<meta name="twitter:description" content="A nightly job that keeps a Listmonk list in step with your customers.">
+<meta name="twitter:description" content="A nightly job that adds your customers to a Listmonk list without signing anyone back up who left.">
 <meta name="twitter:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -176,7 +176,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link" href="../user-guide/i-want-to.html"> 
+    <a class="nav-link" href="../user-guide/getting-started.html"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -287,7 +287,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    A nightly job that keeps a Listmonk list in step with your customers.
+    A nightly job that adds your customers to a Listmonk list without signing anyone back up who left.
   </div>
 </div>
 
@@ -304,7 +304,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>A nightly job that makes sure every active customer is on the “customers” list, creating anyone Listmonk has not seen yet.</p>
+<p>A nightly job that puts every customer not already on the “customers” list onto it, creating anyone Listmonk has not seen yet, without signing anyone back up who left.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> listmonk</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>CUSTOMERS <span class="op">=</span> <span class="dv">9</span></span>
@@ -317,11 +317,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        sub <span class="op">=</span> listmonk.subscriber_by_email(email)</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> sub <span class="kw">is</span> <span class="va">None</span>:</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>            sub <span class="op">=</span> listmonk.create_subscriber(email, name, pre_confirm<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        ids.append(sub.<span class="bu">id</span>)</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> start <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="bu">len</span>(ids), <span class="dv">500</span>):</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        listmonk.add_subscribers_to_lists(ids[start : start <span class="op">+</span> <span class="dv">500</span>], [CUSTOMERS])</span></code></pre></div>
-<p><a href="../reference/add_subscribers_to_lists.html#listmonk.add_subscribers_to_lists" class="gdls-link gdls-code">add_subscribers_to_lists()</a> takes IDs, de-duplicates them, and returns <code>False</code> rather than raising on an error, so check it if you need to. People already on the list are simply left there. This loop makes one lookup per user; for a very large table, pull everyone with <a href="../reference/subscribers.html#listmonk.subscribers" class="gdls-link gdls-code">subscribers()</a> once and build a dict by email instead. See <a href="../user-guide/lists.html#membership">Lists and segmentation</a>.</p>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">elif</span> sub.status <span class="op">==</span> <span class="st">'blocklisted'</span> <span class="kw">or</span> <span class="bu">any</span>(lst[<span class="st">'id'</span>] <span class="op">==</span> CUSTOMERS <span class="cf">for</span> lst <span class="kw">in</span> sub.lists):</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span>  <span class="co"># already on the list, unsubscribed from it, or never to be emailed</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        ids.append(sub.<span class="bu">id</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> start <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="bu">len</span>(ids), <span class="dv">500</span>):</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        listmonk.add_subscribers_to_lists(ids[start : start <span class="op">+</span> <span class="dv">500</span>], [CUSTOMERS])</span></code></pre></div>
+<p><a href="../reference/add_subscribers_to_lists.html#listmonk.add_subscribers_to_lists" class="gdls-link gdls-code">add_subscribers_to_lists()</a> takes IDs, de-duplicates them, and returns <code>False</code> rather than raising on an error, so check it if you need to. It also sets every subscription it touches to <code>confirmed</code>, including one the person had unsubscribed from, so the loop skips anyone who already has a membership on the list (confirmed, unconfirmed, or unsubscribed) and anyone blocklisted. Passing them would quietly sign people back up who asked to leave. This loop makes one lookup per user; for a very large table, pull everyone with <a href="../reference/subscribers.html#listmonk.subscribers" class="gdls-link gdls-code">subscribers()</a> once and build a dict by email instead. See <a href="../user-guide/lists.html#membership">Lists and segmentation</a>.</p>
 <p>Like every recipe, this assumes your app <a href="../user-guide/web-apps.html#give-listmonk-one-home-in-your-app">connected to Listmonk at startup</a>.</p>
 
 

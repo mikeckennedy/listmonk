@@ -4,7 +4,7 @@ Move a campaign to a new lifecycle status.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1729-L1779)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1730-L1784)
 
 ``` python
 set_campaign_status(
@@ -37,7 +37,7 @@ the given ID exists.
 ## Raises
 
 `ValueError`  
-If `campaign_id` is falsy (e.g. 0).
+If `campaign_id` is falsy (e.g. 0), or `status` is a string that is not a CampaignStatuses value.
 
 `OperationNotAllowedError`  
 If the base URL is not set or you have not logged in.

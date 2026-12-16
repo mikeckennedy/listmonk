@@ -1,5 +1,6 @@
 ---
 title: Getting started
+description: "Install the client, create a Listmonk API user, connect, and make your first call."
 ---
 
 ## What you are connecting to
@@ -43,7 +44,7 @@ Three things are happening here.
 
 [`is_healthy()`](../reference/is_healthy.qmd) is the same health call, available any time you want to confirm the instance is up and the stored credentials still work. [`verify_login()`](../reference/verify_login.qmd) is an alias for it.
 
-Until `set_url_base()` and a successful `login()` have both happened, every other function raises `listmonk.errors.OperationNotAllowedError`. If you see that error, the configuration calls were skipped, ran in a different process, or `login()` returned `False` and nobody checked.
+Until `set_url_base()` and a successful `login()` have both happened, the other functions raise `listmonk.errors.OperationNotAllowedError`. The exceptions: `is_healthy()` and `verify_login()` return `False`, and `get_base_url()` and `campaign_admin_url()` need only the URL. If you see that error, the configuration calls were skipped, ran in a different process, or `login()` returned `False` and nobody checked.
 
 ## Your first real call
 
@@ -66,7 +67,7 @@ New to the library? [A tour with Jane](tour.qmd) follows one subscriber from sig
 - [Subscribers](subscribers.qmd): create, find, update, pause, unsubscribe, and delete people, and query them by custom attributes.
 - [Lists and segmentation](lists.qmd): create and reshape lists, bulk membership, and opt-in confirmation.
 - [Transactional email](transactional-email.qmd): password resets, receipts, and invites, including to people who are not subscribers.
-- [Campaigns](campaigns.qmd): the campaign life cycle from draft to sent, with media, previews, and test sends.
+- [Campaigns](campaigns.qmd): the campaign lifecycle from draft to sent, with media, previews, and test sends.
 - [Templates](templates.qmd): the frame around every message, and the one rule every template must follow.
 - [Errors and troubleshooting](error-handling.qmd): which calls raise, which return `False` or `None`, and what the common errors mean.
 - [Testing your integration](testing.qmd): fake the server so your app's tests never touch a real Listmonk.

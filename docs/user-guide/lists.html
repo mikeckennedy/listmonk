@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Lists are how Listmonk decides who gets what. A campaign targets one or more lists; a subscriber belongs to any number of them. Most apps have a…">
+<meta name="description" content="Create and reshape lists, manage membership in bulk, and handle single and double opt-in.">
 
 <title>Lists and segmentation | Listmonk</title>
 <meta property="og:type" content="website">
@@ -146,11 +146,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="Lists and segmentation | Listmonk">
-<meta property="og:description" content="Lists are how Listmonk decides who gets what. A campaign targets one or more lists; a subscriber belongs to any number of them. Most apps have a…">
+<meta property="og:description" content="Create and reshape lists, manage membership in bulk, and handle single and double opt-in.">
 <meta property="og:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta property="og:site_name" content="Listmonk">
 <meta name="twitter:title" content="Lists and segmentation | Listmonk">
-<meta name="twitter:description" content="Lists are how Listmonk decides who gets what. A campaign targets one or more lists; a subscriber belongs to any number of them. Most apps have a…">
+<meta name="twitter:description" content="Create and reshape lists, manage membership in bulk, and handle single and double opt-in.">
 <meta name="twitter:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -176,7 +176,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../user-guide/i-want-to.html" aria-current="page"> 
+    <a class="nav-link active" href="../user-guide/getting-started.html" aria-current="page"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -229,14 +229,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">I want to…</span></a>
+  <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Getting started</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Getting started</span></a>
+  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">I want to…</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -351,6 +351,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 class="title d-none d-lg-block">Lists and segmentation</h1>
 </div>
 
+<div>
+  <div class="description">
+    Create and reshape lists, manage membership in bulk, and handle single and double opt-in.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -388,16 +393,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1>Membership</h1>
 <p>There are three ways to put people on lists, suited to three different moments.</p>
 <p>At signup, pass <code>list_ids</code> to <a href="../reference/create_subscriber.html"><code>create_subscriber()</code></a>.</p>
-<p>For one person later on, use <a href="../reference/update_subscriber.html"><code>update_subscriber()</code></a> with <code>add_to_lists</code> and <code>remove_from_lists</code>. The result is the person’s current lists, minus the removals, plus the additions.</p>
+<p>For one person later on, use <a href="../reference/update_subscriber.html"><code>update_subscriber()</code></a> with <code>add_to_lists</code> and <code>remove_from_lists</code>. The result is the person’s current lists, minus the removals, plus the additions, though a list they had unsubscribed from stays unsubscribed (see below).</p>
 <p>For many people at once, use <a href="../reference/add_subscribers_to_lists.html"><code>add_subscribers_to_lists()</code></a>:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>ok <span class="op">=</span> listmonk.add_subscribers_to_lists([<span class="dv">201</span>, <span class="dv">202</span>, <span class="dv">203</span>], [<span class="dv">7</span>, <span class="dv">9</span>])</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>ok <span class="op">=</span> listmonk.add_subscribers_to_lists([<span class="dv">201</span>], [<span class="dv">7</span>], status<span class="op">=</span><span class="st">'unconfirmed'</span>)</span></code></pre></div>
-<p>It de-duplicates both ID sets, marks the new subscriptions <code>confirmed</code> unless you say <code>unconfirmed</code>, and returns <code>False</code> rather than raising when either set is empty or the server answers with an error. It takes subscriber IDs, not emails, so look people up first; the <a href="../recipes/sync-user-table.html">sync recipe</a> does that in bulk.</p>
+<p>It de-duplicates both ID sets, sets every subscription it touches to <code>confirmed</code> unless you say <code>unconfirmed</code>, and returns <code>False</code> rather than raising when either set is empty or the server answers with an error. It takes subscriber IDs, not emails, so look people up first; the <a href="../recipes/sync-user-table.html">sync recipe</a> does that in bulk. “Every subscription it touches” includes people already on the list, and people who unsubscribed from it: they come back <code>confirmed</code>. That makes it the way to put someone back on a list they left, and a mistake in any bulk job that might include people who chose to leave, so filter those out first, as the sync recipe does.</p>
 </section>
 <section id="single-and-double-opt-in" class="level1">
 <h1>Single and double opt-in</h1>
-<p>A single opt-in list accepts a subscription as confirmed the moment it is made. A double opt-in list adds the person as <code>unconfirmed</code> and emails them a confirmation link; they receive campaigns only after clicking it.</p>
-<p>When your own app has already collected consent (a checkbox on your signup form, say) you can skip the email by passing <code>pre_confirm=True</code> to <a href="../reference/create_subscriber.html#listmonk.create_subscriber" class="gdls-link gdls-code">create_subscriber()</a>, and <a href="../reference/update_subscriber.html#listmonk.update_subscriber" class="gdls-link gdls-code">update_subscriber()</a> always confirms the memberships it sets. When you want Listmonk to run the confirmation flow, leave <code>pre_confirm</code> off.</p>
+<p>Every list is one or the other, set with <code>optin='single'</code> or <code>'double'</code> on <a href="../reference/create_list.html"><code>create_list()</code></a>. Either way, a new subscription starts as <code>unconfirmed</code> unless you pre-confirm it. What that means depends on the list.</p>
+<p>On a single opt-in list, <code>unconfirmed</code> is enough: the person receives campaigns sent to the list straight away.</p>
+<p>On a double opt-in list, campaigns go only to <code>confirmed</code> subscribers, so here is what the person sees. Listmonk emails them a confirmation message right after they are added (its “opt-in” system template, as long as “Send opt-in confirmation” is on in Listmonk’s settings). The message has a link to Listmonk’s opt-in page, which confirms the subscription, after a “Confirm subscription” button if Listmonk is set to ask. Their subscription to the list becomes <code>confirmed</code>, and the next campaign reaches them. Until they click, it stays <code>unconfirmed</code> and they get nothing from that list.</p>
+<p>When your own app has already collected consent (a checkbox on your signup form, say) you can skip the email by passing <code>pre_confirm=True</code> to <a href="../reference/create_subscriber.html#listmonk.create_subscriber" class="gdls-link gdls-code">create_subscriber()</a>, and <a href="../reference/update_subscriber.html#listmonk.update_subscriber" class="gdls-link gdls-code">update_subscriber()</a> confirms the subscriber’s <code>unconfirmed</code> memberships (but never brings back an <code>unsubscribed</code> one). When you want Listmonk to run the confirmation flow, leave <code>pre_confirm</code> off.</p>
 <p>If you run your own confirmation page and want to confirm a double opt-in from code, use <a href="../reference/confirm_optin.html"><code>confirm_optin()</code></a> with the subscriber’s and the list’s UUIDs:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>sub <span class="op">=</span> listmonk.subscriber_by_email(<span class="st">'jane@example.com'</span>)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>newsletter <span class="op">=</span> listmonk.list_by_id(<span class="dv">7</span>)</span>

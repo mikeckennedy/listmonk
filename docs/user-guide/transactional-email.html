@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a password reset, a receipt, an invitation,…">
+<meta name="description" content="Send password resets, receipts, and invitations, with data and attachments, including to people who are not subscribers.">
 
 <title>Transactional email | Listmonk</title>
 <meta property="og:type" content="website">
@@ -146,11 +146,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="Transactional email | Listmonk">
-<meta property="og:description" content="Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a password reset, a receipt, an invitation,…">
+<meta property="og:description" content="Send password resets, receipts, and invitations, with data and attachments, including to people who are not subscribers.">
 <meta property="og:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta property="og:site_name" content="Listmonk">
 <meta name="twitter:title" content="Transactional email | Listmonk">
-<meta name="twitter:description" content="Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a password reset, a receipt, an invitation,…">
+<meta name="twitter:description" content="Send password resets, receipts, and invitations, with data and attachments, including to people who are not subscribers.">
 <meta name="twitter:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -176,7 +176,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../user-guide/i-want-to.html" aria-current="page"> 
+    <a class="nav-link active" href="../user-guide/getting-started.html" aria-current="page"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -229,14 +229,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">I want to…</span></a>
+  <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Getting started</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Getting started</span></a>
+  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">I want to…</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -352,6 +352,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 class="title d-none d-lg-block">Transactional email</h1>
 </div>
 
+<div>
+  <div class="description">
+    Send password resets, receipts, and invitations, with data and attachments, including to people who are not subscribers.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -413,7 +418,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 'fallback': look the subscriber up, but still send if they are not found.</span></span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>listmonk.send_transactional_email(<span class="st">'maybe@example.com'</span>, template_id<span class="op">=</span><span class="dv">3</span>, subscriber_mode<span class="op">=</span><span class="st">'fallback'</span>)</span></code></pre></div>
-<p>The catch with both modes: only <code>{{ .Subscriber.Email }}</code> is populated in the template, because there may be no subscriber record to read from. Anything else the template needs, including the person’s name, has to travel in <code>template_data</code> and be read as <code>{{ .Tx.Data.&lt;key&gt; }}</code>. Templates meant for external sends should be written that way from the start.</p>
+<p>The catch: in <code>external</code> mode only <code>{{ .Subscriber.Email }}</code> is populated in the template, because there is no subscriber record to read from. In <code>fallback</code> mode a recipient who is a subscriber gets the full record, but one who is not gets only the email, and you cannot tell in advance which. Anything else the template needs, including the person’s name, has to travel in <code>template_data</code> and be read as <code>{{ .Tx.Data.&lt;key&gt; }}</code>. Templates meant for external sends should be written that way from the start.</p>
 <p>Leave <code>subscriber_mode</code> out and the field is omitted from the request entirely, so the server keeps its default behaviour. That also means the call works against older Listmonk versions that predate the option.</p>
 </section>
 <section id="several-recipients-in-one-call" class="level1">

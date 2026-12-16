@@ -1,8 +1,8 @@
 # Campaigns
 
-A campaign is one message aimed at one or more lists: the newsletter, the launch announcement, the "we changed our pricing" email. Unlike a transactional send it has a life cycle, and the most important thing to know is that creating a campaign does not send it. Sending is a separate, deliberate step, with a test send in between so you can read the result in your own inbox first.
+A campaign is one message aimed at one or more lists: the newsletter, the launch announcement, the "we changed our pricing" email. Unlike a transactional send it has a lifecycle, and the most important thing to know is that creating a campaign does not send it. Sending is a separate, deliberate step, with a test send in between so you can read the result in your own inbox first.
 
-## The life cycle
+## The lifecycle
 
 A campaign is born a `draft`. From there it can become `scheduled` (it will start itself at `send_at`) or `running` (it is sending now). A running campaign can be `paused` and resumed, or `cancelled` for good. When every message has gone out it is `finished`. Those six values are the [`CampaignStatuses`](../reference/models.CampaignStatuses.md) enum, and Listmonk only permits certain moves between them: draft to scheduled or running, scheduled back to draft, running to paused or cancelled, paused to running. Ask for anything else and the server answers 400.
 
@@ -89,7 +89,7 @@ listmonk.cancel_campaign(42)  # stop for good
 listmonk.set_campaign_status(42, CampaignStatuses.scheduled)  # draft -> scheduled, fires at send_at
 ```
 
-[`start_campaign()`](../reference/start_campaign.md), [`pause_campaign()`](../reference/pause_campaign.md), and [`cancel_campaign()`](../reference/cancel_campaign.md) are thin wrappers over [`set_campaign_status()`](../reference/set_campaign_status.md), which talks to Listmonk's dedicated status endpoint. Reach for [set_campaign_status()](../reference/set_campaign_status.md#listmonk.set_campaign_status) directly for the other members of the enum, and always pass the enum rather than a bare string: an unrecognised status reaches Postgres and comes back as an opaque HTTP 500. All four return the updated [`Campaign`](../reference/models.Campaign.md), or `None` if no campaign has that ID, and raise `httpx2.HTTPStatusError` for a transition the server refuses.
+[`start_campaign()`](../reference/start_campaign.md), [`pause_campaign()`](../reference/pause_campaign.md), and [`cancel_campaign()`](../reference/cancel_campaign.md) are thin wrappers over [`set_campaign_status()`](../reference/set_campaign_status.md), which talks to Listmonk's dedicated status endpoint. Reach for [set_campaign_status()](../reference/set_campaign_status.md#listmonk.set_campaign_status) directly for the other members of the enum, and pass the enum rather than a bare string: a string that is not one of its values raises `ValueError` before any request is sent. All four return the updated [`Campaign`](../reference/models.Campaign.md), or `None` if no campaign has that ID, and raise `httpx2.HTTPStatusError` for a transition the server refuses.
 
 ## Reading progress
 

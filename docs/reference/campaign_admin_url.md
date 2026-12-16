@@ -4,7 +4,7 @@ Build the link to a campaign's page in the Listmonk admin UI.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1375-L1405)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1376-L1406)
 
 ``` python
 campaign_admin_url(campaign_id)

@@ -1063,8 +1063,9 @@ def send_transactional_email(
             server keeps its own default behavior of requiring a subscriber.
             'fallback' looks the recipient up but sends anyway if not found.
             'external' skips the lookup, so you can send to non-subscribers. In
-            'fallback' and 'external' modes, subscriber fields other than the email
-            are unavailable in templates; use {{ .Tx.Data.* }} instead.
+            'external' mode, and in 'fallback' mode for a recipient who is not a
+            subscriber, subscriber fields other than the email are unavailable in
+            templates; use {{ .Tx.Data.* }} instead.
 
     Returns:
         True if the server accepted the send, False otherwise.
@@ -1749,7 +1750,8 @@ def set_campaign_status(
         the given ID exists.
 
     Raises:
-        ValueError: If ``campaign_id`` is falsy (e.g. 0).
+        ValueError: If ``campaign_id`` is falsy (e.g. 0), or ``status`` is a string that is not a
+            CampaignStatuses value.
         OperationNotAllowedError: If the base URL is not set or you have not logged in.
         httpx2.HTTPStatusError: If the server rejects the transition (for example
             starting a campaign that has already finished).
@@ -1765,12 +1767,15 @@ def set_campaign_status(
     if not campaign_id:
         raise ValueError('Campaign ID is required')
 
+    # Check the status before the campaign lookup, so a bad one fails without a request.
+    new_status = models.CampaignStatuses(status)
+
     campaign = campaign_by_id(campaign_id, timeout_config)
     if not campaign:
         return None
 
     path = urls.campaign_id_status.format(campaign_id=campaign_id)
-    resp = api_put(path, timeout_config, json={'status': str(models.CampaignStatuses(status))})
+    resp = api_put(path, timeout_config, json={'status': str(new_status)})
     raw_data = parsed_json(resp)
     campaign_data = raw_data.get('data', {})
     if not campaign_data:

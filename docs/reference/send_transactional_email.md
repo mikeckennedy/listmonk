@@ -4,7 +4,7 @@ Send a transactional email through Listmonk to one or more recipients.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1018-L1148)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1018-L1149)
 
 ``` python
 send_transactional_email(
@@ -57,7 +57,7 @@ Optional list of custom headers, each a single-entry dict, e.g. \[{'X-Custom': 
 Optional per-request timeout; defaults to 10 seconds.
 
 `subscriber_mode: Optional[Literal["default", "fallback", "external"]] = None`  
-How the server resolves each recipient, on Listmonk servers that support it. One of 'default', 'fallback', or 'external'. Omit it (None) and the field is left off the request entirely, so the server keeps its own default behavior of requiring a subscriber. 'fallback' looks the recipient up but sends anyway if not found. 'external' skips the lookup, so you can send to non-subscribers. In 'fallback' and 'external' modes, subscriber fields other than the email are unavailable in templates; use {{ .Tx.Data.\* }} instead.
+How the server resolves each recipient, on Listmonk servers that support it. One of 'default', 'fallback', or 'external'. Omit it (None) and the field is left off the request entirely, so the server keeps its own default behavior of requiring a subscriber. 'fallback' looks the recipient up but sends anyway if not found. 'external' skips the lookup, so you can send to non-subscribers. In 'external' mode, and in 'fallback' mode for a recipient who is not a subscriber, subscriber fields other than the email are unavailable in templates; use {{ .Tx.Data.\* }} instead.
 
 ## Returns
 

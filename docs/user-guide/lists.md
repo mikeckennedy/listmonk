@@ -32,7 +32,7 @@ There are three ways to put people on lists, suited to three different moments.
 
 At signup, pass `list_ids` to [`create_subscriber()`](../reference/create_subscriber.md).
 
-For one person later on, use [`update_subscriber()`](../reference/update_subscriber.md) with `add_to_lists` and `remove_from_lists`. The result is the person's current lists, minus the removals, plus the additions.
+For one person later on, use [`update_subscriber()`](../reference/update_subscriber.md) with `add_to_lists` and `remove_from_lists`. The result is the person's current lists, minus the removals, plus the additions, though a list they had unsubscribed from stays unsubscribed (see below).
 
 For many people at once, use [`add_subscribers_to_lists()`](../reference/add_subscribers_to_lists.md):
 
@@ -41,13 +41,17 @@ ok = listmonk.add_subscribers_to_lists([201, 202, 203], [7, 9])
 ok = listmonk.add_subscribers_to_lists([201], [7], status='unconfirmed')
 ```
 
-It de-duplicates both ID sets, marks the new subscriptions `confirmed` unless you say `unconfirmed`, and returns `False` rather than raising when either set is empty or the server answers with an error. It takes subscriber IDs, not emails, so look people up first; the [sync recipe](../recipes/sync-user-table.md) does that in bulk.
+It de-duplicates both ID sets, sets every subscription it touches to `confirmed` unless you say `unconfirmed`, and returns `False` rather than raising when either set is empty or the server answers with an error. It takes subscriber IDs, not emails, so look people up first; the [sync recipe](../recipes/sync-user-table.md) does that in bulk. "Every subscription it touches" includes people already on the list, and people who unsubscribed from it: they come back `confirmed`. That makes it the way to put someone back on a list they left, and a mistake in any bulk job that might include people who chose to leave, so filter those out first, as the sync recipe does.
 
 ## Single and double opt-in
 
-A single opt-in list accepts a subscription as confirmed the moment it is made. A double opt-in list adds the person as `unconfirmed` and emails them a confirmation link; they receive campaigns only after clicking it.
+Every list is one or the other, set with `optin='single'` or `'double'` on [`create_list()`](../reference/create_list.md). Either way, a new subscription starts as `unconfirmed` unless you pre-confirm it. What that means depends on the list.
 
-When your own app has already collected consent (a checkbox on your signup form, say) you can skip the email by passing `pre_confirm=True` to [create_subscriber()](../reference/create_subscriber.md#listmonk.create_subscriber), and [update_subscriber()](../reference/update_subscriber.md#listmonk.update_subscriber) always confirms the memberships it sets. When you want Listmonk to run the confirmation flow, leave `pre_confirm` off.
+On a single opt-in list, `unconfirmed` is enough: the person receives campaigns sent to the list straight away.
+
+On a double opt-in list, campaigns go only to `confirmed` subscribers, so here is what the person sees. Listmonk emails them a confirmation message right after they are added (its "opt-in" system template, as long as "Send opt-in confirmation" is on in Listmonk's settings). The message has a link to Listmonk's opt-in page, which confirms the subscription, after a "Confirm subscription" button if Listmonk is set to ask. Their subscription to the list becomes `confirmed`, and the next campaign reaches them. Until they click, it stays `unconfirmed` and they get nothing from that list.
+
+When your own app has already collected consent (a checkbox on your signup form, say) you can skip the email by passing `pre_confirm=True` to [create_subscriber()](../reference/create_subscriber.md#listmonk.create_subscriber), and [update_subscriber()](../reference/update_subscriber.md#listmonk.update_subscriber) confirms the subscriber's `unconfirmed` memberships (but never brings back an `unsubscribed` one). When you want Listmonk to run the confirmation flow, leave `pre_confirm` off.
 
 If you run your own confirmation page and want to confirm a double opt-in from code, use [`confirm_optin()`](../reference/confirm_optin.md) with the subscriber's and the list's UUIDs:
 

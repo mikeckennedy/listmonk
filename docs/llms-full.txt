@@ -1969,7 +1969,8 @@ the server exposes status changes on a separate endpoint.
 ::: {.doc-definition-items}
 <code> [ValueError]{.doc-parameter-annotation}</code>
 
-:   If ``campaign_id`` is falsy (e.g. 0).
+:   If ``campaign_id`` is falsy (e.g. 0), or ``status`` is a string that is not a
+    CampaignStatuses value.
 
 <code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
 
@@ -2879,8 +2880,9 @@ addresses are lowercased and stripped before sending.
     server keeps its own default behavior of requiring a subscriber.
     'fallback' looks the recipient up but sends anyway if not found.
     'external' skips the lookup, so you can send to non-subscribers. In
-    'fallback' and 'external' modes, subscriber fields other than the email
-    are unavailable in templates; use {{ .Tx.Data.* }} instead.
+    'external' mode, and in 'fallback' mode for a recipient who is not a
+    subscriber, subscriber fields other than the email are unavailable in
+    templates; use {{ .Tx.Data.* }} instead.
 :::
 
 ## Returns {.doc-returns}
@@ -3674,67 +3676,7 @@ This is the User Guide documentation for the package.
 
 ## Get started
 
-### I want to…
-
-Find the thing you are trying to do, and the table gives you the call that does it and the page that explains it. Calls are written without the `listmonk.` prefix to keep the rows short, and every one assumes your app has already [connected at startup](web-apps.qmd#give-listmonk-one-home-in-your-app).
-
-## People
-
-| I want to… | Call | Read more |
-| ---------- | ---- | --------- |
-| Add someone who just signed up | `create_subscriber(email, name, list_ids={7}, pre_confirm=True)` | [Subscribers](subscribers.qmd#creating-one) |
-| Sign someone up who might already be in Listmonk | `subscriber_by_email()`, then `create_subscriber()` or `update_subscriber()` | [Recipe](../recipes/signup-form.qmd) |
-| Look someone up by their email | `subscriber_by_email(email)`, which returns `None` if there's no match | [Subscribers](subscribers.qmd#finding-one) |
-| Store my app's data on a person (plan, signup source) | `attribs={...}` on create, or change `sub.attribs` and call `update_subscriber(sub)` | [Subscribers](subscribers.qmd#changing-one) |
-| Find everyone on the pro plan, or in Portland | `subscribers(query_text="subscribers.attribs->>'plan' = 'pro'")` | [Subscribers](subscribers.qmd#finding-many) |
-| Stop emailing someone who clicked unsubscribe | `block_subscriber(sub)` | [Subscribers](subscribers.qmd#pausing-unsubscribing-and-deleting) |
-| Pause someone's email without unsubscribing them | `disable_subscriber(sub)`, and `enable_subscriber(sub)` to resume | [Subscribers](subscribers.qmd#pausing-unsubscribing-and-deleting) |
-| Take someone back after they unsubscribed | `unblock_subscriber(sub)`; `enable_subscriber()` alone leaves them on no lists | [Subscribers](subscribers.qmd#pausing-unsubscribing-and-deleting) |
-| Erase someone completely (a "forget me" request) | `delete_subscriber(email)` | [Subscribers](subscribers.qmd#pausing-unsubscribing-and-deleting) |
-
-## Lists
-
-| I want to… | Call | Read more |
-| ---------- | ---- | --------- |
-| Create a list from code | `create_list('Beta testers', optin='single')` | [Lists](lists.qmd#creating-and-changing-lists) |
-| Put many existing people on a list | `add_subscribers_to_lists(subscriber_ids, [list_id])` | [Lists](lists.qmd#membership) |
-| Keep a list in step with my user table | `subscriber_by_email()` per user, then `add_subscribers_to_lists()` in batches | [Recipe](../recipes/sync-user-table.qmd) |
-| Take someone off one list but leave the others | `update_subscriber(sub, remove_from_lists={list_id})` | [Recipe](../recipes/unsubscribe-link.qmd) |
-| Confirm a double opt-in from my own confirmation page | `confirm_optin(sub.uuid, the_list.uuid)` | [Lists](lists.qmd#single-and-double-opt-in) |
-| Skip the confirmation email because my form already asked | `create_subscriber(..., pre_confirm=True)` | [Lists](lists.qmd#single-and-double-opt-in) |
-
-## Email
-
-| I want to… | Call | Read more |
-| ---------- | ---- | --------- |
-| Send a password reset | `send_transactional_email(email, tx_template_id, subscriber_mode='fallback', template_data={...})` | [Recipe](../recipes/password-reset.qmd) |
-| Email someone who isn't a subscriber (an invite, a guest's receipt) | `send_transactional_email(..., subscriber_mode='external')` | [Transactional email](transactional-email.qmd#people-who-are-not-subscribers) |
-| Put my data in the email (a name, a reset link) | `template_data={'reset_url': url}`, read in the template as `{{ .Tx.Data.reset_url }}` | [Transactional email](transactional-email.qmd#where-the-data-goes) |
-| Attach a PDF to a receipt | `send_transactional_email(..., attachments=[Path('receipt.pdf')])` | [Recipe](../recipes/receipt-with-pdf.qmd) |
-| Send one email to several people | Pass a list of addresses instead of one string | [Transactional email](transactional-email.qmd#several-recipients-in-one-call) |
-| Send a newsletter to a list | `create_campaign()`, then `test_campaign()`, then `start_campaign()` | [Recipe](../recipes/newsletter.qmd) |
-| Read the newsletter in my own inbox before it goes out | `test_campaign(campaign_id, ['you@example.com'])` | [Campaigns](campaigns.qmd#test-before-you-send) |
-| Send a newsletter later | `create_campaign(..., send_at=when)`, then `set_campaign_status(id, CampaignStatuses.scheduled)` | [Campaigns](campaigns.qmd#send-pause-cancel) |
-| Stop a newsletter that is sending | `pause_campaign(id)` to resume later, `cancel_campaign(id)` for good | [Campaigns](campaigns.qmd#send-pause-cancel) |
-| Add an image or file to a newsletter | `upload_media(path)`, then `create_campaign(..., media_ids=[media.id])` | [Campaigns](campaigns.qmd#attachments) |
-| Change the look of every newsletter | `set_default_template(template_id)` | [Templates](templates.qmd#the-default-template) |
-| Send my team a link to review a draft | `campaign_admin_url(campaign_id)` | [Campaigns](campaigns.qmd#linking-to-the-admin) |
-
-## Running it
-
-| I want to… | Call | Read more |
-| ---------- | ---- | --------- |
-| Connect when my app starts | `set_url_base(url)`, then `login(user, token)`, and check that it returned `True` | [In your web app](web-apps.qmd#give-listmonk-one-home-in-your-app) |
-| Use it from an async view (FastAPI, Quart) | `await asyncio.to_thread(listmonk.subscriber_by_email, email)` | [In your web app](web-apps.qmd#call-it-from-async-views) |
-| Send email without making the visitor wait | FastAPI's `background.add_task(...)`, or a task queue | [In your web app](web-apps.qmd#fastapi) |
-| Check Listmonk is up from my `/health` endpoint | `is_healthy(timeout_config=httpx2.Timeout(timeout=3))` | [In your web app](web-apps.qmd#a-health-check) |
-| Give a slow server more time | `timeout_config=httpx2.Timeout(timeout=60)` on any call | [Errors](error-handling.qmd#timeouts) |
-| Test my app without a real Listmonk | Patch `httpx2.get`, `post`, `put`, and `delete` with a fake | [Testing](testing.qmd#a-fake-server-in-forty-lines) |
-| Know which calls raise and which return `None` or `False` | See the table | [Errors](error-handling.qmd#calls-that-return-a-value-instead) |
-| Fix a 403 Forbidden when looking people up by email | Give the API user's role `subscribers:sql_query` | [Errors](error-handling.qmd#forbidden-403) |
-| Fix an SSL certificate error (a corporate CA) | Install the CA, or set `SSL_CERT_FILE=/path/ca.pem` | [Errors](error-handling.qmd#ssl-certificate-verification-failed) |
-| Call a Listmonk endpoint this client doesn't cover | httpx2 with the same Basic auth, starting from `get_base_url()` | [How it works](how-it-works.qmd#what-the-client-does-not-cover) |
-
+### Getting started
 
 ## What you are connecting to
 
@@ -3754,7 +3696,7 @@ Or `uv add listmonk`. It needs Python 3.10 or newer and pulls in [httpx2](https:
 
 Recent Listmonk versions want API access to go through a dedicated API user rather than your own login. In the Listmonk admin, open Users, create a user of type API, and copy the token it shows you; that token is the password you will pass to `login()`.
 
-The role you attach to that user decides what the client is allowed to do. For everything in this guide the role needs read and manage rights on subscribers, lists, campaigns, templates, and media, plus `subscribers:sql_query`. That last one is easy to forget and is behind the most common error people hit; see [Errors and troubleshooting](error-handling.qmd#forbidden-403) for how it shows up.
+The role you attach to that user decides what the client is allowed to do. For everything in this guide the role needs read and manage rights on subscribers, lists, campaigns, templates, and media, plus `subscribers:sql_query`. That last one is easy to forget and is behind the most common error people hit; see [Errors and troubleshooting](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#forbidden-403) for how it shows up.
 
 ## First contact
 
@@ -3771,13 +3713,13 @@ print(listmonk.is_healthy())  # True
 
 Three things are happening here.
 
-[`set_url_base()`](../reference/set_url_base.qmd) stores the address of your instance. It wants the scheme (`https://`) and nothing after the host, so no `/api` and no trailing path. It strips a trailing slash for you and raises `ValidationError` if the scheme is missing.
+[`set_url_base()`](https://mkennedy.codes/docs/listmonk/reference/set_url_base.html) stores the address of your instance. It wants the scheme (`https://`) and nothing after the host, so no `/api` and no trailing path. It strips a trailing slash for you and raises `ValidationError` if the scheme is missing.
 
-[`login()`](../reference/login.qmd) checks the credentials by calling Listmonk's health endpoint with HTTP Basic auth, then stores them at module level. Every later call reuses them, so this is a once-at-startup call. Notice that it returns a bool. A `False` means either the server said no or the server could not be reached at all; it does not raise for either. Check the bool.
+[`login()`](https://mkennedy.codes/docs/listmonk/reference/login.html) checks the credentials by calling Listmonk's health endpoint with HTTP Basic auth, then stores them at module level. Every later call reuses them, so this is a once-at-startup call. Notice that it returns a bool. A `False` means either the server said no or the server could not be reached at all; it does not raise for either. Check the bool.
 
-[`is_healthy()`](../reference/is_healthy.qmd) is the same health call, available any time you want to confirm the instance is up and the stored credentials still work. [`verify_login()`](../reference/verify_login.qmd) is an alias for it.
+[`is_healthy()`](https://mkennedy.codes/docs/listmonk/reference/is_healthy.html) is the same health call, available any time you want to confirm the instance is up and the stored credentials still work. [`verify_login()`](https://mkennedy.codes/docs/listmonk/reference/verify_login.html) is an alias for it.
 
-Until `set_url_base()` and a successful `login()` have both happened, every other function raises `listmonk.errors.OperationNotAllowedError`. If you see that error, the configuration calls were skipped, ran in a different process, or `login()` returned `False` and nobody checked.
+Until `set_url_base()` and a successful `login()` have both happened, the other functions raise `listmonk.errors.OperationNotAllowedError`. The exceptions: `is_healthy()` and `verify_login()` return `False`, and `get_base_url()` and `campaign_admin_url()` need only the URL. If you see that error, the configuration calls were skipped, ran in a different process, or `login()` returned `False` and nobody checked.
 
 ## Your first real call
 
@@ -3794,289 +3736,224 @@ That is the shape of most work with this library: look something up, get a Pydan
 
 ## Where to go next
 
-New to the library? [A tour with Jane](tour.qmd) follows one subscriber from signup to goodbye and touches most of it in seven short scenes. Looking for one specific job? [I want to…](i-want-to.qmd) maps everyday goals to the call that does them. Or read by topic:
+New to the library? [A tour with Jane](https://mkennedy.codes/docs/listmonk/user-guide/tour.html) follows one subscriber from signup to goodbye and touches most of it in seven short scenes. Looking for one specific job? [I want to…](https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html) maps everyday goals to the call that does them. Or read by topic:
 
-- [In your web app](web-apps.qmd): where the calls go in Flask, FastAPI, and Django, and how to use the sync client from async views.
-- [Subscribers](subscribers.qmd): create, find, update, pause, unsubscribe, and delete people, and query them by custom attributes.
-- [Lists and segmentation](lists.qmd): create and reshape lists, bulk membership, and opt-in confirmation.
-- [Transactional email](transactional-email.qmd): password resets, receipts, and invites, including to people who are not subscribers.
-- [Campaigns](campaigns.qmd): the campaign life cycle from draft to sent, with media, previews, and test sends.
-- [Templates](templates.qmd): the frame around every message, and the one rule every template must follow.
-- [Errors and troubleshooting](error-handling.qmd): which calls raise, which return `False` or `None`, and what the common errors mean.
-- [Testing your integration](testing.qmd): fake the server so your app's tests never touch a real Listmonk.
-- [How it works](how-it-works.qmd): module-level state, httpx2, the models, and what the client does not cover.
+- [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html): where the calls go in Flask, FastAPI, and Django, and how to use the sync client from async views.
+- [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html): create, find, update, pause, unsubscribe, and delete people, and query them by custom attributes.
+- [Lists and segmentation](https://mkennedy.codes/docs/listmonk/user-guide/lists.html): create and reshape lists, bulk membership, and opt-in confirmation.
+- [Transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html): password resets, receipts, and invites, including to people who are not subscribers.
+- [Campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html): the campaign lifecycle from draft to sent, with media, previews, and test sends.
+- [Templates](https://mkennedy.codes/docs/listmonk/user-guide/templates.html): the frame around every message, and the one rule every template must follow.
+- [Errors and troubleshooting](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html): which calls raise, which return `False` or `None`, and what the common errors mean.
+- [Testing your integration](https://mkennedy.codes/docs/listmonk/user-guide/testing.html): fake the server so your app's tests never touch a real Listmonk.
+- [How it works](https://mkennedy.codes/docs/listmonk/user-guide/how-it-works.html): module-level state, httpx2, the models, and what the client does not cover.
 
-Want working code for a whole job? The [Recipes](../recipes/index.qmd) section has one short page each for a signup form, an unsubscribe link, a receipt with a PDF, a password reset, syncing your user table into a list, sending a newsletter, and a health check.
+Want working code for a whole job? The [Recipes](https://mkennedy.codes/docs/listmonk/recipes/index.html) section has one short page each for a signup form, an unsubscribe link, a receipt with a PDF, a password reset, syncing your user table into a list, sending a newsletter, and a health check.
+
+
+### I want to…
+
+Find the thing you are trying to do, and the table gives you the call that does it and the page that explains it. Calls are written without the `listmonk.` prefix to keep the rows short, and every one assumes your app has already [connected at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html#give-listmonk-one-home-in-your-app).
+
+## People
+
+| I want to… | Call | Read more |
+| ---------- | ---- | --------- |
+| Add someone who just signed up | `create_subscriber(email, name, list_ids={7}, pre_confirm=True)` | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#creating-one) |
+| Sign someone up who might already be in Listmonk | `subscriber_by_email()`, then `create_subscriber()` or `update_subscriber()` | [Recipe](https://mkennedy.codes/docs/listmonk/recipes/signup-form.html) |
+| Look someone up by their email | `subscriber_by_email(email)`, which returns `None` if there's no match | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#finding-one) |
+| Store my app's data on a person (plan, signup source) | `attribs={...}` on create, or change `sub.attribs` and call `update_subscriber(sub)` | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#changing-one) |
+| Change someone's email address | Check `subscriber_by_email(new_email)` is `None`, then set `sub.email` and `update_subscriber(sub)` | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#changing-one) |
+| Find everyone on the pro plan, or in Portland | `subscribers(query_text="subscribers.attribs->>'plan' = 'pro'")` | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#finding-many) |
+| Stop emailing someone who clicked unsubscribe | `block_subscriber(sub)` | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#pausing-unsubscribing-and-deleting) |
+| Pause someone's email without unsubscribing them | `disable_subscriber(sub)`, and `enable_subscriber(sub)` to resume | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#pausing-unsubscribing-and-deleting) |
+| Take someone back after they unsubscribed | `unblock_subscriber(sub)`; `enable_subscriber()` alone leaves them on no lists | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#pausing-unsubscribing-and-deleting) |
+| Erase someone completely (a "forget me" request) | `delete_subscriber(email)` | [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#pausing-unsubscribing-and-deleting) |
+
+## Lists
+
+| I want to… | Call | Read more |
+| ---------- | ---- | --------- |
+| Create a list from code | `create_list('Beta testers', optin='single')` | [Lists](https://mkennedy.codes/docs/listmonk/user-guide/lists.html#creating-and-changing-lists) |
+| Put many existing people on a list | `add_subscribers_to_lists(subscriber_ids, [list_id])`; it re-confirms anyone who had unsubscribed, so filter them out | [Lists](https://mkennedy.codes/docs/listmonk/user-guide/lists.html#membership) |
+| Put someone back on a list they left | `add_subscribers_to_lists([sub.id], [list_id])` | [Lists](https://mkennedy.codes/docs/listmonk/user-guide/lists.html#membership) |
+| Keep a list in step with my user table | `subscriber_by_email()` per user, then `add_subscribers_to_lists()` in batches | [Recipe](https://mkennedy.codes/docs/listmonk/recipes/sync-user-table.html) |
+| Take someone off one list but leave the others | `update_subscriber(sub, remove_from_lists={list_id})` | [Recipe](https://mkennedy.codes/docs/listmonk/recipes/unsubscribe-link.html) |
+| Confirm a double opt-in from my own confirmation page | `confirm_optin(sub.uuid, the_list.uuid)` | [Lists](https://mkennedy.codes/docs/listmonk/user-guide/lists.html#single-and-double-opt-in) |
+| Skip the confirmation email because my form already asked | `create_subscriber(..., pre_confirm=True)` | [Lists](https://mkennedy.codes/docs/listmonk/user-guide/lists.html#single-and-double-opt-in) |
+
+## Email
+
+| I want to… | Call | Read more |
+| ---------- | ---- | --------- |
+| Send a password reset | `send_transactional_email(email, tx_template_id, subscriber_mode='fallback', template_data={...})` | [Recipe](https://mkennedy.codes/docs/listmonk/recipes/password-reset.html) |
+| Email someone who isn't a subscriber (an invite, a guest's receipt) | `send_transactional_email(..., subscriber_mode='external')` | [Transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html#people-who-are-not-subscribers) |
+| Put my data in the email (a name, a reset link) | `template_data={'reset_url': url}`, read in the template as `{{ .Tx.Data.reset_url }}` | [Transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html#where-the-data-goes) |
+| Attach a PDF to a receipt | `send_transactional_email(..., attachments=[Path('receipt.pdf')])` | [Recipe](https://mkennedy.codes/docs/listmonk/recipes/receipt-with-pdf.html) |
+| Send one email to several people | Pass a list of addresses instead of one string | [Transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html#several-recipients-in-one-call) |
+| Send a newsletter to a list | `create_campaign()`, then `test_campaign()`, then `start_campaign()` | [Recipe](https://mkennedy.codes/docs/listmonk/recipes/newsletter.html) |
+| Read the newsletter in my own inbox before it goes out | `test_campaign(campaign_id, ['you@example.com'])` | [Campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html#test-before-you-send) |
+| Send a newsletter later | `create_campaign(..., send_at=when)`, then `set_campaign_status(id, CampaignStatuses.scheduled)` | [Campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html#send-pause-cancel) |
+| Stop a newsletter that is sending | `pause_campaign(id)` to resume later, `cancel_campaign(id)` for good | [Campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html#send-pause-cancel) |
+| Add an image or file to a newsletter | `upload_media(path)`, then `create_campaign(..., media_ids=[media.id])` | [Campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html#attachments) |
+| Change the look of future newsletters | `set_default_template(template_id)` | [Templates](https://mkennedy.codes/docs/listmonk/user-guide/templates.html#the-default-template) |
+| Put an unsubscribe link in every newsletter | `{{ UnsubscribeURL }}` in the campaign template | [Templates](https://mkennedy.codes/docs/listmonk/user-guide/templates.html#the-unsubscribe-link) |
+| Send my team a link to review a draft | `campaign_admin_url(campaign_id)` | [Campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html#linking-to-the-admin) |
+
+## Running it
+
+| I want to… | Call | Read more |
+| ---------- | ---- | --------- |
+| Connect when my app starts | `set_url_base(url)`, then `login(user, token)`, and check that it returned `True` | [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html#give-listmonk-one-home-in-your-app) |
+| Use it from an async view (FastAPI, Quart) | `await asyncio.to_thread(listmonk.subscriber_by_email, email)` | [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html#call-it-from-async-views) |
+| Send email without making the visitor wait | FastAPI's `background.add_task(...)`, or a task queue | [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html#fastapi) |
+| Check Listmonk is up from my `/health` endpoint | `is_healthy(timeout_config=httpx2.Timeout(timeout=3))` | [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html#a-health-check) |
+| Give a slow server more time | `timeout_config=httpx2.Timeout(timeout=60)` on any call | [Errors](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#timeouts) |
+| Test my app without a real Listmonk | Patch `httpx2.get`, `post`, `put`, and `delete` with a fake | [Testing](https://mkennedy.codes/docs/listmonk/user-guide/testing.html#a-fake-server-in-forty-lines) |
+| Know which calls raise and which return `None` or `False` | See the table | [Errors](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#calls-that-return-a-value-instead) |
+| Fix a 403 Forbidden when looking people up by email | Give the API user's role `subscribers:sql_query` | [Errors](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#forbidden-403) |
+| Fix an SSL certificate error (a corporate CA) | Install the CA, or set `SSL_CERT_FILE=/path/ca.pem` | [Errors](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#ssl-certificate-verification-failed) |
+| Call a Listmonk endpoint this client doesn't cover | httpx2 with the same Basic auth, starting from `get_base_url()` | [How it works](https://mkennedy.codes/docs/listmonk/user-guide/how-it-works.html#what-the-client-does-not-cover) |
 
 
 ### A tour with Jane
 
-Meet Jane. She has just signed up for your app. Over the next few scenes she will get onto a couple of lists, receive a password reset, be sent a newsletter, and eventually (sorry, Jane) be deleted. Each scene builds on the one before, and by the end you will have touched most of the library.
+Meet Jane. She has just signed up for your app. Over the next few scenes she will get onto a couple of lists, receive a password reset, be sent a newsletter, and eventually (sorry, Jane) be deleted. Each scene builds on the one before and shows the one or two calls that matter; the topic page linked at the end of each scene has the rest.
 
 ## Scene 1: Knock on the door
 
 Everything starts with two calls: where the server is, and who you are. Authentication is stored at module level, so you do this once at startup and every later call reuses it. Note that `login()` answers with a bool rather than an exception; a `False` means the server said no, or could not be reached at all.
 
 ```python
-import pathlib
 import listmonk
-from listmonk.models import MailingList, Subscriber
 
 listmonk.set_url_base('https://yourlistmonkurl.com')
 
 if not listmonk.login('sammy_z', '1234'):
     raise SystemExit('Listmonk rejected the credentials or is unreachable.')
 
-valid: bool = listmonk.verify_login()
-
-# Is it alive and working?
-up: bool = listmonk.is_healthy()
+up: bool = listmonk.is_healthy()  # any time you want to check it is still alive
 ```
+
+More in [Getting started](https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html).
 
 ## Scene 2: The guest lists
 
-Lists are how Listmonk segments people: the newsletter, the beta testers, the folks who bought the advanced course. You can create and reshape them from code, or just read the ones already set up in the admin UI.
+Lists are how Listmonk segments people: the newsletter, the beta testers, the folks who bought the advanced course. Most are set up once in the admin UI and only read from code, but you can create and reshape them from code too.
 
 ```python
-# Create, update, and delete lists
-new_list: MailingList = listmonk.create_list(list_name='my_new_list')
-listmonk.update_list(list_id=new_list.id, description='Updated description')
-listmonk.delete_list(new_list.id)
-
-# Read data about your lists
-lists: list[MailingList] = listmonk.lists()
-the_list: MailingList = listmonk.list_by_id(list_id=7)
+newsletter = listmonk.list_by_id(7)
+beta = listmonk.create_list(list_name='Beta testers', description='People trying new features first')
 ```
+
+More in [Lists and segmentation](https://mkennedy.codes/docs/listmonk/user-guide/lists.html).
 
 ## Scene 3: Jane signs up
 
-Creating a subscriber is one call. `pre_confirm=True` tells Listmonk that your app already handled consent, so no double opt-in email goes out. The `attribs` dict is a free-form bag of custom data (a plan name, a signup source, a rating) that you can query later. Once Jane exists you can find her again by email, ID, or UUID; each of those returns `None` rather than raising when nobody matches.
+Creating a subscriber is one call. `pre_confirm=True` tells Listmonk that your app already handled consent, so no double opt-in email goes out. The `attribs` dict is a free-form bag of custom data (a plan name, a signup source) that you can query later.
 
 ```python
-# Various ways to access existing subscribers
-subscribers: list[Subscriber] = listmonk.subscribers(list_id=9)
-
-subscriber: Subscriber | None = listmonk.subscriber_by_email('testuser@some.domain')
-subscriber: Subscriber | None = listmonk.subscriber_by_id(2001)
-subscriber: Subscriber | None = listmonk.subscriber_by_uuid('f6668cf0-1c...')
-
-# Create a new subscriber
-new_subscriber = listmonk.create_subscriber(
-    'testuser@some.domain', 'Jane Doe', {1, 7, 9}, pre_confirm=True, attribs={'rating': 5}
+jane = listmonk.create_subscriber(
+    'jane@example.com', 'Jane Doe', list_ids={newsletter.id}, pre_confirm=True, attribs={'plan': 'free'}
 )
 ```
 
-Updates follow one pattern throughout the library: fetch the model, change what you like, pass it back. The client sends the whole record and returns the server's fresh copy. List membership is worked out as "what she has now, minus the removals, plus the additions". Her global status (enabled, disabled, or blocklisted) stays whatever it already was unless you say otherwise.
+A week later she upgrades and joins the beta. Updates follow one pattern throughout the library: fetch the model, change what you like, pass it back. The client sends the whole record and returns the server's fresh copy.
 
 ```python
-# Change the email, custom rating, and add to lists 4 & 6, remove from 5.
-subscriber.email = 'newemail@some.domain'
-subscriber.attribs['rating'] = 7
-subscriber = listmonk.update_subscriber(subscriber, {4, 6}, {5})
-
-# Bulk-add existing subscribers to lists in one call
-listmonk.add_subscribers_to_lists([2001, 2002], [4, 6])
-
-# Confirm single-opt-ins via the API (e.g. for when you manage that on your platform)
-listmonk.confirm_optin(subscriber.uuid, the_list.uuid)
+jane = listmonk.subscriber_by_email('jane@example.com')  # None if nobody matches
+jane.attribs['plan'] = 'pro'
+jane = listmonk.update_subscriber(jane, add_to_lists={beta.id})
 ```
 
-## Scene 4: Jane changes her mind
+More in [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html).
 
-People pause, people leave, and occasionally people ask to be forgotten entirely. Those are three different operations and it matters which one you reach for. Disabling pauses delivery and is reversible. Blocking is the proper unsubscribe: Jane's record stays, so she can never be accidentally re-added by an import, but nothing is sent to her again. If she changes her mind back, unblock her; `enable_subscriber()` alone is not enough, because blocking also unsubscribed her from every list. Deleting erases her as if she had never existed.
+## Scene 4: The password reset that cannot wait
 
-```python
-# Disable then re-enable a subscriber
-subscriber = listmonk.disable_subscriber(subscriber)
-subscriber = listmonk.enable_subscriber(subscriber)
-
-# Block (unsubscribe) them
-subscriber = listmonk.block_subscriber(subscriber)
-
-# Undo a block: re-enable them and resubscribe them to their lists
-# (or pass list_ids=[...] to choose the lists)
-subscriber = listmonk.unblock_subscriber(subscriber)
-
-# Fully delete them from your system
-listmonk.delete_subscriber(subscriber.email)
-```
-
-## Scene 5: The password reset that cannot wait
-
-Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a reset code, a receipt, an invite. You write a `tx` template in Listmonk once, then send it with the data that fills in the blanks. Listmonk templates are Go templates, so the merge data shows up in the template as `{{ .Tx.Data.reset_code }}`, not Jinja.
+Campaigns go to lists. Transactional email goes to one person, right now, because something just happened: a reset link, a receipt, an invite. You write a `tx` template in Listmonk once, then send it with the data that fills in the blanks. Listmonk templates are Go templates, so the data shows up in the template as `{{ .Tx.Data.reset_url }}`, not Jinja.
 
 ```python
-# Send an individual, transactional email (e.g. password reset)
-to_email = 'testuser@some.domain'
-from_email = 'app@your.domain'
-template_id = 3  # *TX* template ID from listmonk
-template_data = {'full_name': 'Test User', 'reset_code': 'abc123'}
-
-status: bool = listmonk.send_transactional_email(
-    to_email, template_id, from_email=from_email, template_data=template_data, content_type='html'
-)
-
-# Optional plaintext fallback for multipart HTML emails.
-status = listmonk.send_transactional_email(
-    to_email,
-    template_id,
-    from_email=from_email,
-    template_data=template_data,
-    content_type='html',
-    altbody='Plaintext order summary for mail clients that prefer text.',
-)
-
-# You can also add one or multiple attachments with transactional mails
-attachments = [pathlib.Path('/path/to/your/file1.pdf'), pathlib.Path('/path/to/your/file2.png')]
-
-status: bool = listmonk.send_transactional_email(
-    to_email,
-    template_id,
-    from_email=from_email,
-    template_data=template_data,
-    attachments=attachments,
-    content_type='html',
-    altbody='Plaintext fallback body',
+ok: bool = listmonk.send_transactional_email(
+    'jane@example.com',
+    template_id=3,  # the ID of a tx template in Listmonk
+    template_data={'name': 'Jane', 'reset_url': 'https://app.example.com/reset/abc123'},
 )
 ```
 
 Here is the twist. By default Listmonk will only send a transactional email to someone who is already a subscriber. That is fine for Jane, but what about the colleague she just invited, who has no account yet? Pass `subscriber_mode='external'` and Listmonk skips the lookup and sends to anyone. The price is that only `{{ .Subscriber.Email }}` is available inside the template, so anything else it needs has to ride along in `template_data`.
 
 ```python
-# By default the recipient must already be a subscriber. To email anyone at all
-# (password resets, invites, receipts) use subscriber_mode='external'; in that mode
-# only {{ .Subscriber.Email }} is available in the template, so pass everything
-# else via template_data and read it as {{ .Tx.Data.<key> }}.
 listmonk.send_transactional_email(
-    'stranger@some.domain',
-    template_id,
+    'sam@example.com',
+    template_id=4,  # an invitation tx template
     subscriber_mode='external',
-    template_data={'name': 'Sam', 'reset_code': 'abc123'},
+    template_data={'inviter': 'Jane', 'invite_url': 'https://app.example.com/invite/xyz789'},
 )
-
-# Several recipients in one call: pass a list of addresses instead of one string.
-listmonk.send_transactional_email(['one@some.domain', 'two@some.domain'], template_id, subscriber_mode='external')
 ```
 
-## Scene 6: The newsletter
+More, including attachments and a plain-text twin, in [Transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html).
 
-Now for the bulk send. A campaign is a message aimed at one or more lists, and it has a life cycle: it is born a draft, it can be scheduled, it runs, it can be paused, and it ends up finished or cancelled. The single most useful thing to know is that creating a campaign does not send it. That is a separate, deliberate step, and there is a test send in between so you can read it in your own inbox first.
-
-Attachments for campaigns are a two-step dance: upload the file to Listmonk's media library, then reference its ID. A default Listmonk install only accepts image extensions in the media library, which you can widen in its settings.
-
-```python
-# Access existing campaigns
-from listmonk.models import Campaign, CampaignStatuses
-from datetime import datetime, timedelta
-
-campaigns: list[Campaign] = listmonk.campaigns()
-campaign: Campaign | None = listmonk.campaign_by_id(15)
-
-# Filter on the server: query is a substring search over names and subjects (not an
-# exact match); statuses and tags narrow it further. include_body=False skips the bodies.
-drafts: list[Campaign] = listmonk.campaigns(
-    query='newsletter', statuses=[CampaignStatuses.draft], tags=['weekly'], include_body=False
-)
-exact = [c for c in drafts if c.name == 'Weekly newsletter']
-
-# Link straight to a campaign in the Listmonk admin UI (no network call)
-url: str = listmonk.campaign_admin_url(15)
-
-# Upload media and create a campaign with attachments. A default Listmonk install only
-# accepts image extensions here; widen Settings > Media > Upload extensions for others.
-media = listmonk.upload_media(pathlib.Path('/path/to/chart.png'))
-# Or upload from bytes: media = listmonk.upload_media(png_bytes, filename="chart.png")
-
-listmonk.create_campaign(
-    name='This is my Great Campaign!',
-    subject="You won't believe this!",
-    body='<p>Some Insane HTML!</p>',  # Optional
-    alt_body='Some Insane TXT!',  # Optional
-    send_at=datetime.now() + timedelta(hours=1),  # Optional; still a draft until scheduled (below)
-    template_id=5,  # Optional; defaults to None (server uses its default template)
-    list_ids={1, 2},  # Optional; defaults to {1}
-    tags=['good', 'better', 'best'],  # Optional
-    media_ids=[media.id],  # Optional, attach uploaded media
-)
-
-# Update A Campaign
-campaign_to_update: Campaign | None = listmonk.campaign_by_id(15)
-campaign_to_update.name = 'More Elegant Name'
-campaign_to_update.subject = 'Even More Clickbait!!'
-campaign_to_update.body = "<p>There's a lot more we need to say so we're updating this programmatically!"
-campaign_to_update.altbody = "There's a lot more we need to say so we're updating this programmatically!"
-campaign_to_update.lists = [{'id': 3}, {'id': 4}]  # target lists, by ID
-
-# Existing attachments are kept on update; pass media_ids=[...] to change them
-# (or media_ids=[] to remove them all).
-listmonk.update_campaign(campaign_to_update)
-
-# Preview Campaign
-preview = listmonk.campaign_preview_by_id(15)
-print(preview.preview)
-```
-
-The send itself goes through Listmonk's dedicated status endpoint, which is why `update_campaign()` cannot start a campaign no matter what you set `status` to. Test first (every test address must already be a subscriber, or the server refuses with a 400), then start.
-
-```python
-# Creating a campaign does not send it. Send a test copy to yourself first (each
-# address must already be a subscriber), then start it. update_campaign() cannot
-# change the status; these calls use Listmonk's dedicated status endpoint.
-listmonk.test_campaign(15, ['you@your.domain'])
-listmonk.start_campaign(15)  # draft -> running; the same as set_campaign_status(15, CampaignStatuses.running)
-# ...or, instead of starting it now, schedule it: it starts itself at its send_at time.
-# listmonk.set_campaign_status(15, CampaignStatuses.scheduled)
-listmonk.pause_campaign(15)  # running -> paused; resume with start_campaign()
-listmonk.cancel_campaign(15)  # stop for good
-
-# Delete a Campaign (by its numeric ID)
-listmonk.delete_campaign(15)
-```
-
-## Scene 7: Dressing it up
+## Scene 5: Dressing it up
 
 Templates are the frame around every message: the header, the footer, the brand colours. There are two kinds, `campaign` and `tx`. A campaign template has one hard rule: the body must contain `{{ template "content" . }}` exactly where the campaign body goes, or the client refuses to create it before a single byte reaches the server. A `tx` template has no such slot, because it is the whole message, filled in from the data you send with it.
 
 ```python
-# Access existing Templates
-from listmonk.models import Template
-
-templates: list[Template] = listmonk.templates()
-template: Template | None = listmonk.template_by_id(2)
-template: Template | None = listmonk.template_by_name('Welcome Email')  # exact, case-sensitive
-
-# Create a new Template for Campaigns
-new_template = listmonk.create_template(
-    name='NEW TEMPLATE',
-    body='<p>Some Insane HTML! {{ template "content" . }} </p>',
+newsletter_frame = listmonk.create_template(
+    name='Newsletter',
+    body='<header>Our app</header> {{ template "content" . }} <footer>Thanks for reading</footer>',
     type='campaign',
 )
 
-# Update A Template
-new_template.name = "Bob's Great Template"
-listmonk.update_template(new_template)
-
-# Mark a template as the default for its type
-listmonk.set_default_template(new_template.id)
-
-# Delete a Template
-listmonk.delete_template(3)
-
-# Preview Template
-preview = listmonk.template_preview_by_id(3)
-print(preview.preview)
-
-# Create a new template for Transactional Emails
-# (a tx template is the whole message, so it needs no {{ template "content" . }} placeholder)
-new_tx_template = listmonk.create_template(
-    name='NEW TX TEMPLATE',
-    subject='Your Transactional Email Subject',
-    body='<p>Hi {{ .Subscriber.FirstName }}! Your order {{ .Tx.Data.order_id }} has shipped.</p>',
+reset_email = listmonk.create_template(
+    name='Password reset',
+    subject='Reset your password',
+    body='<p>Hi {{ .Tx.Data.name }}, <a href="{{ .Tx.Data.reset_url }}">reset your password</a>.</p>',
     type='tx',
 )
 ```
 
-That is the whole tour. Jane has been welcomed, segmented, reset, newslettered, and deleted, and you have seen every corner of the library that matters. From here, [I want to…](i-want-to.qmd) maps everyday goals to the call that does each, the topic pages go deeper one area at a time, and [Errors and troubleshooting](error-handling.qmd) covers what happens when something goes wrong.
+More in [Templates](https://mkennedy.codes/docs/listmonk/user-guide/templates.html).
+
+## Scene 6: The newsletter
+
+Now for the bulk send. A campaign is a message aimed at one or more lists, and it has a lifecycle: it is born a draft, it can be scheduled, it runs, it can be paused, and it ends up finished or cancelled. The single most useful thing to know is that creating a campaign does not send it. That is a separate, deliberate step, and there is a test send in between so you can read it in your own inbox first.
+
+```python
+campaign = listmonk.create_campaign(
+    name='March newsletter',
+    subject='What is new in March',
+    body='<p>Three new features, and one we retired.</p>',
+    list_ids={newsletter.id},
+    template_id=newsletter_frame.id,
+)
+
+listmonk.test_campaign(campaign.id, ['you@example.com'])  # each address must already be a subscriber
+listmonk.start_campaign(campaign.id)  # draft -> running: now it sends
+```
+
+The send goes through Listmonk's dedicated status endpoint, which is why `update_campaign()` cannot start a campaign no matter what you set `status` to. More, including scheduling, attachments, and finding campaigns later, in [Campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html).
+
+## Scene 7: Jane changes her mind
+
+People pause, people leave, and occasionally people ask to be forgotten entirely. Those are different operations and it matters which one you reach for. Disabling pauses delivery and is reversible. Blocking is the proper unsubscribe: Jane's record stays, so she can never be accidentally re-added by an import, but nothing is sent to her again. If she comes back, unblock her; `enable_subscriber()` alone is not enough, because blocking also unsubscribed her from every list.
+
+```python
+jane = listmonk.disable_subscriber(jane)  # a pause
+jane = listmonk.enable_subscriber(jane)
+
+jane = listmonk.block_subscriber(jane)  # the real unsubscribe
+jane = listmonk.unblock_subscriber(jane)  # back, and on her lists again
+```
+
+And when she asks to be forgotten, deleting erases her as if she had never existed.
+
+```python
+listmonk.delete_subscriber('jane@example.com')
+```
+
+More in [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#pausing-unsubscribing-and-deleting).
+
+That is the whole tour. Jane has been welcomed, segmented, reset, newslettered, and deleted. From here, [I want to…](https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html) maps everyday goals to the call that does each, the topic pages go deeper one area at a time, and [Errors and troubleshooting](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html) covers what happens when something goes wrong.
 
 
 ### In your web app
@@ -4131,7 +4008,7 @@ def send_welcome(email: str, name: str) -> bool:
 
 A few choices in there are worth copying.
 
-**Credentials come from the environment.** Use the API user's token from [Getting started](getting-started.qmd#create-an-api-user), never your own admin password, and keep it out of source control.
+**Credentials come from the environment.** Use the API user's token from [Getting started](https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html#create-an-api-user), never your own admin password, and keep it out of source control.
 
 **A failed login is logged, not raised.** `login()` returns `False` when Listmonk is down or rejects the credentials. Raising there would stop your whole app from booting because the mail server is having a bad morning. Whether that is right depends on the app: if email is the product, fail fast instead. Either way, check the bool. Configuration mistakes still raise, and should: a missing environment variable is a `KeyError`, and an empty or scheme-less URL or an empty username or token is a `ValidationError`, so a broken deploy fails at startup rather than quietly sending nothing.
 
@@ -4272,9 +4149,9 @@ Ordinary Django views are synchronous, so call `mail.send_welcome(...)` or `list
 
 The client's state lives in module-level variables, one copy per process. Gunicorn, uvicorn, and the other servers start several worker processes, and each one imports your app and runs its own startup, so each logs in on its own. Nothing extra to do, as long as `connect()` runs at app creation rather than in some one-off script.
 
-With Gunicorn's `--preload`, the app is built once in the parent process and then forked, and the workers inherit the logged-in state. That is safe too: the client keeps no open connections to carry across a fork, since [every call is a fresh request](how-it-works.qmd#every-call-is-a-fresh-request).
+With Gunicorn's `--preload`, the app is built once in the parent process and then forked, and the workers inherit the logged-in state. That is safe too: the client keeps no open connections to carry across a fork, since [every call is a fresh request](https://mkennedy.codes/docs/listmonk/user-guide/how-it-works.html#every-call-is-a-fresh-request).
 
-Threads share that one copy. Configure before the server starts its threads and leave it alone afterwards; reading it from many threads at once is fine, changing it from several at once is not. See [How it works](how-it-works.qmd#one-module-one-instance).
+Threads share that one copy. Configure before the server starts its threads and leave it alone afterwards; reading it from many threads at once is fine, changing it from several at once is not. See [How it works](https://mkennedy.codes/docs/listmonk/user-guide/how-it-works.html#one-module-one-instance).
 
 ## A health check
 
@@ -4289,7 +4166,7 @@ Decide whether Listmonk being down should fail your app's readiness. If email is
 
 ## Testing the app
 
-Your app's tests should not send email. The fake server on [Testing your integration](testing.qmd) patches the four httpx2 functions the client uses, so it works for your views too. One catch: building the app runs `mail.connect()`, which reads the environment and calls `login()` against the fake. With no response registered for the health endpoint that login fails and switches the fixture's logged-in state back off. Skip `connect()` in tests, since the fixture has already put the client in its logged-in state:
+Your app's tests should not send email. The fake server on [Testing your integration](https://mkennedy.codes/docs/listmonk/user-guide/testing.html) patches the four httpx2 functions the client uses, so it works for your views too. One catch: building the app runs `mail.connect()`, which reads the environment and calls `login()` against the fake. With no response registered for the health endpoint that login fails and switches the fixture's logged-in state back off. Skip `connect()` in tests, since the fixture has already put the client in its logged-in state:
 
 ```python
 def test_signup_sends_welcome(fake_listmonk, monkeypatch):
@@ -4326,9 +4203,9 @@ sub = listmonk.create_subscriber(
 print(sub.id, sub.uuid)
 ```
 
-[`create_subscriber()`](../reference/create_subscriber.qmd) lowercases and strips the email, strips the name, and always creates the person with a global status of `enabled`. The `list_ids` set is optional. `pre_confirm=True` tells Listmonk that your app already obtained consent, so it marks the subscriptions confirmed and sends no double opt-in email; leave it off for a double opt-in list and Listmonk will ask the person to confirm. `attribs` is any JSON-serialisable dict and is stored as-is.
+[`create_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/create_subscriber.html) lowercases and strips the email, strips the name, and always creates the person with a global status of `enabled`. The `list_ids` set is optional. `pre_confirm=True` tells Listmonk that your app already obtained consent, so it marks the subscriptions confirmed and sends no double opt-in email; leave it off for a double opt-in list and Listmonk will ask the person to confirm. `attribs` is any JSON-serialisable dict and is stored as-is.
 
-If the email already exists, Listmonk answers 409 and the client raises `httpx2.HTTPStatusError`. Look the person up first when that is a possibility; the [signup recipe](../recipes/signup-form.qmd) does exactly that.
+If the email already exists, Listmonk answers 409 and the client raises `httpx2.HTTPStatusError`. Look the person up first when that is a possibility; the [signup recipe](https://mkennedy.codes/docs/listmonk/recipes/signup-form.html) does exactly that.
 
 ## Finding one
 
@@ -4338,9 +4215,9 @@ by_id = listmonk.subscriber_by_id(201)
 by_uuid = listmonk.subscriber_by_uuid('c37786af-e6ab-4260-9b49-740a8cd6a7ed')
 ```
 
-All three return a [`Subscriber`](../reference/models.Subscriber.qmd) or `None`. They never raise just because nobody matched.
+All three return a [`Subscriber`](https://mkennedy.codes/docs/listmonk/reference/models.Subscriber.html) or `None`. They never raise just because nobody matched.
 
-Two of them have a permission requirement worth knowing about. [`subscriber_by_email()`](../reference/subscriber_by_email.qmd) and [`subscriber_by_uuid()`](../reference/subscriber_by_uuid.qmd) send a server-side SQL filter, so the API user's role needs `subscribers:sql_query` or the server answers 403. [`subscriber_by_id()`](../reference/subscriber_by_id.qmd) uses Listmonk's direct per-subscriber endpoint and needs only ordinary read permission. The value you pass to the email and UUID lookups is sent as a quoted SQL literal with embedded quotes escaped, so user-supplied input cannot widen the match.
+Two of them have a permission requirement worth knowing about. [`subscriber_by_email()`](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_email.html) and [`subscriber_by_uuid()`](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_uuid.html) send a server-side SQL filter, so the API user's role needs `subscribers:sql_query` or the server answers 403. So does [`delete_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/delete_subscriber.html) when given an email, since it looks the subscriber up first; `overriding_subscriber_id=` skips the lookup. [`subscriber_by_id()`](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_id.html) uses Listmonk's direct per-subscriber endpoint and needs only ordinary read permission. The value you pass to the email and UUID lookups is sent as a quoted SQL literal with embedded quotes escaped, so user-supplied input cannot widen the match.
 
 ## Finding many
 
@@ -4350,7 +4227,7 @@ in_portland = listmonk.subscribers(query_text="subscribers.attribs->>'city' = 'P
 both = listmonk.subscribers(query_text="subscribers.status = 'enabled'", list_id=7)
 ```
 
-[`subscribers()`](../reference/subscribers.qmd) fetches every match, 500 per page, and joins the pages, ordered by `updated_at` descending. With no arguments it returns the whole instance, so give it a long `timeout_config` on a big one. The `query_text` is Listmonk's SQL-like filter over the `subscribers` table; custom attributes live in a JSONB column and are reached with `->>`. The [Listmonk querying docs](https://listmonk.app/docs/querying-and-segmentation/) cover the syntax. Filtering by `list_id` alone needs no special permission; passing `query_text` needs `subscribers:sql_query`.
+[`subscribers()`](https://mkennedy.codes/docs/listmonk/reference/subscribers.html) fetches every match, 500 per page, and joins the pages, ordered by `updated_at` descending. With no arguments it returns the whole instance, so give it a long `timeout_config` on a big one. The `query_text` is Listmonk's SQL-like filter over the `subscribers` table; custom attributes live in a JSONB column and are reached with `->>`. The [Listmonk querying docs](https://listmonk.app/docs/querying-and-segmentation/) cover the syntax. Filtering by `list_id` alone needs no special permission; passing `query_text` needs `subscribers:sql_query`.
 
 Values you interpolate into `query_text` yourself are your responsibility. Quote them as SQL literals and never splice raw user input into the filter.
 
@@ -4365,9 +4242,22 @@ sub.attribs['plan'] = 'enterprise'
 sub = listmonk.update_subscriber(sub, add_to_lists={4}, remove_from_lists={7})
 ```
 
-[`update_subscriber()`](../reference/update_subscriber.qmd) works out list membership as "the lists she is on now, minus `remove_from_lists`, plus `add_to_lists`", and marks those subscriptions confirmed. Her global status is kept as it is unless you pass `status=`, so changing a blocklisted person's name does not put them back on your lists. The return value is the subscriber re-fetched from the server, or `None` in the unlikely case that the re-fetch finds nothing.
+[`update_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/update_subscriber.html) works out list membership as "the lists she is on now, minus `remove_from_lists`, plus `add_to_lists`", and confirms any of those subscriptions that are `unconfirmed`. A list she had unsubscribed from stays unsubscribed, even if you pass it in `add_to_lists`. Her global status is kept as it is unless you pass `status=`, so changing a blocklisted person's name does not put them back on your lists. The return value is the subscriber re-fetched from the server, or `None` in the unlikely case that the re-fetch finds nothing.
 
 Because the whole record is sent, two callers updating the same subscriber at the same time will overwrite each other. Fetch, change, and update in one short sequence.
+
+Email addresses are unique in Listmonk, which matters when a user changes theirs in your app. If the new address already belongs to another subscriber (they signed up for the newsletter separately, say), Listmonk refuses the update and `update_subscriber()` raises `httpx2.HTTPStatusError`. Current Listmonk versions answer that with a 500 carrying the database's duplicate-key message rather than a tidy 409, so check before you change:
+
+```python
+existing = listmonk.subscriber_by_email(new_email)
+if existing is None:
+    sub.email = new_email
+    sub = listmonk.update_subscriber(sub)
+else:
+    ...  # two records for one person: decide which to keep, then delete_subscriber() the other
+```
+
+The same goes for [`create_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/create_subscriber.html) with an address Listmonk already has: it raises `httpx2.HTTPStatusError` (a 409, "E-mail already exists."), which is why the [signup recipe](https://mkennedy.codes/docs/listmonk/recipes/signup-form.html) looks the person up first.
 
 ## Pausing, unsubscribing, and deleting
 
@@ -4384,15 +4274,15 @@ listmonk.delete_subscriber('jane@example.com')  # gone, by email
 listmonk.delete_subscriber(overriding_subscriber_id=201)  # gone, by ID, no lookup first
 ```
 
-[`disable_subscriber()`](../reference/disable_subscriber.qmd) and [`enable_subscriber()`](../reference/enable_subscriber.qmd) toggle delivery without touching anything else. [`block_subscriber()`](../reference/block_subscriber.qmd) is the proper unsubscribe: the record stays, so a later import cannot accidentally resurrect the person, but nothing is sent to them again. Listmonk also marks every one of their list subscriptions `unsubscribed`, so `enable_subscriber()` alone does not undo a block: the subscriber comes back enabled but on no list that sends to them. [`unblock_subscriber()`](../reference/unblock_subscriber.qmd) enables them and confirms their lists again (their current lists by default, or the `list_ids` you pass). [`delete_subscriber()`](../reference/delete_subscriber.qmd) removes the record entirely and returns `False` if the email matched nobody.
+[`disable_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/disable_subscriber.html) and [`enable_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/enable_subscriber.html) toggle delivery without touching anything else. [`block_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/block_subscriber.html) is the proper unsubscribe: the record stays, so a later import cannot accidentally resurrect the person, but nothing is sent to them again. Listmonk also marks every one of their list subscriptions `unsubscribed`, so `enable_subscriber()` alone does not undo a block: the subscriber comes back enabled but on no list that sends to them. [`unblock_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/unblock_subscriber.html) enables them and confirms their lists again (their current lists by default, or the `list_ids` you pass). [`delete_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/delete_subscriber.html) removes the record entirely and returns `False` if the email matched nobody.
 
 If you only want to take someone off one list while leaving the others alone, that is not a status change at all; use `update_subscriber(sub, remove_from_lists={list_id})`.
 
-Every `update_subscriber()` call, and so every wrapper above, confirms the subscriber's `unconfirmed` subscriptions, because it is sent with Listmonk's `preconfirm_subscriptions` flag. An update that only changes a name or an attribute will therefore confirm a pending double opt-in. It does not touch `unsubscribed` subscriptions; to put someone back on a list they left, use `add_subscribers_to_lists([sub.id], {list_id}, status='confirmed')`. The [unsubscribe recipe](../recipes/unsubscribe-link.qmd) shows both paths side by side.
+Every `update_subscriber()` call, and so every wrapper above, confirms the subscriber's `unconfirmed` subscriptions, because it is sent with Listmonk's `preconfirm_subscriptions` flag. An update that only changes a name or an attribute will therefore confirm a pending double opt-in. It does not touch `unsubscribed` subscriptions; to put someone back on a list they left, use `add_subscribers_to_lists([sub.id], {list_id}, status='confirmed')`. For someone who blocked everything or is coming back through a signup form, [`unblock_subscriber(sub, list_ids=...)`](https://mkennedy.codes/docs/listmonk/reference/unblock_subscriber.html) enables them and confirms those lists in one call, as the [signup recipe](https://mkennedy.codes/docs/listmonk/recipes/signup-form.html) shows.
 
 ## Reading the model
 
-A [`Subscriber`](../reference/models.Subscriber.qmd) carries `id`, `uuid`, `email`, `name`, `status`, `attribs`, `created_at`, `updated_at`, and `lists`. The `lists` field is a list of dicts straight from the server, each with the list `id`, `name`, and the `subscription_status` (`confirmed`, `unconfirmed`, or `unsubscribed`) for that membership. Calling `model_dump()` on a subscriber reduces `lists` to plain IDs and formats the timestamps the way the API expects, which is what `update_subscriber()` relies on.
+A [`Subscriber`](https://mkennedy.codes/docs/listmonk/reference/models.Subscriber.html) carries `id`, `uuid`, `email`, `name`, `status`, `attribs`, `created_at`, `updated_at`, and `lists`. The `lists` field is a list of dicts straight from the server, each with the list `id`, `name`, and the `subscription_status` (`confirmed`, `unconfirmed`, or `unsubscribed`) for that membership. Calling `model_dump()` on a subscriber reduces `lists` to plain IDs and formats the timestamps the way the API expects.
 
 
 ### Lists and segmentation
@@ -4408,7 +4298,7 @@ for lst in listmonk.lists():
 newsletter = listmonk.list_by_id(7)
 ```
 
-[`lists()`](../reference/lists.qmd) returns every list on the instance in one request. [`list_by_id()`](../reference/list_by_id.qmd) returns a [`MailingList`](../reference/models.MailingList.qmd) and, unlike the subscriber lookups, raises rather than returning `None` when the ID is unknown: `listmonk.errors.ValidationError`, or `httpx2.HTTPStatusError` if the server answers with an error status. Each model carries the list's `uuid`, which you will need for opt-in confirmation below, and a `subscriber_statuses` breakdown with the count still awaiting confirmation.
+[`lists()`](https://mkennedy.codes/docs/listmonk/reference/lists.html) returns every list on the instance in one request. [`list_by_id()`](https://mkennedy.codes/docs/listmonk/reference/list_by_id.html) returns a [`MailingList`](https://mkennedy.codes/docs/listmonk/reference/models.MailingList.html) and, unlike the subscriber lookups, raises rather than returning `None` when the ID is unknown: `listmonk.errors.ValidationError`, or `httpx2.HTTPStatusError` if the server answers with an error status. Each model carries the list's `uuid`, which you will need for opt-in confirmation below, and a `subscriber_statuses` breakdown with the count still awaiting confirmation.
 
 ## Creating and changing lists
 
@@ -4421,32 +4311,36 @@ listmonk.update_list(beta.id, status='archived')
 listmonk.delete_list(beta.id)
 ```
 
-[`create_list()`](../reference/create_list.qmd) needs a name; `list_type` is `public` or `private` (public lists appear on Listmonk's public subscription form) and `optin` is `single` or `double`. Both are validated before the request goes out. [`update_list()`](../reference/update_list.qmd) sends only the fields you pass, so an update that mentions just `description` leaves everything else alone; `status` can move a list between `active` and `archived`. [`delete_list()`](../reference/delete_list.qmd) checks that the list exists first, with `list_by_id()`, and raises the same way if it does not.
+[`create_list()`](https://mkennedy.codes/docs/listmonk/reference/create_list.html) needs a name; `list_type` is `public` or `private` (public lists appear on Listmonk's public subscription form) and `optin` is `single` or `double`. Both are validated before the request goes out. [`update_list()`](https://mkennedy.codes/docs/listmonk/reference/update_list.html) sends only the fields you pass, so an update that mentions just `description` leaves everything else alone; `status` can move a list between `active` and `archived`. [`delete_list()`](https://mkennedy.codes/docs/listmonk/reference/delete_list.html) checks that the list exists first, with `list_by_id()`, and raises the same way if it does not.
 
 ## Membership
 
 There are three ways to put people on lists, suited to three different moments.
 
-At signup, pass `list_ids` to [`create_subscriber()`](../reference/create_subscriber.qmd).
+At signup, pass `list_ids` to [`create_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/create_subscriber.html).
 
-For one person later on, use [`update_subscriber()`](../reference/update_subscriber.qmd) with `add_to_lists` and `remove_from_lists`. The result is the person's current lists, minus the removals, plus the additions.
+For one person later on, use [`update_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/update_subscriber.html) with `add_to_lists` and `remove_from_lists`. The result is the person's current lists, minus the removals, plus the additions, though a list they had unsubscribed from stays unsubscribed (see below).
 
-For many people at once, use [`add_subscribers_to_lists()`](../reference/add_subscribers_to_lists.qmd):
+For many people at once, use [`add_subscribers_to_lists()`](https://mkennedy.codes/docs/listmonk/reference/add_subscribers_to_lists.html):
 
 ```python
 ok = listmonk.add_subscribers_to_lists([201, 202, 203], [7, 9])
 ok = listmonk.add_subscribers_to_lists([201], [7], status='unconfirmed')
 ```
 
-It de-duplicates both ID sets, marks the new subscriptions `confirmed` unless you say `unconfirmed`, and returns `False` rather than raising when either set is empty or the server answers with an error. It takes subscriber IDs, not emails, so look people up first; the [sync recipe](../recipes/sync-user-table.qmd) does that in bulk.
+It de-duplicates both ID sets, sets every subscription it touches to `confirmed` unless you say `unconfirmed`, and returns `False` rather than raising when either set is empty or the server answers with an error. It takes subscriber IDs, not emails, so look people up first; the [sync recipe](https://mkennedy.codes/docs/listmonk/recipes/sync-user-table.html) does that in bulk. "Every subscription it touches" includes people already on the list, and people who unsubscribed from it: they come back `confirmed`. That makes it the way to put someone back on a list they left, and a mistake in any bulk job that might include people who chose to leave, so filter those out first, as the sync recipe does.
 
 ## Single and double opt-in
 
-A single opt-in list accepts a subscription as confirmed the moment it is made. A double opt-in list adds the person as `unconfirmed` and emails them a confirmation link; they receive campaigns only after clicking it.
+Every list is one or the other, set with `optin='single'` or `'double'` on [`create_list()`](https://mkennedy.codes/docs/listmonk/reference/create_list.html). Either way, a new subscription starts as `unconfirmed` unless you pre-confirm it. What that means depends on the list.
 
-When your own app has already collected consent (a checkbox on your signup form, say) you can skip the email by passing `pre_confirm=True` to `create_subscriber()`, and `update_subscriber()` always confirms the memberships it sets. When you want Listmonk to run the confirmation flow, leave `pre_confirm` off.
+On a single opt-in list, `unconfirmed` is enough: the person receives campaigns sent to the list straight away.
 
-If you run your own confirmation page and want to confirm a double opt-in from code, use [`confirm_optin()`](../reference/confirm_optin.qmd) with the subscriber's and the list's UUIDs:
+On a double opt-in list, campaigns go only to `confirmed` subscribers, so here is what the person sees. Listmonk emails them a confirmation message right after they are added (its "opt-in" system template, as long as "Send opt-in confirmation" is on in Listmonk's settings). The message has a link to Listmonk's opt-in page, which confirms the subscription, after a "Confirm subscription" button if Listmonk is set to ask. Their subscription to the list becomes `confirmed`, and the next campaign reaches them. Until they click, it stays `unconfirmed` and they get nothing from that list.
+
+When your own app has already collected consent (a checkbox on your signup form, say) you can skip the email by passing `pre_confirm=True` to `create_subscriber()`, and `update_subscriber()` confirms the subscriber's `unconfirmed` memberships (but never brings back an `unsubscribed` one). When you want Listmonk to run the confirmation flow, leave `pre_confirm` off.
+
+If you run your own confirmation page and want to confirm a double opt-in from code, use [`confirm_optin()`](https://mkennedy.codes/docs/listmonk/reference/confirm_optin.html) with the subscriber's and the list's UUIDs:
 
 ```python
 sub = listmonk.subscriber_by_email('jane@example.com')
@@ -4458,7 +4352,7 @@ This submits Listmonk's public opt-in form rather than calling a JSON endpoint, 
 
 ## Choosing a list to segment on
 
-Lists are the right tool when membership is a decision someone made or a stage they are in: subscribed to the newsletter, enrolled in a course, invited to the beta. For slicing by a property of the person (city, plan, signup date) you do not need a list at all; store the property in `attribs` and filter with `subscribers(query_text=...)`, as shown in [Subscribers](subscribers.qmd#finding-many). Campaigns can target a list, and Listmonk's own UI can save a query as a segment, so both approaches end up usable from the campaign side.
+Lists are the right tool when membership is a decision someone made or a stage they are in: subscribed to the newsletter, enrolled in a course, invited to the beta. For slicing by a property of the person (city, plan, signup date) you do not need a list at all; store the property in `attribs` and filter with `subscribers(query_text=...)`, as shown in [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html#finding-many). Campaigns can target a list, and Listmonk's own UI can save a query as a segment, so both approaches end up usable from the campaign side.
 
 
 ### Transactional email
@@ -4476,7 +4370,7 @@ ok = listmonk.send_transactional_email(
 )
 ```
 
-[`send_transactional_email()`](../reference/send_transactional_email.qmd) needs a recipient and a template ID. The template must be a `tx` template, not a campaign template; Listmonk keeps the two kinds apart and the ID of a campaign template will not work here. `template_data` is any JSON-serialisable dict. `content_type` is `html`, `markdown`, or `plain` and defaults to `markdown`. `from_email` is optional and falls back to the sender configured on the server.
+[`send_transactional_email()`](https://mkennedy.codes/docs/listmonk/reference/send_transactional_email.html) needs a recipient and a template ID. The template must be a `tx` template, not a campaign template; Listmonk keeps the two kinds apart and the ID of a campaign template will not work here. `template_data` is any JSON-serialisable dict. `content_type` is `html`, `markdown`, or `plain` and defaults to `markdown`. `from_email` is optional and falls back to the sender configured on the server.
 
 The return value is `True` when Listmonk accepted the message. Delivery after that point (SMTP errors, bounces) shows up in the Logs section of the Listmonk admin rather than coming back to you.
 
@@ -4489,7 +4383,7 @@ Listmonk renders templates with Go's template engine, not Jinja. Inside a `tx` t
 <p>Your reset code is <strong>{{ .Tx.Data.reset_code }}</strong>.</p>
 ```
 
-A `tx` template can carry its own subject line, set when you create it; see [Templates](templates.qmd#campaign-templates-and-transactional-templates).
+A `tx` template can carry its own subject line, set when you create it; see [Templates](https://mkennedy.codes/docs/listmonk/user-guide/templates.html#campaign-templates-and-transactional-templates).
 
 ## Plain-text twin, attachments, headers
 
@@ -4526,7 +4420,7 @@ listmonk.send_transactional_email(
 listmonk.send_transactional_email('maybe@example.com', template_id=3, subscriber_mode='fallback')
 ```
 
-The catch with both modes: only `{{ .Subscriber.Email }}` is populated in the template, because there may be no subscriber record to read from. Anything else the template needs, including the person's name, has to travel in `template_data` and be read as `{{ .Tx.Data.<key> }}`. Templates meant for external sends should be written that way from the start.
+The catch: in `external` mode only `{{ .Subscriber.Email }}` is populated in the template, because there is no subscriber record to read from. In `fallback` mode a recipient who is a subscriber gets the full record, but one who is not gets only the email, and you cannot tell in advance which. Anything else the template needs, including the person's name, has to travel in `template_data` and be read as `{{ .Tx.Data.<key> }}`. Templates meant for external sends should be written that way from the start.
 
 Leave `subscriber_mode` out and the field is omitted from the request entirely, so the server keeps its default behaviour. That also means the call works against older Listmonk versions that predate the option.
 
@@ -4546,16 +4440,16 @@ A single string is sent as Listmonk's `subscriber_email` field and a list as `su
 
 ## Choosing between transactional and campaign
 
-Reach for transactional email when the trigger is an event in your app and the audience is one person, or a short list of specific people. Reach for a [campaign](campaigns.qmd) when the audience is a list and the content is the same for everyone. Transactional messages do not appear in campaign statistics and are not subject to a campaign's lifecycle; they are sent as soon as Listmonk accepts them.
+Reach for transactional email when the trigger is an event in your app and the audience is one person, or a short list of specific people. Reach for a [campaign](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html) when the audience is a list and the content is the same for everyone. Transactional messages do not appear in campaign statistics and are not subject to a campaign's lifecycle; they are sent as soon as Listmonk accepts them.
 
 
 ### Campaigns
 
-A campaign is one message aimed at one or more lists: the newsletter, the launch announcement, the "we changed our pricing" email. Unlike a transactional send it has a life cycle, and the most important thing to know is that creating a campaign does not send it. Sending is a separate, deliberate step, with a test send in between so you can read the result in your own inbox first.
+A campaign is one message aimed at one or more lists: the newsletter, the launch announcement, the "we changed our pricing" email. Unlike a transactional send it has a lifecycle, and the most important thing to know is that creating a campaign does not send it. Sending is a separate, deliberate step, with a test send in between so you can read the result in your own inbox first.
 
-## The life cycle
+## The lifecycle
 
-A campaign is born a `draft`. From there it can become `scheduled` (it will start itself at `send_at`) or `running` (it is sending now). A running campaign can be `paused` and resumed, or `cancelled` for good. When every message has gone out it is `finished`. Those six values are the [`CampaignStatuses`](../reference/models.CampaignStatuses.qmd) enum, and Listmonk only permits certain moves between them: draft to scheduled or running, scheduled back to draft, running to paused or cancelled, paused to running. Ask for anything else and the server answers 400.
+A campaign is born a `draft`. From there it can become `scheduled` (it will start itself at `send_at`) or `running` (it is sending now). A running campaign can be `paused` and resumed, or `cancelled` for good. When every message has gone out it is `finished`. Those six values are the [`CampaignStatuses`](https://mkennedy.codes/docs/listmonk/reference/models.CampaignStatuses.html) enum, and Listmonk only permits certain moves between them: draft to scheduled or running, scheduled back to draft, running to paused or cancelled, paused to running. Ask for anything else and the server answers 400.
 
 ## Creating one
 
@@ -4575,7 +4469,7 @@ campaign = listmonk.create_campaign(
 print(campaign.id, campaign.status)  # 42 draft
 ```
 
-[`create_campaign()`](../reference/create_campaign.qmd) requires a name and a subject; everything else has a default. `list_ids` defaults to `{1}`, Listmonk's default list, so set it. `content_type` is `richtext`, `html`, `markdown`, or `plain`. `template_id` left as `None` means the server's default campaign template. `from_email` falls back to the instance setting and is sent exactly as you write it, so `Newsletter <news@example.com>` keeps its display name. Custom `headers` are a list of single-entry dicts.
+[`create_campaign()`](https://mkennedy.codes/docs/listmonk/reference/create_campaign.html) requires a name and a subject; everything else has a default. `list_ids` defaults to `{1}`, Listmonk's default list, so set it. `content_type` is `richtext`, `html`, `markdown`, or `plain`. `template_id` left as `None` means the server's default campaign template. `from_email` falls back to the instance setting and is sent exactly as you write it, so `Newsletter <news@example.com>` keeps its display name. Custom `headers` are a list of single-entry dicts.
 
 `send_at` takes a `datetime`; a naive one is treated as local time when it is serialised. Note that setting `send_at` does not by itself schedule the campaign. It is still a draft until you move it to `scheduled` (see below), at which point Listmonk starts it at that time.
 
@@ -4592,7 +4486,7 @@ media = listmonk.upload_media(Path('/reports/june-chart.png'))
 campaign = listmonk.create_campaign('June', 'Our June numbers', media_ids=[media.id])
 ```
 
-[`upload_media()`](../reference/upload_media.qmd) returns a [`Media`](../reference/models.Media.qmd) model whose `id` goes into `media_ids`. A default Listmonk install only accepts image extensions in the media library; widen Settings, Media, Upload extensions on the server for PDFs and the like. The client does not wrap the endpoints for listing or deleting media, so clean up through the admin UI.
+[`upload_media()`](https://mkennedy.codes/docs/listmonk/reference/upload_media.html) returns a [`Media`](https://mkennedy.codes/docs/listmonk/reference/models.Media.html) model whose `id` goes into `media_ids`. A default Listmonk install only accepts image extensions in the media library; widen Settings, Media, Upload extensions on the server for PDFs and the like. The client does not wrap the endpoints for listing or deleting media, so clean up through the admin UI.
 
 ## Changing a draft
 
@@ -4603,7 +4497,7 @@ campaign.lists = [{'id': 1}, {'id': 2}, {'id': 5}]  # target lists, by ID
 campaign = listmonk.update_campaign(campaign)
 ```
 
-[`update_campaign()`](../reference/update_campaign.qmd) sends the whole campaign back and returns the server's fresh copy. Three things to know:
+[`update_campaign()`](https://mkennedy.codes/docs/listmonk/reference/update_campaign.html) sends the whole campaign back and returns the server's fresh copy. Three things to know:
 
 - Attachments are replaced as a set on every update. With `media_ids` left as `None` the client re-sends the campaign's current attachments so nothing is lost; `media_ids=[]` clears them; a new list swaps them.
 - A `send_at` that is already in the past is dropped (sent as `null`) so a stale schedule does not fail the update, and Listmonk then moves a `scheduled` campaign back to `draft`.
@@ -4615,7 +4509,7 @@ campaign = listmonk.update_campaign(campaign)
 html = listmonk.campaign_preview_by_id(42).preview
 ```
 
-[`campaign_preview_by_id()`](../reference/campaign_preview_by_id.qmd) returns the campaign rendered through its template as an HTML string, the same thing the admin's preview pane shows. Handy for a last look, or for dropping into a test that checks the merge fields came out right.
+[`campaign_preview_by_id()`](https://mkennedy.codes/docs/listmonk/reference/campaign_preview_by_id.html) returns the campaign rendered through its template as an HTML string, the same thing the admin's preview pane shows. Handy for a last look, or for dropping into a test that checks the merge fields came out right.
 
 ## Test before you send
 
@@ -4623,7 +4517,7 @@ html = listmonk.campaign_preview_by_id(42).preview
 listmonk.test_campaign(42, ['you@example.com', 'editor@example.com'])  # True
 ```
 
-[`test_campaign()`](../reference/test_campaign.qmd) sends the campaign to the addresses you name and leaves the campaign untouched: still a draft, statistics unchanged. The test copy carries the subject, body, alternate body, custom headers, template, and From address as saved on the server, so what you read is what the list will get.
+[`test_campaign()`](https://mkennedy.codes/docs/listmonk/reference/test_campaign.html) sends the campaign to the addresses you name and leaves the campaign untouched: still a draft, statistics unchanged. The test copy carries the subject, body, alternate body, custom headers, template, and From address as saved on the server, so what you read is what the list will get.
 
 Every test address must already exist as a subscriber. Listmonk does not create them, and when none of the addresses are known it rejects the request with HTTP 400 ("No known subscribers to test."), which the client raises as `httpx2.HTTPStatusError`. Keep yourself on a private "staff" list and this is never a problem.
 
@@ -4640,11 +4534,11 @@ listmonk.cancel_campaign(42)  # stop for good
 listmonk.set_campaign_status(42, CampaignStatuses.scheduled)  # draft -> scheduled, fires at send_at
 ```
 
-[`start_campaign()`](../reference/start_campaign.qmd), [`pause_campaign()`](../reference/pause_campaign.qmd), and [`cancel_campaign()`](../reference/cancel_campaign.qmd) are thin wrappers over [`set_campaign_status()`](../reference/set_campaign_status.qmd), which talks to Listmonk's dedicated status endpoint. Reach for `set_campaign_status()` directly for the other members of the enum, and always pass the enum rather than a bare string: an unrecognised status reaches Postgres and comes back as an opaque HTTP 500. All four return the updated [`Campaign`](../reference/models.Campaign.qmd), or `None` if no campaign has that ID, and raise `httpx2.HTTPStatusError` for a transition the server refuses.
+[`start_campaign()`](https://mkennedy.codes/docs/listmonk/reference/start_campaign.html), [`pause_campaign()`](https://mkennedy.codes/docs/listmonk/reference/pause_campaign.html), and [`cancel_campaign()`](https://mkennedy.codes/docs/listmonk/reference/cancel_campaign.html) are thin wrappers over [`set_campaign_status()`](https://mkennedy.codes/docs/listmonk/reference/set_campaign_status.html), which talks to Listmonk's dedicated status endpoint. Reach for `set_campaign_status()` directly for the other members of the enum, and pass the enum rather than a bare string: a string that is not one of its values raises `ValueError` before any request is sent. All four return the updated [`Campaign`](https://mkennedy.codes/docs/listmonk/reference/models.Campaign.html), or `None` if no campaign has that ID, and raise `httpx2.HTTPStatusError` for a transition the server refuses.
 
 ## Reading progress
 
-The [`Campaign`](../reference/models.Campaign.qmd) model carries `status`, `to_send`, `sent`, `views`, `clicks`, and `started_at`, so a dashboard can poll [`campaign_by_id()`](../reference/campaign_by_id.qmd) while a send runs. Deeper analytics (opens over time, link-level clicks) are not wrapped by this client; use the admin or the Listmonk API directly for those.
+The [`Campaign`](https://mkennedy.codes/docs/listmonk/reference/models.Campaign.html) model carries `status`, `to_send`, `sent`, `views`, `clicks`, and `started_at`, so a dashboard can poll [`campaign_by_id()`](https://mkennedy.codes/docs/listmonk/reference/campaign_by_id.html) while a send runs. Deeper analytics (opens over time, link-level clicks) are not wrapped by this client; use the admin or the Listmonk API directly for those.
 
 ## Finding campaigns
 
@@ -4659,7 +4553,7 @@ found = listmonk.campaigns(query='June Newsletter', include_body=False)
 june = [c for c in found if c.name == 'June Newsletter']
 ```
 
-[`campaigns()`](../reference/campaigns.qmd) returns every campaign in one request, bodies included. On an instance with hundreds of newsletters that is a big download, so narrow it on the server: `statuses` and `tags` each take a collection (a campaign matching any value is kept), and `include_body=False` leaves the bodies out. Different filters combine with AND.
+[`campaigns()`](https://mkennedy.codes/docs/listmonk/reference/campaigns.html) returns every campaign in one request, bodies included. On an instance with hundreds of newsletters that is a big download, so narrow it on the server: `statuses` and `tags` each take a collection (a campaign matching any value is kept), and `include_body=False` leaves the bodies out. Different filters combine with AND.
 
 `query` is a search, not a lookup. Listmonk matches it full-text and as a substring against both the name and the subject, so `'pb509'` also returns `'pb5090'` and anything whose subject mentions it. For an exact name, filter the results yourself as above. Campaign names are not unique, which is why there is no `campaign_by_name()`: expect zero, one, or several.
 
@@ -4671,7 +4565,7 @@ A campaign fetched with `include_body=False` has an empty `body` and `altbody`. 
 url = listmonk.campaign_admin_url(42)  # 'https://listmonk.your.domain/admin/campaigns/42'
 ```
 
-[`campaign_admin_url()`](../reference/campaign_admin_url.qmd) builds the link to the campaign's page in the Listmonk admin, handy for a "review this draft" message. It makes no network call and needs only `set_url_base()`, not a login.
+[`campaign_admin_url()`](https://mkennedy.codes/docs/listmonk/reference/campaign_admin_url.html) builds the link to the campaign's page in the Listmonk admin, handy for a "review this draft" message. It makes no network call and needs only `set_url_base()`, not a login.
 
 ## Deleting
 
@@ -4679,7 +4573,7 @@ url = listmonk.campaign_admin_url(42)  # 'https://listmonk.your.domain/admin/cam
 listmonk.delete_campaign(42)  # True, or False if there was no such campaign
 ```
 
-[`delete_campaign()`](../reference/delete_campaign.qmd) looks the campaign up first and returns `False` without issuing a delete when it does not exist.
+[`delete_campaign()`](https://mkennedy.codes/docs/listmonk/reference/delete_campaign.html) looks the campaign up first and returns `False` without issuing a delete when it does not exist.
 
 
 ### Templates
@@ -4688,7 +4582,7 @@ A template is the frame around every message: the header, the footer, the logo, 
 
 ## The one rule
 
-A campaign template's body must contain the placeholder `{{ template "content" . }}` exactly where the message goes. Listmonk renders the campaign body into that spot. [`create_template()`](../reference/create_template.qmd) checks for it, allowing any spacing inside the braces as the server does, and raises `ValueError` before sending anything if it is missing. A template created without a `type` is checked as a campaign template. Transactional (`tx`) templates have no such slot: the template is the whole message, filled in from the data sent with it, so the check does not apply to them. Nor does it apply to `campaign_visual` templates, the ones Listmonk's visual editor makes.
+A campaign template's body must contain the placeholder `{{ template "content" . }}` exactly where the message goes. Listmonk renders the campaign body into that spot. [`create_template()`](https://mkennedy.codes/docs/listmonk/reference/create_template.html) checks for it, allowing any spacing inside the braces as the server does, and raises `ValueError` before sending anything if it is missing. A template created without a `type` is checked as a campaign template. Transactional (`tx`) templates have no such slot: the template is the whole message, filled in from the data sent with it, so the check does not apply to them. Nor does it apply to `campaign_visual` templates, the ones Listmonk's visual editor makes.
 
 ```python
 body = """
@@ -4716,7 +4610,21 @@ reset = listmonk.create_template(
 )
 ```
 
-The `tx` template's ID is what you pass to [`send_transactional_email()`](../reference/send_transactional_email.qmd); a campaign template's ID is what you pass to [`create_campaign()`](../reference/create_campaign.qmd). They are not interchangeable.
+The `tx` template's ID is what you pass to [`send_transactional_email()`](https://mkennedy.codes/docs/listmonk/reference/send_transactional_email.html); a campaign template's ID is what you pass to [`create_campaign()`](https://mkennedy.codes/docs/listmonk/reference/create_campaign.html). They are not interchangeable.
+
+## The unsubscribe link
+
+Every campaign needs a way out, and Listmonk has one built in. Put `{{ UnsubscribeURL }}` in your campaign template, usually in the footer:
+
+```html
+<footer>
+  <a href="{{ UnsubscribeURL }}">Unsubscribe</a>
+</footer>
+```
+
+Listmonk fills in a link unique to each subscriber and campaign. It leads to Listmonk's own unsubscribe page, which takes the person off that campaign's lists. If "Allow blocklisting" is on in Listmonk's privacy settings, the page also offers to block all future email, which is the same as [`block_subscriber()`](https://mkennedy.codes/docs/listmonk/reference/block_subscriber.html). Turn on the `List-Unsubscribe` header setting there too, and mail clients show their own unsubscribe button that uses the same link. `{{ ManageURL }}` is the related link to a page where people manage their lists themselves.
+
+These are campaign functions; a `tx` template has no campaign to unsubscribe from. If you would rather keep unsubscribing inside your own app, link to your page instead and use the [unsubscribe recipe](https://mkennedy.codes/docs/listmonk/recipes/unsubscribe-link.html).
 
 ## Reading and previewing
 
@@ -4729,7 +4637,7 @@ tmpl = listmonk.template_by_name('Welcome Email')  # Template or None
 html = listmonk.template_preview_by_id(3).preview
 ```
 
-[`templates()`](../reference/templates.qmd) returns both kinds in one request. [`template_by_name()`](../reference/template_by_name.qmd) matches the name exactly (case-sensitive, surrounding spaces in your argument ignored) across both kinds; Listmonk lets two templates share a name, and rather than guess it raises `ValidationError` listing their IDs. [`template_preview_by_id()`](../reference/template_preview_by_id.qmd) renders the template with lorem-ipsum sample content so you can check the frame without sending anything.
+[`templates()`](https://mkennedy.codes/docs/listmonk/reference/templates.html) returns both kinds in one request. [`template_by_name()`](https://mkennedy.codes/docs/listmonk/reference/template_by_name.html) matches the name exactly (case-sensitive, surrounding spaces in your argument ignored) across both kinds; Listmonk lets two templates share a name, and rather than guess it raises `ValidationError` listing their IDs. [`template_preview_by_id()`](https://mkennedy.codes/docs/listmonk/reference/template_preview_by_id.html) renders the template with lorem-ipsum sample content so you can check the frame without sending anything.
 
 ## Updating
 
@@ -4739,7 +4647,7 @@ tmpl.body = tmpl.body.replace('2025', '2026')
 tmpl = listmonk.update_template(tmpl)
 ```
 
-[`update_template()`](../reference/update_template.qmd) sends the name, subject, body, and type and returns the re-fetched template. It does not change the default flag; that is a separate call. Note that the placeholder check runs on create only, so keep `{{ template "content" . }}` in a campaign template's body when you edit it, or the server will reject the update.
+[`update_template()`](https://mkennedy.codes/docs/listmonk/reference/update_template.html) sends the name, subject, body, and type and returns the re-fetched template. It does not change the default flag; that is a separate call. Note that the placeholder check runs on create only, so keep `{{ template "content" . }}` in a campaign template's body when you edit it, or the server will reject the update.
 
 ## The default template
 
@@ -4747,7 +4655,7 @@ tmpl = listmonk.update_template(tmpl)
 listmonk.set_default_template(3)  # True, or False if there is no template 3
 ```
 
-[`set_default_template()`](../reference/set_default_template.qmd) marks a template as the default for its type. A campaign created with `template_id=None` renders with the default campaign template, so this is how you change the look of every campaign that does not pick one explicitly.
+[`set_default_template()`](https://mkennedy.codes/docs/listmonk/reference/set_default_template.html) marks a template as the default for its type. A campaign created with `template_id=None` renders with the default campaign template, so this is how you change the look of every campaign created afterwards that does not pick one explicitly. Campaigns that already exist keep the template they were created with.
 
 ## Deleting
 
@@ -4767,9 +4675,9 @@ Bad news arrives in two shapes in this library. Some calls raise. Others hand yo
 
 ## Calls that raise
 
-Every data call checks the client state first and raises `listmonk.errors.OperationNotAllowedError` if [`set_url_base()`](../reference/set_url_base.qmd) or a successful [`login()`](../reference/login.qmd) has not happened yet.
+Every data call checks the client state first and raises `listmonk.errors.OperationNotAllowedError` if [`set_url_base()`](https://mkennedy.codes/docs/listmonk/reference/set_url_base.html) or a successful [`login()`](https://mkennedy.codes/docs/listmonk/reference/login.html) has not happened yet.
 
-Bad arguments raise `ValueError` before any request is sent: an empty email in `create_subscriber()`, a campaign template body without the `{{ template "content" . }}` placeholder, a list type that is not `public` or `private`, a campaign with no name or subject. The two configuration calls are the exception: `set_url_base()` raises `listmonk.errors.ValidationError` for an empty URL or one without an `http://` or `https://` scheme, and `login()` raises it for an empty username or password.
+Bad arguments raise `ValueError` before any request is sent: an empty email in `create_subscriber()`, a campaign template body without the `{{ template "content" . }}` placeholder, a list type that is not `public` or `private`, a campaign with no name or subject, a status string that `set_campaign_status()` does not recognise. An argument of the wrong type raises `TypeError` the same way: a single string where `campaigns()` wants a collection of `statuses` or `tags`, or a `file` for `upload_media()` that is neither a `Path` nor `bytes`. The two configuration calls are the exception: `set_url_base()` raises `listmonk.errors.ValidationError` for an empty URL or one without an `http://` or `https://` scheme, and `login()` raises it for an empty username or password.
 
 A 4xx or 5xx response from the server raises `httpx2.HTTPStatusError`. The exception carries the response, so `e.response.status_code` and `e.response.text` tell you what Listmonk said. Note the module name: this library uses [httpx2](https://github.com/pydantic/httpx2), the Pydantic-maintained fork of httpx, so catch `httpx2.HTTPStatusError`. An `httpx.HTTPStatusError` handler will not match.
 
@@ -4789,7 +4697,7 @@ A missing attachment path in `send_transactional_email()` or `upload_media()` ra
 | `delete_subscriber()`, `delete_campaign()`, `delete_template()`, `test_campaign()` | `False` | The target does not exist. |
 | `update_subscriber()`, `update_campaign()`, `update_template()` | `None` | The follow-up fetch after a successful update finds nothing. Rare. |
 
-The odd one out is [`list_by_id()`](../reference/list_by_id.qmd), which returns a `MailingList` rather than an optional and raises if the list is missing: `ValidationError`, or `httpx2.HTTPStatusError` if the server answers with an error status. `delete_list()` checks with `list_by_id()` first, so it raises the same way.
+The odd one out is [`list_by_id()`](https://mkennedy.codes/docs/listmonk/reference/list_by_id.html), which returns a `MailingList` rather than an optional and raises if the list is missing: `ValidationError`, or `httpx2.HTTPStatusError` if the server answers with an error status. `delete_list()` checks with `list_by_id()` first, so it raises the same way.
 
 ```python
 import httpx2
@@ -4830,18 +4738,18 @@ If your app runs under several worker processes, each process has its own copy o
 ## Forbidden (403)
 
 ```text
-httpx2.HTTPStatusError: Client error '403 Forbidden' for url 'https://yoursite.local/api/subscribers?page=1&per_page=100&query=subscribers.email='john@example.com''
+httpx2.HTTPStatusError: Client error '403 Forbidden' for url 'https://yoursite.local/api/subscribers?page=1&per_page=100&query=LOWER%28subscribers.email%29%3D%27john%40example.com%27'
 ```
 
 Your password was fine; a bad one makes `login()` return `False` much earlier. The `query=` in the URL is the clue: this is a SQL-filtered subscriber lookup, and the API user's role lacks the `subscribers:sql_query` permission. Listmonk requires it whenever a `query` parameter is sent. Add the permission to the role in Users and Roles and retry. The [Listmonk roles documentation](https://listmonk.app/docs/roles-and-permissions/#user-roles) has the details.
 
-Which calls need it: [`subscribers(query_text=...)`](../reference/subscribers.qmd), [`subscriber_by_email()`](../reference/subscriber_by_email.qmd), and [`subscriber_by_uuid()`](../reference/subscriber_by_uuid.qmd). Which do not: [`subscriber_by_id()`](../reference/subscriber_by_id.qmd), which uses Listmonk's direct per-subscriber endpoint, and `subscribers(list_id=...)` without a query.
+Which calls need it: [`subscribers(query_text=...)`](https://mkennedy.codes/docs/listmonk/reference/subscribers.html), [`subscriber_by_email()`](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_email.html), and [`subscriber_by_uuid()`](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_uuid.html). Which do not: [`subscriber_by_id()`](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_id.html), which uses Listmonk's direct per-subscriber endpoint, and `subscribers(list_id=...)` without a query.
 
 A 403 from any other call means the role is missing the read or manage permission for that resource, or that the subscriber belongs to a list the API user may not see.
 
 ## test_campaign() raised 400: No known subscribers to test
 
-Listmonk only sends campaign tests to addresses that already exist as subscribers. It does not create them, and when none of the addresses you passed are known it rejects the request with HTTP 400, which the client raises as `httpx2.HTTPStatusError`. Create the subscriber first (`create_subscriber(email, pre_confirm=True)`) or use an address that is already on a list. See [Campaigns](campaigns.qmd#test-before-you-send).
+Listmonk only sends campaign tests to addresses that already exist as subscribers. It does not create them, and when none of the addresses you passed are known it rejects the request with HTTP 400, which the client raises as `httpx2.HTTPStatusError`. Create the subscriber first (`create_subscriber(email, pre_confirm=True)`) or use an address that is already on a list. See [Campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html#test-before-you-send).
 
 ## Campaign status change rejected (400)
 
@@ -4849,7 +4757,7 @@ Listmonk only sends campaign tests to addresses that already exist as subscriber
 
 ## HTTP 409 on create_subscriber()
 
-The email already exists on the instance. Look the subscriber up with `subscriber_by_email()` and update them instead; the [signup form recipe](../recipes/signup-form.qmd) shows the pattern.
+The email already exists on the instance. Look the subscriber up with `subscriber_by_email()` and update them instead; the [signup form recipe](https://mkennedy.codes/docs/listmonk/recipes/signup-form.html) shows the pattern.
 
 ## SSL certificate verification failed
 
@@ -4957,7 +4865,7 @@ The client expects Listmonk's real response envelopes, so the fake has to speak 
 
 - Collection endpoints (`/api/subscribers`, `/api/lists`, `/api/campaigns`) wrap results as `{'data': {'results': [...], 'total': N}}`. `subscribers()` pages until `total` is reached, so set `total` to the number of results you return unless you are testing pagination.
 - `/api/templates` is the exception and returns a flat list: `{'data': [...]}`.
-- Single-item endpoints return `{'data': {...}}`. Deletes and status endpoints return `{'data': true}`.
+- Single-item endpoints return `{'data': {...}}`, and so does the campaign status endpoint (`/api/campaigns/{id}/status` answers with the updated campaign). Deletes and the other action endpoints (setting the default template, the health check, a transactional send) return `{'data': true}`.
 - Campaign and template previews return raw HTML, not JSON. `httpx2.Response(200, request=request, text='<h1>Hi</h1>')` does it.
 - The direct subscriber endpoint `/api/subscribers/{id}` answers an unknown ID with status 400; the client turns that into `None`.
 - Timestamps are ISO strings such as `'2026-01-01T00:00:00.000000Z'`; the models parse them into `datetime` objects.
@@ -4980,27 +4888,27 @@ Knowing what the client does on your behalf explains most of its behaviour, incl
 
 ## One module, one instance
 
-`listmonk` keeps its configuration in four module-level variables: the base URL, the username, the password, and a logged-in flag. [`set_url_base()`](../reference/set_url_base.qmd) sets the first, [`login()`](../reference/login.qmd) sets the rest after validating the credentials against the health endpoint, and every other function checks the flag before doing anything and raises `OperationNotAllowedError` if it is not set.
+`listmonk` keeps its configuration in four module-level variables: the base URL, the username, the password, and a logged-in flag. [`set_url_base()`](https://mkennedy.codes/docs/listmonk/reference/set_url_base.html) sets the first, [`login()`](https://mkennedy.codes/docs/listmonk/reference/login.html) sets the rest after validating the credentials against the health endpoint, and the other functions check the flag before doing anything and raise `OperationNotAllowedError` if it is not set. The exceptions are `is_healthy()` and `verify_login()`, which return `False`, and `get_base_url()` and `campaign_admin_url()`, which only need the URL.
 
 Two consequences follow. A process talks to one Listmonk instance at a time; to switch, call `set_url_base()` and `login()` again, and the new credentials are re-validated rather than trusted. And changing credentials is not thread-safe: do the configuration once at startup, before worker threads start, and leave it alone. Reads from worker threads are fine, since the variables never change after that.
 
 ## Every call is a fresh request
 
-The client uses httpx2's module-level functions (`httpx2.get()`, `httpx2.post()`, and so on) rather than a long-lived `Client`. Each call opens its own connection, sends HTTP Basic auth built from the stored credentials, follows redirects, identifies itself with a `User-Agent` of the form `Listmonk-Client v1.0.36 / Python 3.14.0 / Darwin` (the package version, Python version, and OS), and times out after 10 seconds unless you pass `timeout_config`. There is no connection pooling and no session state, which is why a fake server for tests only needs to patch those four functions.
+The client uses httpx2's module-level functions (`httpx2.get()`, `httpx2.post()`, and so on) rather than a long-lived `Client`. Each call opens its own connection, sends HTTP Basic auth built from the stored credentials, follows redirects, identifies itself with a `User-Agent` of the form `Listmonk-Client v<version> / Python <version> / <OS>` (for example `Listmonk-Client v1.2.3 / Python 3.13.1 / Linux`), and times out after 10 seconds unless you pass `timeout_config`. There is no connection pooling and no session state, which is why a fake server for tests only needs to patch those four functions.
 
 The trade-off is a little more latency per call. For a handful of calls per request in a web app it is unnoticeable; for a loop over tens of thousands of subscribers, batch where the API allows it (`add_subscribers_to_lists()` takes many IDs at once) and pull data in bulk with `subscribers()` rather than one lookup at a time.
 
 ## Pagination
 
-[`subscribers()`](../reference/subscribers.qmd) asks for 500 records per page and keeps going until the server's `total` is reached, so one call can be several requests. [`lists()`](../reference/lists.qmd), [`campaigns()`](../reference/campaigns.qmd), and [`templates()`](../reference/templates.qmd) ask for one very large page and make a single request.
+[`subscribers()`](https://mkennedy.codes/docs/listmonk/reference/subscribers.html) asks for 500 records per page and keeps going until the server's `total` is reached, so one call can be several requests. [`lists()`](https://mkennedy.codes/docs/listmonk/reference/lists.html), [`campaigns()`](https://mkennedy.codes/docs/listmonk/reference/campaigns.html), and [`templates()`](https://mkennedy.codes/docs/listmonk/reference/templates.html) ask for one very large page and make a single request.
 
 ## Lookups by email and UUID are SQL filters
 
-Listmonk has a direct endpoint for fetching a subscriber by ID, and [`subscriber_by_id()`](../reference/subscriber_by_id.qmd) uses it. It has no direct endpoint for email or UUID, so [`subscriber_by_email()`](../reference/subscriber_by_email.qmd) and [`subscriber_by_uuid()`](../reference/subscriber_by_uuid.qmd) send a `query` parameter that Listmonk runs as a SQL expression inside a read-only transaction. That is why those two need the `subscribers:sql_query` permission, and why the client quotes the value as a SQL literal with embedded quotes escaped before sending it.
+Listmonk has a direct endpoint for fetching a subscriber by ID, and [`subscriber_by_id()`](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_id.html) uses it. It has no direct endpoint for email or UUID, so [`subscriber_by_email()`](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_email.html) and [`subscriber_by_uuid()`](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_uuid.html) send a `query` parameter that Listmonk runs as a SQL expression inside a read-only transaction. That is why those two need the `subscribers:sql_query` permission, and why the client quotes the value as a SQL literal with embedded quotes escaped before sending it.
 
 ## Models
 
-Responses are parsed into Pydantic models in `listmonk.models`: [`Subscriber`](../reference/models.Subscriber.qmd), [`MailingList`](../reference/models.MailingList.qmd), [`Campaign`](../reference/models.Campaign.qmd), [`Template`](../reference/models.Template.qmd), and [`Media`](../reference/models.Media.qmd), plus the enums [`SubscriberStatuses`](../reference/models.SubscriberStatuses.qmd) and [`CampaignStatuses`](../reference/models.CampaignStatuses.qmd). Fields the server may omit are `Optional`. Timestamps are `datetime` objects.
+Responses are parsed into Pydantic models in `listmonk.models`: [`Subscriber`](https://mkennedy.codes/docs/listmonk/reference/models.Subscriber.html), [`MailingList`](https://mkennedy.codes/docs/listmonk/reference/models.MailingList.html), [`Campaign`](https://mkennedy.codes/docs/listmonk/reference/models.Campaign.html), [`Template`](https://mkennedy.codes/docs/listmonk/reference/models.Template.html), and [`Media`](https://mkennedy.codes/docs/listmonk/reference/models.Media.html), plus the enums [`SubscriberStatuses`](https://mkennedy.codes/docs/listmonk/reference/models.SubscriberStatuses.html) and [`CampaignStatuses`](https://mkennedy.codes/docs/listmonk/reference/models.CampaignStatuses.html). Fields the server may omit are `Optional`. Timestamps are `datetime` objects.
 
 The update functions do not send those response models back as-is. `update_subscriber()` builds a `CreateSubscriberModel` from the fields Listmonk's PUT accepts, `update_campaign()` builds an `UpdateCampaignModel` (which is where a past `send_at` gets dropped), and `update_template()` builds a `CreateTemplateModel`. Those request models are public too, in case you want to see exactly what goes over the wire.
 
@@ -5012,7 +4920,7 @@ Every JSON call runs the response through one helper: raise `httpx2.HTTPStatusEr
 
 Listmonk's API is larger than this client. Not wrapped, as of this version: campaign analytics, campaign archives, bounces, bulk subscriber deletion and blocklisting by query, listing and deleting media, importing subscribers from files, settings, and user management. Transactional sends by subscriber ID (rather than email) are also not exposed. For any of those, call the [Listmonk API](https://listmonk.app/docs/apis/apis/) directly with httpx2 and the same Basic auth; the base URL and credentials you gave the client are available as `listmonk.get_base_url()` and the `username` and `password` attributes of `listmonk.impl`.
 
-An async variant is planned but not yet implemented. With httpx2 underneath, the shape of it is clear; it is a matter of doing the work. Until then, [In your web app](web-apps.qmd#call-it-from-async-views) shows how to call the sync client from async views without blocking the event loop.
+An async variant is planned but not yet implemented. With httpx2 underneath, the shape of it is clear; it is a matter of doing the work. Until then, [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html#call-it-from-async-views) shows how to call the sync client from async views without blocking the event loop.
 
 ## Version and user agent
 
@@ -5029,7 +4937,6 @@ Someone ticks "send me the newsletter" on your signup form. They might already b
 
 ``` python
 import listmonk
-from listmonk.models import SubscriberStatuses
 
 NEWSLETTER = 7
 
@@ -5044,13 +4951,13 @@ def subscribe_to_newsletter(email: str, name: str, source: str) -> None:
         return
 
     sub.attribs['signup_source'] = source
-    # They asked again, so re-enable them even if they had unsubscribed before.
-    listmonk.update_subscriber(sub, add_to_lists={NEWSLETTER}, status=SubscriberStatuses.enabled)
+    # They asked again, so enable them and confirm the newsletter even if they had unsubscribed before.
+    listmonk.unblock_subscriber(sub, list_ids={NEWSLETTER})
 ```
 
-`pre_confirm=True` because your form collected consent; drop it to let Listmonk run double opt-in instead. The explicit `status=` matters: without it [update_subscriber()](../reference/update_subscriber.md#listmonk.update_subscriber) keeps whatever status the person has, which is the right default everywhere except here. See [Subscribers](../user-guide/subscribers.md) and [Lists and segmentation](../user-guide/lists.md#single-and-double-opt-in).
+`pre_confirm=True` because your form collected consent; drop it to let Listmonk run double opt-in instead. For someone Listmonk already knows, [unblock_subscriber()](https://mkennedy.codes/docs/listmonk/reference/unblock_subscriber.md#listmonk.unblock_subscriber) sets them `enabled`, saves the changed attributes, and confirms the newsletter subscription, including one they had unsubscribed from. `update_subscriber(sub, add_to_lists={NEWSLETTER})` would not do that last part: it leaves an `unsubscribed` subscription unsubscribed, which is the right default everywhere except a fresh signup. Two side effects come with it. It re-enables anyone `disabled` or `blocklisted`, including someone an admin blocked or Listmonk blocklisted after bounces, so check `sub.status` first if your app should refuse those. And a returning person is confirmed directly, along with any other pending double opt-ins they have, because the update is sent with Listmonk's `preconfirm_subscriptions` flag; `pre_confirm` only decides the opt-in flow for new people. See [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.md) and [Lists and segmentation](https://mkennedy.codes/docs/listmonk/user-guide/lists.md#single-and-double-opt-in).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](../user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
 
 
 ### Handle an unsubscribe link
@@ -5073,9 +4980,9 @@ def unsubscribe(email: str, list_id: int | None = None) -> bool:
     return True
 ```
 
-[block_subscriber()](../reference/block_subscriber.md#listmonk.block_subscriber) keeps the record with a `blocklisted` status, so a later import or sync cannot accidentally resurrect them. Use [delete_subscriber()](../reference/delete_subscriber.md#listmonk.delete_subscriber) only for a genuine "forget me" request. See [Pausing, unsubscribing, and deleting](../user-guide/subscribers.md#pausing-unsubscribing-and-deleting).
+[block_subscriber()](https://mkennedy.codes/docs/listmonk/reference/block_subscriber.md#listmonk.block_subscriber) keeps the record with a `blocklisted` status, so a later import or sync cannot accidentally resurrect them. Use [delete_subscriber()](https://mkennedy.codes/docs/listmonk/reference/delete_subscriber.md#listmonk.delete_subscriber) only for a genuine "forget me" request. See [Pausing, unsubscribing, and deleting](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.md#pausing-unsubscribing-and-deleting).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](../user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
 
 
 ### Send a receipt with a PDF
@@ -5102,14 +5009,14 @@ def send_receipt(email: str, order_id: int, total: str, pdf_path: Path) -> bool:
     )
 ```
 
-In external mode only `{{ .Subscriber.Email }}` is available, so the template reads the order number as `{{ .Tx.Data.order_id }}`. See [Transactional email](../user-guide/transactional-email.md#people-who-are-not-subscribers).
+In external mode only `{{ .Subscriber.Email }}` is available, so the template reads the order number as `{{ .Tx.Data.order_id }}`. See [Transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.md#people-who-are-not-subscribers).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](../user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
 
 
 ### Send a password reset
 
-Like the [receipt recipe](receipt-with-pdf.md), minus the attachment. Use `fallback` if most of your users are subscribers and you still want their name available when they are:
+Like the [receipt recipe](https://mkennedy.codes/docs/listmonk/recipes/receipt-with-pdf.md), minus the attachment. Use `fallback` if most of your users are subscribers and you still want their name available when they are:
 
 ``` python
 import listmonk
@@ -5129,12 +5036,12 @@ def send_password_reset(email: str, reset_url: str) -> bool:
 
 Remember that in `fallback` mode the subscriber fields other than the email are empty when the lookup fails, so write the template to work with `{{ .Tx.Data.reset_url }}` and a generic greeting.
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](../user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
 
 
 ### Sync your user table into a list
 
-A nightly job that makes sure every active customer is on the "customers" list, creating anyone Listmonk has not seen yet.
+A nightly job that puts every customer not already on the "customers" list onto it, creating anyone Listmonk has not seen yet, without signing anyone back up who left.
 
 ``` python
 import listmonk
@@ -5149,15 +5056,17 @@ def sync_customers(users: list[tuple[str, str]]) -> None:
         sub = listmonk.subscriber_by_email(email)
         if sub is None:
             sub = listmonk.create_subscriber(email, name, pre_confirm=True)
+        elif sub.status == 'blocklisted' or any(lst['id'] == CUSTOMERS for lst in sub.lists):
+            continue  # already on the list, unsubscribed from it, or never to be emailed
         ids.append(sub.id)
 
     for start in range(0, len(ids), 500):
         listmonk.add_subscribers_to_lists(ids[start : start + 500], [CUSTOMERS])
 ```
 
-[add_subscribers_to_lists()](../reference/add_subscribers_to_lists.md#listmonk.add_subscribers_to_lists) takes IDs, de-duplicates them, and returns `False` rather than raising on an error, so check it if you need to. People already on the list are simply left there. This loop makes one lookup per user; for a very large table, pull everyone with [subscribers()](../reference/subscribers.md#listmonk.subscribers) once and build a dict by email instead. See [Lists and segmentation](../user-guide/lists.md#membership).
+[add_subscribers_to_lists()](https://mkennedy.codes/docs/listmonk/reference/add_subscribers_to_lists.md#listmonk.add_subscribers_to_lists) takes IDs, de-duplicates them, and returns `False` rather than raising on an error, so check it if you need to. It also sets every subscription it touches to `confirmed`, including one the person had unsubscribed from, so the loop skips anyone who already has a membership on the list (confirmed, unconfirmed, or unsubscribed) and anyone blocklisted. Passing them would quietly sign people back up who asked to leave. This loop makes one lookup per user; for a very large table, pull everyone with [subscribers()](https://mkennedy.codes/docs/listmonk/reference/subscribers.md#listmonk.subscribers) once and build a dict by email instead. See [Lists and segmentation](https://mkennedy.codes/docs/listmonk/user-guide/lists.md#membership).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](../user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
 
 
 ### Send a newsletter from code
@@ -5189,9 +5098,9 @@ def send_newsletter(subject: str, markdown_body: str, chart: Path) -> int:
     return campaign.id
 ```
 
-Swap the `input()` for whatever approval step fits your workflow. To schedule instead of sending now, pass `send_at=` to [create_campaign()](../reference/create_campaign.md#listmonk.create_campaign) and move the campaign to `CampaignStatuses.scheduled` with [set_campaign_status()](../reference/set_campaign_status.md#listmonk.set_campaign_status). See [Campaigns](../user-guide/campaigns.md).
+Swap the `input()` for whatever approval step fits your workflow. To schedule instead of sending now, pass `send_at=` to [create_campaign()](https://mkennedy.codes/docs/listmonk/reference/create_campaign.md#listmonk.create_campaign) and move the campaign to `CampaignStatuses.scheduled` with [set_campaign_status()](https://mkennedy.codes/docs/listmonk/reference/set_campaign_status.md#listmonk.set_campaign_status). See [Campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.md).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](../user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
 
 
 ### Add a health check to your app
@@ -5207,6 +5116,6 @@ def listmonk_ok() -> bool:
     return listmonk.is_healthy(timeout_config=httpx2.Timeout(timeout=3))
 ```
 
-[is_healthy()](../reference/is_healthy.md#listmonk.is_healthy) never raises; it returns `False` for an unreachable server, a rejected credential, or a client that was never configured, so it is safe to call from a readiness probe. The short timeout keeps the probe fast when the mail server is down. See [Errors and troubleshooting](../user-guide/error-handling.md#timeouts).
+[is_healthy()](https://mkennedy.codes/docs/listmonk/reference/is_healthy.md#listmonk.is_healthy) never raises; it returns `False` for an unreachable server, a rejected credential, or a client that was never configured, so it is safe to call from a readiness probe. The short timeout keeps the probe fast when the mail server is down. See [Errors and troubleshooting](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.md#timeouts).
 
-Like every recipe, this assumes your app [connected to Listmonk at startup](../user-guide/web-apps.md#give-listmonk-one-home-in-your-app).
+Like every recipe, this assumes your app [connected to Listmonk at startup](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.md#give-listmonk-one-home-in-your-app).

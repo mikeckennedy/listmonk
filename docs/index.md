@@ -1,4 +1,4 @@
-![Logo](assets/listmonk-banner.png)
+![listmonk: the Python client for Listmonk](assets/listmonk-banner.png)
 
 ![listmonk: The Python client for Listmonk](https://mkennedy-shared.nyc3.digitaloceanspaces.com/github/listmonk-banner.png)
 
@@ -25,8 +25,6 @@ listmonk.send_transactional_email('jane@example.com', template_id=3, template_da
 listmonk.block_subscriber(jane)
 ```
 
-It does not cover every endpoint yet. Campaign analytics and bulk subscriber deletion, for example, are not implemented. If you need one of those, open an issue first and then send a PR; they are welcome.
-
 🔀 Async is planned but not yet implemented. With httpx2 underneath, it should be a small step when the time comes. Until then, the [web app guide](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html) shows how to call it from async views without blocking the event loop.
 
 ### Installation
@@ -39,17 +37,13 @@ It needs Python 3.10 or newer. You need two things from your Listmonk instance: 
 
 ### Documentation
 
-📚 Full documentation lives at **[mkennedy.codes/docs/listmonk](https://mkennedy.codes/docs/listmonk/)**, including the complete [API Reference](https://mkennedy.codes/docs/listmonk/reference/) for every function, model, and exception in the library.
+📚 Full documentation lives at **[mkennedy.codes/docs/listmonk](https://mkennedy.codes/docs/listmonk/)**, including the [API Reference](https://mkennedy.codes/docs/listmonk/reference/). Three good places to start:
 
-🚶 New here? [A tour with Jane](https://mkennedy.codes/docs/listmonk/user-guide/tour.html) follows one subscriber from signup to goodbye in seven short scenes and touches most of the library on the way.
+- 🚀 [Getting started](https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html): install, create an API user, and make your first call.
+- 🎯 [I want to…](https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html): everyday goals (unsubscribe someone, email a non-subscriber, schedule a newsletter) mapped to the call that does each.
+- 🍳 [Recipes](https://mkennedy.codes/docs/listmonk/recipes/): copy-ready code for whole jobs, one page each, from a signup form to a nightly user sync.
 
-🎯 Know what you want to do? [I want to…](https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html) maps everyday goals (unsubscribe someone, email a non-subscriber, schedule a newsletter) to the call that does it.
-
-📖 The [User Guide](https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html) covers one topic per page: [using it in your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html), [subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html), [lists](https://mkennedy.codes/docs/listmonk/user-guide/lists.html), [transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html), [campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html), [templates](https://mkennedy.codes/docs/listmonk/user-guide/templates.html), [errors and troubleshooting](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html), [testing your integration](https://mkennedy.codes/docs/listmonk/user-guide/testing.html), and [how it works](https://mkennedy.codes/docs/listmonk/user-guide/how-it-works.html).
-
-🍳 [Recipes](https://mkennedy.codes/docs/listmonk/recipes/) are copy-ready code for whole jobs, one page each: a signup form, an unsubscribe link, a receipt with a PDF, a password reset, syncing your user table, sending a newsletter, and a health check.
-
-🤖 Using a coding agent? Point it at the [Agent Skill](https://mkennedy.codes/docs/listmonk/skills.html) (a cheat sheet of the rules of this package) or at [llms-full.txt](https://mkennedy.codes/docs/listmonk/llms-full.txt), which holds every signature and docstring in one file.
+🤖 Using a coding agent? Point it at the [Agent Skill](https://mkennedy.codes/docs/listmonk/skills.html) (a cheat sheet of the rules of this package) or at [llms-full.txt](https://mkennedy.codes/docs/listmonk/llms-full.txt), which holds the whole documentation, API reference, guide, and recipes, in one file.
 
 ### Core Features
 
@@ -70,7 +64,7 @@ It needs Python 3.10 or newer. You need two things from your Listmonk instance: 
 
 ### When something goes wrong
 
-Bad news arrives in two shapes in this library. Some calls raise: [OperationNotAllowedError](./reference/errors.OperationNotAllowedError.md#listmonk.errors.OperationNotAllowedError) before you have logged in, `ValueError` for bad arguments, `httpx2.HTTPStatusError` for an error response (note the module: it is httpx2, not httpx), and [listmonk.errors.ValidationError](./reference/errors.ValidationError.md#listmonk.errors.ValidationError) for a response that is not JSON and for a bad URL or empty credentials in [set_url_base()](./reference/set_url_base.md#listmonk.set_url_base) and [login()](./reference/login.md#listmonk.login). Others hand you a `False` or a `None` and expect you to look: [login()](./reference/login.md#listmonk.login) returns `False` rather than raising, and the lookups return `None` when nothing matches. [Errors and troubleshooting](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html) has the full table, and a fix for each of the usual suspects:
+Bad news arrives in two shapes in this library. Some calls raise: [OperationNotAllowedError](./reference/errors.OperationNotAllowedError.md#listmonk.errors.OperationNotAllowedError) before you have logged in, `ValueError` for bad arguments, `httpx2.HTTPStatusError` for an error response (note the module: it is httpx2, not httpx), and [listmonk.errors.ValidationError](./reference/errors.ValidationError.md#listmonk.errors.ValidationError) for a response that is not JSON and for a bad URL or empty credentials in [set_url_base()](./reference/set_url_base.md#listmonk.set_url_base) and [login()](./reference/login.md#listmonk.login). Others hand you a `False` or a `None` and expect you to look: [login()](./reference/login.md#listmonk.login) returns `False` rather than raising, and most lookups return `None` when nothing matches ([list_by_id()](./reference/list_by_id.md#listmonk.list_by_id) raises instead). [Errors and troubleshooting](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html) has the full table, and a fix for each of the usual suspects:
 
 - [OperationNotAllowedError: You must login before proceeding](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#operationnotallowederror-you-must-login-before-proceeding)
 - [403 Forbidden on an email lookup](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html#forbidden-403): the API user's role needs `subscribers:sql_query`.
@@ -79,6 +73,6 @@ Bad news arrives in two shapes in this library. Some calls raise: [OperationNotA
 
 ### Want to contribute?
 
-PRs are welcome. But please open an issue first to see if the proposed feature fits with the direction of this library.
+This client does not cover every Listmonk endpoint yet; campaign analytics and bulk subscriber deletion, for example, are not implemented. PRs are welcome, but please open an issue first to see if the proposed feature fits with the direction of this library.
 
 Enjoy.

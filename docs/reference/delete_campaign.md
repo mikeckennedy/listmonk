@@ -4,7 +4,7 @@ Completely delete a campaign from your system.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1599-L1635)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1600-L1636)
 
 ``` python
 delete_campaign(

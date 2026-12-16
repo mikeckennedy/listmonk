@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Knowing what the client does on your behalf explains most of its behaviour, including the parts that look surprising at first.">
+<meta name="description" content="Module-level state, httpx2, pagination, the models, and what the client does not cover.">
 
 <title>How it works | Listmonk</title>
 <meta property="og:type" content="website">
@@ -110,11 +110,11 @@ ul.task-list li input[type="checkbox"] {
 
 
 <meta property="og:title" content="How it works | Listmonk">
-<meta property="og:description" content="Knowing what the client does on your behalf explains most of its behaviour, including the parts that look surprising at first.">
+<meta property="og:description" content="Module-level state, httpx2, pagination, the models, and what the client does not cover.">
 <meta property="og:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta property="og:site_name" content="Listmonk">
 <meta name="twitter:title" content="How it works | Listmonk">
-<meta name="twitter:description" content="Knowing what the client does on your behalf explains most of its behaviour, including the parts that look surprising at first.">
+<meta name="twitter:description" content="Module-level state, httpx2, pagination, the models, and what the client does not cover.">
 <meta name="twitter:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -140,7 +140,7 @@ ul.task-list li input[type="checkbox"] {
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../user-guide/i-want-to.html" aria-current="page"> 
+    <a class="nav-link active" href="../user-guide/getting-started.html" aria-current="page"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -193,14 +193,14 @@ ul.task-list li input[type="checkbox"] {
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">I want to…</span></a>
+  <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Getting started</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Getting started</span></a>
+  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">I want to…</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -318,6 +318,11 @@ ul.task-list li input[type="checkbox"] {
 <h1 class="title d-none d-lg-block">How it works</h1>
 </div>
 
+<div>
+  <div class="description">
+    Module-level state, httpx2, pagination, the models, and what the client does not cover.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -335,12 +340,12 @@ ul.task-list li input[type="checkbox"] {
 <p>Knowing what the client does on your behalf explains most of its behaviour, including the parts that look surprising at first.</p>
 <section id="one-module-one-instance" class="level1">
 <h1>One module, one instance</h1>
-<p><code>listmonk</code> keeps its configuration in four module-level variables: the base URL, the username, the password, and a logged-in flag. <a href="../reference/set_url_base.html"><code>set_url_base()</code></a> sets the first, <a href="../reference/login.html"><code>login()</code></a> sets the rest after validating the credentials against the health endpoint, and every other function checks the flag before doing anything and raises <a href="../reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">OperationNotAllowedError</a> if it is not set.</p>
+<p><code>listmonk</code> keeps its configuration in four module-level variables: the base URL, the username, the password, and a logged-in flag. <a href="../reference/set_url_base.html"><code>set_url_base()</code></a> sets the first, <a href="../reference/login.html"><code>login()</code></a> sets the rest after validating the credentials against the health endpoint, and the other functions check the flag before doing anything and raise <a href="../reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">OperationNotAllowedError</a> if it is not set. The exceptions are <a href="../reference/is_healthy.html#listmonk.is_healthy" class="gdls-link gdls-code">is_healthy()</a> and <a href="../reference/verify_login.html#listmonk.verify_login" class="gdls-link gdls-code">verify_login()</a>, which return <code>False</code>, and <a href="../reference/get_base_url.html#listmonk.get_base_url" class="gdls-link gdls-code">get_base_url()</a> and <a href="../reference/campaign_admin_url.html#listmonk.campaign_admin_url" class="gdls-link gdls-code">campaign_admin_url()</a>, which only need the URL.</p>
 <p>Two consequences follow. A process talks to one Listmonk instance at a time; to switch, call <a href="../reference/set_url_base.html#listmonk.set_url_base" class="gdls-link gdls-code">set_url_base()</a> and <a href="../reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> again, and the new credentials are re-validated rather than trusted. And changing credentials is not thread-safe: do the configuration once at startup, before worker threads start, and leave it alone. Reads from worker threads are fine, since the variables never change after that.</p>
 </section>
 <section id="every-call-is-a-fresh-request" class="level1">
 <h1>Every call is a fresh request</h1>
-<p>The client uses httpx2’s module-level functions (<code>httpx2.get()</code>, <code>httpx2.post()</code>, and so on) rather than a long-lived <code>Client</code>. Each call opens its own connection, sends HTTP Basic auth built from the stored credentials, follows redirects, identifies itself with a <code>User-Agent</code> of the form <code>Listmonk-Client v1.0.36 / Python 3.14.0 / Darwin</code> (the package version, Python version, and OS), and times out after 10 seconds unless you pass <code>timeout_config</code>. There is no connection pooling and no session state, which is why a fake server for tests only needs to patch those four functions.</p>
+<p>The client uses httpx2’s module-level functions (<code>httpx2.get()</code>, <code>httpx2.post()</code>, and so on) rather than a long-lived <code>Client</code>. Each call opens its own connection, sends HTTP Basic auth built from the stored credentials, follows redirects, identifies itself with a <code>User-Agent</code> of the form <code>Listmonk-Client v&lt;version&gt; / Python &lt;version&gt; / &lt;OS&gt;</code> (for example <code>Listmonk-Client v1.2.3 / Python 3.13.1 / Linux</code>), and times out after 10 seconds unless you pass <code>timeout_config</code>. There is no connection pooling and no session state, which is why a fake server for tests only needs to patch those four functions.</p>
 <p>The trade-off is a little more latency per call. For a handful of calls per request in a web app it is unnoticeable; for a loop over tens of thousands of subscribers, batch where the API allows it (<a href="../reference/add_subscribers_to_lists.html#listmonk.add_subscribers_to_lists" class="gdls-link gdls-code">add_subscribers_to_lists()</a> takes many IDs at once) and pull data in bulk with <a href="../reference/subscribers.html#listmonk.subscribers" class="gdls-link gdls-code">subscribers()</a> rather than one lookup at a time.</p>
 </section>
 <section id="pagination" class="level1">

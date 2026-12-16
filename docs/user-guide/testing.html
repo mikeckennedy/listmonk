@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Your app’s tests should not send real email, and they should not need a Listmonk server running on the CI machine. The library makes that easy because…">
+<meta name="description" content="Fake the Listmonk server so your app’s tests never send email or need a running instance.">
 
 <title>Testing your integration | Listmonk</title>
 <meta property="og:type" content="website">
@@ -146,11 +146,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="Testing your integration | Listmonk">
-<meta property="og:description" content="Your app’s tests should not send real email, and they should not need a Listmonk server running on the CI machine. The library makes that easy because…">
+<meta property="og:description" content="Fake the Listmonk server so your app’s tests never send email or need a running instance.">
 <meta property="og:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta property="og:site_name" content="Listmonk">
 <meta name="twitter:title" content="Testing your integration | Listmonk">
-<meta name="twitter:description" content="Your app’s tests should not send real email, and they should not need a Listmonk server running on the CI machine. The library makes that easy because…">
+<meta name="twitter:description" content="Fake the Listmonk server so your app’s tests never send email or need a running instance.">
 <meta name="twitter:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -176,7 +176,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../user-guide/i-want-to.html" aria-current="page"> 
+    <a class="nav-link active" href="../user-guide/getting-started.html" aria-current="page"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -229,14 +229,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">I want to…</span></a>
+  <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Getting started</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Getting started</span></a>
+  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">I want to…</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -351,6 +351,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 class="title d-none d-lg-block">Testing your integration</h1>
 </div>
 
+<div>
+  <div class="description">
+    Fake the Listmonk server so your app’s tests never send email or need a running instance.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -442,7 +447,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li>Collection endpoints (<code>/api/subscribers</code>, <code>/api/lists</code>, <code>/api/campaigns</code>) wrap results as <code>{'data': {'results': [...], 'total': N}}</code>. <a href="../reference/subscribers.html#listmonk.subscribers" class="gdls-link gdls-code">subscribers()</a> pages until <code>total</code> is reached, so set <code>total</code> to the number of results you return unless you are testing pagination.</li>
 <li><code>/api/templates</code> is the exception and returns a flat list: <code>{'data': [...]}</code>.</li>
-<li>Single-item endpoints return <code>{'data': {...}}</code>. Deletes and status endpoints return <code>{'data': true}</code>.</li>
+<li>Single-item endpoints return <code>{'data': {...}}</code>, and so does the campaign status endpoint (<code>/api/campaigns/{id}/status</code> answers with the updated campaign). Deletes and the other action endpoints (setting the default template, the health check, a transactional send) return <code>{'data': true}</code>.</li>
 <li>Campaign and template previews return raw HTML, not JSON. <code>httpx2.Response(200, request=request, text='&lt;h1&gt;Hi&lt;/h1&gt;')</code> does it.</li>
 <li>The direct subscriber endpoint <code>/api/subscribers/{id}</code> answers an unknown ID with status 400; the client turns that into <code>None</code>.</li>
 <li>Timestamps are ISO strings such as <code>'2026-01-01T00:00:00.000000Z'</code>; the models parse them into <code>datetime</code> objects.</li>

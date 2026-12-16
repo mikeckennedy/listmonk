@@ -1,0 +1,7 @@
+# GitHub language stats: count only the library in listmonk/.
+# Everything is marked vendored (excluded from Linguist), then listmonk/ is opted back in.
+* linguist-vendored
+/listmonk/** linguist-vendored=false
+
+# docs/ is the generated docs site: collapse it in pull request diffs.
+/docs/** linguist-generated

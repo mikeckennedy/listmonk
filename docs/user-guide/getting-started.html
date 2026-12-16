@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Listmonk is a self-hosted mail platform: subscribers, mailing lists, campaigns, templates, and a transactional endpoint for the one-off emails your app…">
+<meta name="description" content="Install the client, create a Listmonk API user, connect, and make your first call.">
 
 <title>Getting started | Listmonk</title>
 <meta property="og:type" content="website">
@@ -75,8 +75,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../user-guide/tour.html" rel="next">
-<link href="../user-guide/i-want-to.html" rel="prev">
+<link href="../user-guide/i-want-to.html" rel="next">
 <link href="../favicon.ico" rel="icon">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -146,11 +145,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="Getting started | Listmonk">
-<meta property="og:description" content="Listmonk is a self-hosted mail platform: subscribers, mailing lists, campaigns, templates, and a transactional endpoint for the one-off emails your app…">
+<meta property="og:description" content="Install the client, create a Listmonk API user, connect, and make your first call.">
 <meta property="og:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta property="og:site_name" content="Listmonk">
 <meta name="twitter:title" content="Getting started | Listmonk">
-<meta name="twitter:description" content="Listmonk is a self-hosted mail platform: subscribers, mailing lists, campaigns, templates, and a transactional endpoint for the one-off emails your app…">
+<meta name="twitter:description" content="Install the client, create a Listmonk API user, connect, and make your first call.">
 <meta name="twitter:image" content="https://mkennedy.codes/docs/listmonk/assets/listmonk-banner.png">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -176,7 +175,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../user-guide/i-want-to.html" aria-current="page"> 
+    <a class="nav-link active" href="../user-guide/getting-started.html" aria-current="page"> 
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
@@ -229,14 +228,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">I want to…</span></a>
+  <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Getting started</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/getting-started.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Getting started</span></a>
+  <a href="../user-guide/i-want-to.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">I want to…</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -352,6 +351,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 class="title d-none d-lg-block">Getting started</h1>
 </div>
 
+<div>
+  <div class="description">
+    Install the client, create a Listmonk API user, connect, and make your first call.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -395,7 +399,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><a href="../reference/set_url_base.html"><code>set_url_base()</code></a> stores the address of your instance. It wants the scheme (<code>https://</code>) and nothing after the host, so no <code>/api</code> and no trailing path. It strips a trailing slash for you and raises <a href="../reference/errors.ValidationError.html#listmonk.errors.ValidationError" class="gdls-link gdls-code">ValidationError</a> if the scheme is missing.</p>
 <p><a href="../reference/login.html"><code>login()</code></a> checks the credentials by calling Listmonk’s health endpoint with HTTP Basic auth, then stores them at module level. Every later call reuses them, so this is a once-at-startup call. Notice that it returns a bool. A <code>False</code> means either the server said no or the server could not be reached at all; it does not raise for either. Check the bool.</p>
 <p><a href="../reference/is_healthy.html"><code>is_healthy()</code></a> is the same health call, available any time you want to confirm the instance is up and the stored credentials still work. <a href="../reference/verify_login.html"><code>verify_login()</code></a> is an alias for it.</p>
-<p>Until <a href="../reference/set_url_base.html#listmonk.set_url_base" class="gdls-link gdls-code">set_url_base()</a> and a successful <a href="../reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> have both happened, every other function raises <a href="../reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">listmonk.errors.OperationNotAllowedError</a>. If you see that error, the configuration calls were skipped, ran in a different process, or <a href="../reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> returned <code>False</code> and nobody checked.</p>
+<p>Until <a href="../reference/set_url_base.html#listmonk.set_url_base" class="gdls-link gdls-code">set_url_base()</a> and a successful <a href="../reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> have both happened, the other functions raise <a href="../reference/errors.OperationNotAllowedError.html#listmonk.errors.OperationNotAllowedError" class="gdls-link gdls-code">listmonk.errors.OperationNotAllowedError</a>. The exceptions: <a href="../reference/is_healthy.html#listmonk.is_healthy" class="gdls-link gdls-code">is_healthy()</a> and <a href="../reference/verify_login.html#listmonk.verify_login" class="gdls-link gdls-code">verify_login()</a> return <code>False</code>, and <a href="../reference/get_base_url.html#listmonk.get_base_url" class="gdls-link gdls-code">get_base_url()</a> and <a href="../reference/campaign_admin_url.html#listmonk.campaign_admin_url" class="gdls-link gdls-code">campaign_admin_url()</a> need only the URL. If you see that error, the configuration calls were skipped, ran in a different process, or <a href="../reference/login.html#listmonk.login" class="gdls-link gdls-code">login()</a> returned <code>False</code> and nobody checked.</p>
 </section>
 <section id="your-first-real-call" class="level1">
 <h1>Your first real call</h1>
@@ -415,7 +419,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="../user-guide/subscribers.html">Subscribers</a>: create, find, update, pause, unsubscribe, and delete people, and query them by custom attributes.</li>
 <li><a href="../user-guide/lists.html">Lists and segmentation</a>: create and reshape lists, bulk membership, and opt-in confirmation.</li>
 <li><a href="../user-guide/transactional-email.html">Transactional email</a>: password resets, receipts, and invites, including to people who are not subscribers.</li>
-<li><a href="../user-guide/campaigns.html">Campaigns</a>: the campaign life cycle from draft to sent, with media, previews, and test sends.</li>
+<li><a href="../user-guide/campaigns.html">Campaigns</a>: the campaign lifecycle from draft to sent, with media, previews, and test sends.</li>
 <li><a href="../user-guide/templates.html">Templates</a>: the frame around every message, and the one rule every template must follow.</li>
 <li><a href="../user-guide/error-handling.html">Errors and troubleshooting</a>: which calls raise, which return <code>False</code> or <code>None</code>, and what the common errors mean.</li>
 <li><a href="../user-guide/testing.html">Testing your integration</a>: fake the server so your app’s tests never touch a real Listmonk.</li>
@@ -843,13 +847,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../user-guide/i-want-to.html" class="pagination-link" aria-label="I want to…">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">I want to…</span>
-      </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../user-guide/tour.html" class="pagination-link" aria-label="A tour with Jane">
-        <span class="nav-page-text">A tour with Jane</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../user-guide/i-want-to.html" class="pagination-link" aria-label="I want to…">
+        <span class="nav-page-text">I want to…</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

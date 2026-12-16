@@ -4,7 +4,7 @@ Verify that the stored login credentials are still valid at the server.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1250-L1270)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1251-L1271)
 
 ``` python
 verify_login(timeout_config=None)

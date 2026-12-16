@@ -15,7 +15,10 @@ favicon: assets/listmonk-logo.png
 # The banner already carries the name and tagline, so the hero shows only the banner.
 hero:
   enabled: true
-  logo: assets/listmonk-banner.png
+  # The dict form, since only it takes alt text (a plain path renders alt="Logo").
+  logo:
+    light: assets/listmonk-banner.png
+    alt: "listmonk: the Python client for Listmonk"
   logo_height: 420px
   name: false
   # Not `false`: great-docs turns that into None, which falls back to the pyproject description.
@@ -87,8 +90,8 @@ skill:
 user_guide:
   - section: Get started
     contents:
-      - i-want-to.qmd
       - getting-started.qmd
+      - i-want-to.qmd
       - tour.qmd
       - web-apps.qmd
   - section: Everyday jobs

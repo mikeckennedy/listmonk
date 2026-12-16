@@ -4,7 +4,7 @@ Update an existing campaign with the provided campaign information.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1643-L1712)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1644-L1713)
 
 ``` python
 update_campaign(

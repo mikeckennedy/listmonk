@@ -1,5 +1,6 @@
 ---
 title: In your web app
+description: "Where the Listmonk calls go in Flask, FastAPI, and Django, and how to call the sync client from async views."
 ---
 
 This page shows where the Listmonk calls go in a Flask, FastAPI, or Django app: logging in once at startup, sending email from a view without making the visitor wait on it, and keeping a slow or unreachable mail server from taking your app down with it.

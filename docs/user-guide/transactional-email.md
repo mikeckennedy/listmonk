@@ -63,7 +63,7 @@ listmonk.send_transactional_email(
 listmonk.send_transactional_email('maybe@example.com', template_id=3, subscriber_mode='fallback')
 ```
 
-The catch with both modes: only `{{ .Subscriber.Email }}` is populated in the template, because there may be no subscriber record to read from. Anything else the template needs, including the person's name, has to travel in `template_data` and be read as `{{ .Tx.Data.<key> }}`. Templates meant for external sends should be written that way from the start.
+The catch: in `external` mode only `{{ .Subscriber.Email }}` is populated in the template, because there is no subscriber record to read from. In `fallback` mode a recipient who is a subscriber gets the full record, but one who is not gets only the email, and you cannot tell in advance which. Anything else the template needs, including the person's name, has to travel in `template_data` and be read as `{{ .Tx.Data.<key> }}`. Templates meant for external sends should be written that way from the start.
 
 Leave `subscriber_mode` out and the field is omitted from the request entirely, so the server keeps its default behaviour. That also means the call works against older Listmonk versions that predate the option.
 

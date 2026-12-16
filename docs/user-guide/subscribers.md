@@ -29,7 +29,7 @@ by_uuid = listmonk.subscriber_by_uuid('c37786af-e6ab-4260-9b49-740a8cd6a7ed')
 
 All three return a [`Subscriber`](../reference/models.Subscriber.md) or `None`. They never raise just because nobody matched.
 
-Two of them have a permission requirement worth knowing about. [`subscriber_by_email()`](../reference/subscriber_by_email.md) and [`subscriber_by_uuid()`](../reference/subscriber_by_uuid.md) send a server-side SQL filter, so the API user's role needs `subscribers:sql_query` or the server answers 403. [`subscriber_by_id()`](../reference/subscriber_by_id.md) uses Listmonk's direct per-subscriber endpoint and needs only ordinary read permission. The value you pass to the email and UUID lookups is sent as a quoted SQL literal with embedded quotes escaped, so user-supplied input cannot widen the match.
+Two of them have a permission requirement worth knowing about. [`subscriber_by_email()`](../reference/subscriber_by_email.md) and [`subscriber_by_uuid()`](../reference/subscriber_by_uuid.md) send a server-side SQL filter, so the API user's role needs `subscribers:sql_query` or the server answers 403. So does [`delete_subscriber()`](../reference/delete_subscriber.md) when given an email, since it looks the subscriber up first; `overriding_subscriber_id=` skips the lookup. [`subscriber_by_id()`](../reference/subscriber_by_id.md) uses Listmonk's direct per-subscriber endpoint and needs only ordinary read permission. The value you pass to the email and UUID lookups is sent as a quoted SQL literal with embedded quotes escaped, so user-supplied input cannot widen the match.
 
 ## Finding many
 
@@ -54,9 +54,22 @@ sub.attribs['plan'] = 'enterprise'
 sub = listmonk.update_subscriber(sub, add_to_lists={4}, remove_from_lists={7})
 ```
 
-[`update_subscriber()`](../reference/update_subscriber.md) works out list membership as "the lists she is on now, minus `remove_from_lists`, plus `add_to_lists`", and marks those subscriptions confirmed. Her global status is kept as it is unless you pass `status=`, so changing a blocklisted person's name does not put them back on your lists. The return value is the subscriber re-fetched from the server, or `None` in the unlikely case that the re-fetch finds nothing.
+[`update_subscriber()`](../reference/update_subscriber.md) works out list membership as "the lists she is on now, minus `remove_from_lists`, plus `add_to_lists`", and confirms any of those subscriptions that are `unconfirmed`. A list she had unsubscribed from stays unsubscribed, even if you pass it in `add_to_lists`. Her global status is kept as it is unless you pass `status=`, so changing a blocklisted person's name does not put them back on your lists. The return value is the subscriber re-fetched from the server, or `None` in the unlikely case that the re-fetch finds nothing.
 
 Because the whole record is sent, two callers updating the same subscriber at the same time will overwrite each other. Fetch, change, and update in one short sequence.
+
+Email addresses are unique in Listmonk, which matters when a user changes theirs in your app. If the new address already belongs to another subscriber (they signed up for the newsletter separately, say), Listmonk refuses the update and [update_subscriber()](../reference/update_subscriber.md#listmonk.update_subscriber) raises `httpx2.HTTPStatusError`. Current Listmonk versions answer that with a 500 carrying the database's duplicate-key message rather than a tidy 409, so check before you change:
+
+``` python
+existing = listmonk.subscriber_by_email(new_email)
+if existing is None:
+    sub.email = new_email
+    sub = listmonk.update_subscriber(sub)
+else:
+    ...  # two records for one person: decide which to keep, then delete_subscriber() the other
+```
+
+The same goes for [`create_subscriber()`](../reference/create_subscriber.md) with an address Listmonk already has: it raises `httpx2.HTTPStatusError` (a 409, "E-mail already exists."), which is why the [signup recipe](../recipes/signup-form.md) looks the person up first.
 
 ## Pausing, unsubscribing, and deleting
 
@@ -77,8 +90,8 @@ listmonk.delete_subscriber(overriding_subscriber_id=201)  # gone, by ID, no look
 
 If you only want to take someone off one list while leaving the others alone, that is not a status change at all; use `update_subscriber(sub, remove_from_lists={list_id})`.
 
-Every [update_subscriber()](../reference/update_subscriber.md#listmonk.update_subscriber) call, and so every wrapper above, confirms the subscriber's `unconfirmed` subscriptions, because it is sent with Listmonk's `preconfirm_subscriptions` flag. An update that only changes a name or an attribute will therefore confirm a pending double opt-in. It does not touch `unsubscribed` subscriptions; to put someone back on a list they left, use `add_subscribers_to_lists([sub.id], {list_id}, status='confirmed')`. The [unsubscribe recipe](../recipes/unsubscribe-link.md) shows both paths side by side.
+Every [update_subscriber()](../reference/update_subscriber.md#listmonk.update_subscriber) call, and so every wrapper above, confirms the subscriber's `unconfirmed` subscriptions, because it is sent with Listmonk's `preconfirm_subscriptions` flag. An update that only changes a name or an attribute will therefore confirm a pending double opt-in. It does not touch `unsubscribed` subscriptions; to put someone back on a list they left, use `add_subscribers_to_lists([sub.id], {list_id}, status='confirmed')`. For someone who blocked everything or is coming back through a signup form, [`unblock_subscriber(sub, list_ids=...)`](../reference/unblock_subscriber.md) enables them and confirms those lists in one call, as the [signup recipe](../recipes/signup-form.md) shows.
 
 ## Reading the model
 
-A [`Subscriber`](../reference/models.Subscriber.md) carries `id`, `uuid`, `email`, `name`, `status`, `attribs`, `created_at`, `updated_at`, and [lists](../reference/lists.md#listmonk.lists). The [lists](../reference/lists.md#listmonk.lists) field is a list of dicts straight from the server, each with the list `id`, `name`, and the `subscription_status` (`confirmed`, `unconfirmed`, or `unsubscribed`) for that membership. Calling `model_dump()` on a subscriber reduces [lists](../reference/lists.md#listmonk.lists) to plain IDs and formats the timestamps the way the API expects, which is what [update_subscriber()](../reference/update_subscriber.md#listmonk.update_subscriber) relies on.
+A [`Subscriber`](../reference/models.Subscriber.md) carries `id`, `uuid`, `email`, `name`, `status`, `attribs`, `created_at`, `updated_at`, and [lists](../reference/lists.md#listmonk.lists). The [lists](../reference/lists.md#listmonk.lists) field is a list of dicts straight from the server, each with the list `id`, `name`, and the `subscription_status` (`confirmed`, `unconfirmed`, or `unsubscribed`) for that membership. Calling `model_dump()` on a subscriber reduces [lists](../reference/lists.md#listmonk.lists) to plain IDs and formats the timestamps the way the API expects.

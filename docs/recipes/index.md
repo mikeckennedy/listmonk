@@ -18,7 +18,7 @@ Send a reset link to anyone who asks, with their name when Listmonk knows them.
 
 Sync your user table into a list
 
-A nightly job that keeps a Listmonk list in step with your customers.
+A nightly job that adds your customers to a Listmonk list without signing anyone back up who left.
 
 Send a newsletter from code
 

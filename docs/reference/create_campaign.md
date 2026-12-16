@@ -4,7 +4,7 @@ Create a new campaign with the given parameters.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1490-L1591)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1491-L1592)
 
 ``` python
 create_campaign(

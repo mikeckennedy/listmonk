@@ -41,7 +41,7 @@ Three things are happening here.
 
 [`is_healthy()`](../reference/is_healthy.md) is the same health call, available any time you want to confirm the instance is up and the stored credentials still work. [`verify_login()`](../reference/verify_login.md) is an alias for it.
 
-Until [set_url_base()](../reference/set_url_base.md#listmonk.set_url_base) and a successful [login()](../reference/login.md#listmonk.login) have both happened, every other function raises [listmonk.errors.OperationNotAllowedError](../reference/errors.OperationNotAllowedError.md#listmonk.errors.OperationNotAllowedError). If you see that error, the configuration calls were skipped, ran in a different process, or [login()](../reference/login.md#listmonk.login) returned `False` and nobody checked.
+Until [set_url_base()](../reference/set_url_base.md#listmonk.set_url_base) and a successful [login()](../reference/login.md#listmonk.login) have both happened, the other functions raise [listmonk.errors.OperationNotAllowedError](../reference/errors.OperationNotAllowedError.md#listmonk.errors.OperationNotAllowedError). The exceptions: [is_healthy()](../reference/is_healthy.md#listmonk.is_healthy) and [verify_login()](../reference/verify_login.md#listmonk.verify_login) return `False`, and [get_base_url()](../reference/get_base_url.md#listmonk.get_base_url) and [campaign_admin_url()](../reference/campaign_admin_url.md#listmonk.campaign_admin_url) need only the URL. If you see that error, the configuration calls were skipped, ran in a different process, or [login()](../reference/login.md#listmonk.login) returned `False` and nobody checked.
 
 ## Your first real call
 
@@ -64,7 +64,7 @@ New to the library? [A tour with Jane](tour.md) follows one subscriber from sign
 - [Subscribers](subscribers.md): create, find, update, pause, unsubscribe, and delete people, and query them by custom attributes.
 - [Lists and segmentation](lists.md): create and reshape lists, bulk membership, and opt-in confirmation.
 - [Transactional email](transactional-email.md): password resets, receipts, and invites, including to people who are not subscribers.
-- [Campaigns](campaigns.md): the campaign life cycle from draft to sent, with media, previews, and test sends.
+- [Campaigns](campaigns.md): the campaign lifecycle from draft to sent, with media, previews, and test sends.
 - [Templates](templates.md): the frame around every message, and the one rule every template must follow.
 - [Errors and troubleshooting](error-handling.md): which calls raise, which return `False` or `None`, and what the common errors mean.
 - [Testing your integration](testing.md): fake the server so your app's tests never touch a real Listmonk.

@@ -4,6 +4,31 @@
 
 ## Docs
 
+### User Guide
+
+- [Getting started](https://mkennedy.codes/docs/listmonk/user-guide/getting-started.html): Install the client, create a Listmonk API user, connect, and make your first call.
+- [I want to…](https://mkennedy.codes/docs/listmonk/user-guide/i-want-to.html): Everyday goals, in an app developer's words, mapped to the call that does each one and the page that explains it.
+- [A tour with Jane](https://mkennedy.codes/docs/listmonk/user-guide/tour.html): Follow one subscriber from signup to goodbye in seven short scenes that touch most of the library.
+- [In your web app](https://mkennedy.codes/docs/listmonk/user-guide/web-apps.html): Where the Listmonk calls go in Flask, FastAPI, and Django, and how to call the sync client from async views.
+- [Subscribers](https://mkennedy.codes/docs/listmonk/user-guide/subscribers.html): Create, find, update, pause, unsubscribe, and delete subscribers, and query them by custom attributes.
+- [Lists and segmentation](https://mkennedy.codes/docs/listmonk/user-guide/lists.html): Create and reshape lists, manage membership in bulk, and handle single and double opt-in.
+- [Transactional email](https://mkennedy.codes/docs/listmonk/user-guide/transactional-email.html): Send password resets, receipts, and invitations, with data and attachments, including to people who are not subscribers.
+- [Campaigns](https://mkennedy.codes/docs/listmonk/user-guide/campaigns.html): Take a campaign from draft to sent: create, preview, test, schedule, start, pause, and cancel it, with media attachments.
+- [Templates](https://mkennedy.codes/docs/listmonk/user-guide/templates.html): Create and maintain campaign and transactional templates from code, and the one rule every campaign template must follow.
+- [Errors and troubleshooting](https://mkennedy.codes/docs/listmonk/user-guide/error-handling.html): Which calls raise and which return False or None, and a fix for each of the common errors.
+- [Testing your integration](https://mkennedy.codes/docs/listmonk/user-guide/testing.html): Fake the Listmonk server so your app's tests never send email or need a running instance.
+- [How it works](https://mkennedy.codes/docs/listmonk/user-guide/how-it-works.html): Module-level state, httpx2, pagination, the models, and what the client does not cover.
+
+### Recipes
+
+- [Handle a signup form](https://mkennedy.codes/docs/listmonk/recipes/signup-form.html): Subscribe someone from your signup form, whether they are new, already known, or coming back after unsubscribing.
+- [Handle an unsubscribe link](https://mkennedy.codes/docs/listmonk/recipes/unsubscribe-link.html): Take someone off one list, or stop emailing them entirely, from your own unsubscribe page.
+- [Send a receipt with a PDF](https://mkennedy.codes/docs/listmonk/recipes/receipt-with-pdf.html): Email a receipt, PDF attached, to whoever paid, subscriber or not.
+- [Send a password reset](https://mkennedy.codes/docs/listmonk/recipes/password-reset.html): Send a reset link to anyone who asks, with their name when Listmonk knows them.
+- [Sync your user table into a list](https://mkennedy.codes/docs/listmonk/recipes/sync-user-table.html): A nightly job that adds your customers to a Listmonk list without signing anyone back up who left.
+- [Send a newsletter from code](https://mkennedy.codes/docs/listmonk/recipes/newsletter.html): Create, attach, test, and send a campaign from code, with an approval step before it goes out.
+- [Add a health check to your app](https://mkennedy.codes/docs/listmonk/recipes/health-check.html): Report whether Listmonk is reachable from your app's health endpoint, without slowing it down.
+
 ### API Reference
 
 #### Configuration & Authentication
@@ -103,3 +128,8 @@
 - [errors.ValidationError](https://mkennedy.codes/docs/listmonk/reference/errors.ValidationError.html): Raised when an argument fails client-side validation before a request is sent, or when the server returns an empty or malformed JSON response
 - [errors.OperationNotAllowedError](https://mkennedy.codes/docs/listmonk/reference/errors.OperationNotAllowedError.html): Raised when an operation is not permitted in the client's current state
 - [errors.ListmonkFileNotFoundError](https://mkennedy.codes/docs/listmonk/reference/errors.ListmonkFileNotFoundError.html): Raised when a local file referenced for upload (e.g. a transactional email attachment) cannot be found
+
+## Optional
+
+- [Full documentation](https://mkennedy.codes/docs/listmonk/llms-full.txt): The API reference, user guide, and recipes in one file
+- [Agent skill](https://mkennedy.codes/docs/listmonk/skill.md): Rules, gotchas, and a decision table for writing code with listmonk

@@ -85,7 +85,7 @@ The client expects Listmonk's real response envelopes, so the fake has to speak 
 
 - Collection endpoints (`/api/subscribers`, `/api/lists`, `/api/campaigns`) wrap results as `{'data': {'results': [...], 'total': N}}`. [subscribers()](../reference/subscribers.md#listmonk.subscribers) pages until `total` is reached, so set `total` to the number of results you return unless you are testing pagination.
 - `/api/templates` is the exception and returns a flat list: `{'data': [...]}`.
-- Single-item endpoints return `{'data': {...}}`. Deletes and status endpoints return `{'data': true}`.
+- Single-item endpoints return `{'data': {...}}`, and so does the campaign status endpoint (`/api/campaigns/{id}/status` answers with the updated campaign). Deletes and the other action endpoints (setting the default template, the health check, a transactional send) return `{'data': true}`.
 - Campaign and template previews return raw HTML, not JSON. `httpx2.Response(200, request=request, text='<h1>Hi</h1>')` does it.
 - The direct subscriber endpoint `/api/subscribers/{id}` answers an unknown ID with status 400; the client turns that into `None`.
 - Timestamps are ISO strings such as `'2026-01-01T00:00:00.000000Z'`; the models parse them into `datetime` objects.

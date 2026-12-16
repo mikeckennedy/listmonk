@@ -34,6 +34,20 @@ reset = listmonk.create_template(
 
 The `tx` template's ID is what you pass to [`send_transactional_email()`](../reference/send_transactional_email.md); a campaign template's ID is what you pass to [`create_campaign()`](../reference/create_campaign.md). They are not interchangeable.
 
+## The unsubscribe link
+
+Every campaign needs a way out, and Listmonk has one built in. Put `{{ UnsubscribeURL }}` in your campaign template, usually in the footer:
+
+``` html
+<footer>
+  <a href="{{ UnsubscribeURL }}">Unsubscribe</a>
+</footer>
+```
+
+Listmonk fills in a link unique to each subscriber and campaign. It leads to Listmonk's own unsubscribe page, which takes the person off that campaign's lists. If "Allow blocklisting" is on in Listmonk's privacy settings, the page also offers to block all future email, which is the same as [`block_subscriber()`](../reference/block_subscriber.md). Turn on the `List-Unsubscribe` header setting there too, and mail clients show their own unsubscribe button that uses the same link. `{{ ManageURL }}` is the related link to a page where people manage their lists themselves.
+
+These are campaign functions; a `tx` template has no campaign to unsubscribe from. If you would rather keep unsubscribing inside your own app, link to your page instead and use the [unsubscribe recipe](../recipes/unsubscribe-link.md).
+
 ## Reading and previewing
 
 ``` python
@@ -63,7 +77,7 @@ tmpl = listmonk.update_template(tmpl)
 listmonk.set_default_template(3)  # True, or False if there is no template 3
 ```
 
-[`set_default_template()`](../reference/set_default_template.md) marks a template as the default for its type. A campaign created with `template_id=None` renders with the default campaign template, so this is how you change the look of every campaign that does not pick one explicitly.
+[`set_default_template()`](../reference/set_default_template.md) marks a template as the default for its type. A campaign created with `template_id=None` renders with the default campaign template, so this is how you change the look of every campaign created afterwards that does not pick one explicitly. Campaigns that already exist keep the template they were created with.
 
 ## Deleting
 

@@ -4,7 +4,7 @@ Get the campaigns on the server, optionally filtered on the server side.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1278-L1367)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1279-L1368)
 
 ``` python
 campaigns(
