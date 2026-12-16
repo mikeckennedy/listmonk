@@ -10,14 +10,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 ### Changed
-* `create_template()` checks for the `{{ template "content" . }}` placeholder only in campaign templates (`type='campaign'`, or no `type`), and accepts any spacing inside the braces, e.g. `{{template "content" .}}`, using the same pattern as the server. Transactional (`tx`) and `campaign_visual` templates used to be rejected without the placeholder even though Listmonk accepts them. The `ValueError` message now says the placeholder is required, not that it must "appear exactly once", which was never checked
-* `subscriber_by_email()` matches case-insensitively and ignores surrounding whitespace. It filters on `LOWER(subscribers.email)`, the expression Listmonk's unique email index uses, so `create_subscriber('Pat@Example.com')` followed by `subscriber_by_email('Pat@Example.com')` now finds the subscriber instead of returning `None`. Because the email is lowercased before it is quoted, the SQL `query` sent to the server changes from `subscribers.email='...'` to `LOWER(subscribers.email)='...'`
-* `update_list()` sends the list's current tags back when you omit `tags`. Listmonk's update query overwrites tags on every call, so an update such as `update_list(7, list_name='Course News')` used to wipe the list's tags. This costs one extra `GET` per update; pass `tags=` to skip it
-* Internal helpers in `listmonk.impl` were renamed and the request code was consolidated: `validate_state()` is now `require_login()` (its `url` parameter is gone), `test_user_pw_on_server()` is now `server_accepts_credentials()`, and `_validate_and_parse_json_response()`, `_fragment_of_subscribers()`, and `_subscriber_filter()` are now `parsed_json()`, `subscriber_page()`, and `subscriber_filter()`. None of these were exported from `listmonk` or documented, but code that reached into `listmonk.impl` for them must update. Patching `httpx2.get`/`post`/`put`/`delete` in tests still works
 
 ### Deprecated
 
 ### Removed
+
+### Fixed
+
+### Security
+
+## [1.0.36] - 2026-12-15
+
+### Changed
+* `create_template()` checks for the `{{ template "content" . }}` placeholder only in campaign templates (`type='campaign'`, or no `type`), and accepts any spacing inside the braces, e.g. `{{template "content" .}}`, using the same pattern as the server. Transactional (`tx`) and `campaign_visual` templates used to be rejected without the placeholder even though Listmonk accepts them. The `ValueError` message now says the placeholder is required, not that it must "appear exactly once", which was never checked
+* `subscriber_by_email()` matches case-insensitively and ignores surrounding whitespace. It filters on `LOWER(subscribers.email)`, the expression Listmonk's unique email index uses, so `create_subscriber('Pat@Example.com')` followed by `subscriber_by_email('Pat@Example.com')` now finds the subscriber instead of returning `None`. Because the email is lowercased before it is quoted, the SQL `query` sent to the server changes from `subscribers.email='...'` to `LOWER(subscribers.email)='...'`
+* `update_list()` sends the list's current tags back when you omit `tags`. Listmonk's update query overwrites tags on every call, so an update such as `update_list(7, list_name='Course News')` used to wipe the list's tags. This costs one extra `GET` per update; pass `tags=` to skip it
+* Internal helpers in `listmonk.impl` were renamed and the request code was consolidated: `validate_state()` is now `require_login()` (its `url` parameter is gone), `test_user_pw_on_server()` is now `server_accepts_credentials()`, and `_validate_and_parse_json_response()`, `_fragment_of_subscribers()`, and `_subscriber_filter()` are now `parsed_json()`, `subscriber_page()`, and `subscriber_filter()`. None of these were exported from `listmonk` or documented, but code that reached into `listmonk.impl` for them must update. Patching `httpx2.get`/`post`/`put`/`delete` in tests still works
 
 ### Fixed
 * `campaign_by_id()` and `template_by_id()` return `None` for an unknown ID. Listmonk answers one with HTTP 400, not an empty `200`, so they used to raise `httpx2.HTTPStatusError`, and so did everything that looks the item up first. `delete_campaign()`, `test_campaign()`, `delete_template()`, and `set_default_template()` now return `False`, and `set_campaign_status()` with its `start_campaign()`, `pause_campaign()`, and `cancel_campaign()` wrappers returns `None`, as documented. Any other 4xx/5xx still raises
@@ -32,8 +40,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * The README, the templates and error-handling guides, and `skills/listmonk/SKILL.md` describe the campaign-only placeholder rule, and the `tx` template examples no longer carry a placeholder they do not need
 * Tests for a missing campaign or template now fake the HTTP 400 Listmonk really sends, instead of a `200` with empty `data` that hid the not-found bug
 * The docs site is built with great-docs 0.18.0
-
-### Security
 
 ## [1.0.35] - 2026-12-15
 
