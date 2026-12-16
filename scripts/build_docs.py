@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the docs and mirror the static site into the committed repo-root docs/ folder.
 
-The docs sources (great-docs.yml, user_guide/, skills/, assets/) live in docs-source/. Great
+The docs sources (great-docs.yml, user_guide/, recipes/, skills/, assets/) live in docs-source/. Great
 Docs writes its output to docs-source/_site/, which is ephemeral (gitignored and regenerated
 each build). The site we actually
 publish lives in a committed repo-root docs/ folder that the server serves via nginx after
@@ -21,6 +21,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent  # holds pyproject.toml
 SITE = REPO_ROOT / 'docs-source' / '_site'
 DEST = REPO_ROOT / 'docs'
+REDIRECTS = REPO_ROOT / 'docs-source' / 'redirects'
 
 # Files the published site must contain for agents and crawlers; see docs-source/great-docs.yml.
 REQUIRED_OUTPUTS = (
@@ -58,6 +59,10 @@ def main() -> int:
     if DEST.exists():
         shutil.rmtree(DEST)
     shutil.copytree(SITE, DEST)
+
+    # A page that moved keeps its old URL as a small redirect page. Great Docs has no redirect
+    # support, so these are plain HTML files copied over the built site.
+    shutil.copytree(REDIRECTS, DEST, dirs_exist_ok=True)
     print(f'Mirrored -> {DEST} ({sum(1 for p in DEST.rglob("*") if p.is_file())} files)')
     return 0
 

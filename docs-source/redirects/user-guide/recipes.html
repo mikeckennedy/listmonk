@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!-- The recipes used to share this one page. They now have a page each under recipes/; this
+     page sends old links, including the old per-recipe #anchors, to the matching new page. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Recipes have moved</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://mkennedy.codes/docs/listmonk/recipes/">
+  <script>
+    var moved = {
+      'handle-a-signup-form': 'signup-form.html',
+      'handle-an-unsubscribe-link': 'unsubscribe-link.html',
+      'send-a-receipt-with-a-pdf': 'receipt-with-pdf.html',
+      'send-a-password-reset': 'password-reset.html',
+      'sync-your-user-table-into-a-list': 'sync-user-table.html',
+      'send-a-newsletter-from-code': 'newsletter.html',
+      'add-a-health-check-to-your-app': 'health-check.html'
+    };
+    var page = moved[window.location.hash.slice(1)] || '';
+    window.location.replace('../recipes/' + page);
+  </script>
+  <meta http-equiv="refresh" content="0; url=../recipes/">
+</head>
+<body>
+  <p>The recipes have moved to <a href="../recipes/">their own section</a>, one page each.</p>
+</body>
+</html>

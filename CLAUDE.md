@@ -14,7 +14,7 @@ This is a Python client library for the Listmonk email platform. The library pro
 - **`listmonk/urls.py`**: API endpoint URL constants
 - **`listmonk/errors/__init__.py`**: Custom exception classes
 - **`tests/`**: Behavior tests against an in-memory fake of the Listmonk API (see Testing below)
-- **`docs-source/`**: Docs site sources: `great-docs.yml`, `user_guide/`, `recipes/` (one page per recipe, shown under their own Recipes navbar item), the hand-written agent skill at `skills/listmonk/SKILL.md`, and `assets/` (logo and banner)
+- **`docs-source/`**: Docs site sources: `great-docs.yml`, `user_guide/`, `recipes/` (one page per recipe, shown under their own Recipes navbar item), `redirects/` (plain HTML redirect pages that `build_docs.py` copies over the built site so moved pages keep their old URLs), the hand-written agent skill at `skills/listmonk/SKILL.md`, and `assets/` (logo and banner)
 - **`docs/`**: The generated, committed docs site; never edit by hand
 - **`scripts/`**: `build_docs.py` builds the docs into `docs/`; `serve_docs.py` previews them under the production subpath
 
