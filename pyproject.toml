@@ -82,6 +82,14 @@ exclude = [
     "/docs",
     "/docs-source",
     "/.great-docs-cache",
+    "/scripts",
+    "/dev-docs",
+    "/.vscode",
+    "/CLAUDE.md",
+    "/AGENTS.md",
+    "/GEMINI.md",
+    "/requirements.txt",
+    "/requirements.piptools",
     "/test",
 ]
 
@@ -95,5 +103,13 @@ exclude = [
     "/docs",
     "/docs-source",
     "/.great-docs-cache",
+    "/scripts",
+    "/dev-docs",
+    "/.vscode",
+    "/CLAUDE.md",
+    "/AGENTS.md",
+    "/GEMINI.md",
+    "/requirements.txt",
+    "/requirements.piptools",
     "/test",
 ]
