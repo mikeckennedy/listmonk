@@ -4,7 +4,7 @@ Retrieve a single template by its numeric ID.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2386-L2429)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1996-L2031)
 
 ``` python
 template_by_id(
@@ -26,7 +26,7 @@ Optional per-request timeout; defaults to 10 seconds.
 `Optional[models.Template]`  
 A models.Template built from the server's response for the given ID, or
 
-None if the server returns no template data.
+None if no template has that ID (Listmonk answers an unknown ID with HTTP 400).
 
 ## Raises
 
@@ -34,7 +34,7 @@ None if the server returns no template data.
 If the base URL has not been set or you have not logged in.
 
 `httpx2.HTTPStatusError`  
-If the server responds with a 4xx or 5xx status (e.g. an unknown template ID).
+If the server responds with a 4xx or 5xx status other than the 400 it uses for an unknown ID.
 
 `ValidationError`  
 If the response is empty or is not valid JSON.

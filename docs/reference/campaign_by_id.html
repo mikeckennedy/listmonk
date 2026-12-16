@@ -251,7 +251,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="doc-usage-source">
 <p>Usage</p>
-<p><a href="https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1636-L1679" target="_blank" rel="noopener">Source</a></p>
+<p><a href="https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1335-L1370" target="_blank" rel="noopener">Source</a></p>
 </div>
 <div class="doc-signature doc-function">
 <div class="sourceCode" id="cb1"><pre class="sourceCode pythonsignature"><code class="sourceCode pythonsignature"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">campaign_by_id</span>(</span>
@@ -280,8 +280,8 @@ Optional per-request timeout; defaults to 10 seconds.
 <dl>
 <dt><code> <span class="doc-parameter-annotation">Optional[models.Campaign]</span></code></dt>
 <dd>
-<p>A Campaign object with the full details of the campaign, or None if the</p>
-server returns no campaign data for the given ID.
+<p>A Campaign object with the full details of the campaign, or None if no</p>
+campaign has that ID (Listmonk answers an unknown ID with HTTP 400).
 </dd>
 </dl>
 </div>
@@ -296,7 +296,7 @@ server returns no campaign data for the given ID.
 </dd>
 <dt><code> <span class="doc-parameter-annotation">httpx2.HTTPStatusError</span></code></dt>
 <dd>
-<p>If the server responds with a 4xx or 5xx status.</p>
+<p>If the server responds with a 4xx or 5xx status other than the 400 it uses for an unknown ID.</p>
 </dd>
 <dt><code> <span class="doc-parameter-annotation">ValidationError</span></code></dt>
 <dd>

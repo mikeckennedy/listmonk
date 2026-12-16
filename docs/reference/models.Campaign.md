@@ -4,7 +4,7 @@ An email campaign on the Listmonk instance.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L190-L251)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L191-L252)
 
 ``` python
 models.Campaign()

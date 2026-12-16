@@ -4,7 +4,7 @@ Move a campaign to a new lifecycle status.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1997-L2057)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1649-L1699)
 
 ``` python
 set_campaign_status(

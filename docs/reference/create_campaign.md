@@ -4,7 +4,7 @@ Create a new campaign with the given parameters.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1735-L1845)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1412-L1511)
 
 ``` python
 create_campaign(
@@ -83,7 +83,7 @@ A Campaign object with the full details of the newly created campaign.
 ## Raises
 
 `ValueError`  
-If `name` is empty after stripping or `subject` is empty.
+If `name` or `subject` is empty after stripping.
 
 `OperationNotAllowedError`  
 If the base URL is not set or you have not logged in.

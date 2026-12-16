@@ -4,7 +4,7 @@ Update an existing mailing list on the server.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2870-L2964)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2395-L2474)
 
 ``` python
 update_list(
@@ -19,7 +19,7 @@ update_list(
 )
 ```
 
-Only the parameters you pass (that are not None) are included in the update payload, so omitted fields are left unchanged.
+Only the parameters you pass (that are not None) are included in the update payload, so omitted fields are left unchanged. Listmonk overwrites a list's tags on every update, so when `tags` is omitted the list's current tags are fetched and sent back, which costs one extra request.
 
 ## Parameters
 

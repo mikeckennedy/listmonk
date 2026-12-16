@@ -4,7 +4,7 @@ A rendered preview of a template.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L418-L431)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L407-L420)
 
 ``` python
 models.TemplatePreview()

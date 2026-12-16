@@ -4,7 +4,7 @@ A file uploaded to the Listmonk media library.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L434-L461)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L423-L450)
 
 ``` python
 models.Media()

@@ -251,7 +251,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="doc-usage-source">
 <p>Usage</p>
-<p><a href="https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2307-L2377" target="_blank" rel="noopener">Source</a></p>
+<p><a href="https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1927-L1987" target="_blank" rel="noopener">Source</a></p>
 </div>
 <div class="doc-signature doc-function">
 <div class="sourceCode" id="cb1"><pre class="sourceCode pythonsignature"><code class="sourceCode pythonsignature"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">create_template</span>(</span>
@@ -264,7 +264,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 </div>
 <div class="doc-text">
-<p>The body must contain the placeholder {{ template “content” . }} exactly where the rendered content should be injected; a template is rejected without it.</p>
+<p>A campaign template’s body must contain the placeholder {{ template “content” . }} where the rendered campaign content should be injected; one without it is rejected. Other template types (such as ‘tx’ and ‘campaign_visual’) have no such requirement.</p>
 </div>
 <section id="parameters" class="level2 doc-parameters">
 <h2 class="doc-parameters anchored" data-anchor-id="parameters">Parameters</h2>
@@ -276,11 +276,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </dd>
 <dt><code><span class="doc-parameter-name">body</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">str</span></code></dt>
 <dd>
-<p>The template body markup. Required, and must contain the {{ template “content” . }} placeholder.</p>
+<p>The template body markup. Required; for campaign templates it must contain the {{ template “content” . }} placeholder.</p>
 </dd>
 <dt><code><span class="doc-parameter-name">type</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">Optional[str]</span> <span class="doc-parameter-default-sep op">=</span> <span class="doc-parameter-default">None</span></code></dt>
 <dd>
-<p>The template type, e.g.&nbsp;‘campaign’ or ‘tx’ (transactional).</p>
+<p>The template type, e.g.&nbsp;‘campaign’ or ‘tx’ (transactional). When omitted, the body is checked as a campaign template.</p>
 </dd>
 <dt><code><span class="doc-parameter-name">is_default</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">Optional[bool]</span> <span class="doc-parameter-default-sep op">=</span> <span class="doc-parameter-default">None</span></code></dt>
 <dd>
@@ -314,7 +314,7 @@ A models.Template representing the newly created template.
 <dl>
 <dt><code> <span class="doc-parameter-annotation">ValueError</span></code></dt>
 <dd>
-<p>If name is empty, if body is empty, or if body does not contain the {{ template “content” . }} placeholder.</p>
+<p>If name is empty, if body is empty, or if a campaign template’s body does not contain the {{ template “content” . }} placeholder.</p>
 </dd>
 <dt><code> <span class="doc-parameter-annotation">OperationNotAllowedError</span></code></dt>
 <dd>

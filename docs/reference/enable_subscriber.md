@@ -4,7 +4,7 @@ Set a subscriber's status to enabled so they will receive campaigns.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1012-L1039)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L869-L896)
 
 ``` python
 enable_subscriber(

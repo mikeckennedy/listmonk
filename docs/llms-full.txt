@@ -306,16 +306,13 @@ Get the full details of a single mailing list by its ID.
 
 <code> [ValidationError]{.doc-parameter-annotation}</code>
 
-:   If the server returns an empty or invalid JSON response.
+:   If the server returns an empty or invalid JSON response, or a
+    result set that does not contain the requested list_id (a workaround for a
+    known Listmonk server quirk).
 
 <code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
 
 :   If the server responds with a 4xx or 5xx status.
-
-<code> [ValidationError]{.doc-parameter-annotation}</code>
-
-:   If the server returns a result set that does not contain the
-    requested list_id (a workaround for a known Listmonk server quirk).
 :::
 
 ## Examples {.doc-examples}
@@ -413,7 +410,9 @@ Update an existing mailing list on the server.
 ::: {.doc-text}
 
 Only the parameters you pass (that are not None) are included in the update
-payload, so omitted fields are left unchanged.
+payload, so omitted fields are left unchanged. Listmonk overwrites a list's tags on
+every update, so when ``tags`` is omitted the list's current tags are fetched and
+sent back, which costs one extra request.
 :::
 
 ## Parameters {.doc-parameters}
@@ -629,9 +628,10 @@ Retrieve a single subscriber by their email address (e.g. "some_user@talkpython.
 
 ::: {.doc-text}
 
-The email is matched exactly against ``subscribers.email`` on the server and the first
-matching subscriber is returned. The address is sent as a quoted SQL literal (embedded
-quotes escaped, the whole filter URL-encoded), so untrusted input cannot widen the match.
+The email is matched case-insensitively and without surrounding whitespace, the same
+way Listmonk enforces email uniqueness, and the first matching subscriber is returned.
+The address is sent as a quoted SQL literal (embedded quotes escaped, the whole filter
+URL-encoded), so untrusted input cannot widen the match.
 :::
 
 ## Parameters {.doc-parameters}
@@ -740,7 +740,7 @@ which is reported here as None rather than raised.
 
 subscriber_by_uuid(subscriber_uuid: str, timeout_config: Optional[httpx2.Timeout] = None) -> Optional[models.Subscriber]
 
-Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740adpcm6ed").
+Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740a8cd6a7ed").
 
 ::: {.doc-text}
 
@@ -754,7 +754,7 @@ matches nothing rather than widening the filter.
 ::: {.doc-definition-items}
 <code>[subscriber_uuid]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
 
-:   UUID of the subscriber to look up (e.g. "c37786af-e6ab-4260-9b49-740adpcm6ed").
+:   UUID of the subscriber to look up (e.g. "c37786af-e6ab-4260-9b49-740a8cd6a7ed").
 
 <code>[timeout_config]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[httpx2.Timeout]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
 
@@ -1444,9 +1444,9 @@ Get the full details of a campaign with the given ID.
 ::: {.doc-definition-items}
 <code> [Optional[models.Campaign]]{.doc-parameter-annotation}</code>
 
-:   A Campaign object with the full details of the campaign, or None if the
+:   A Campaign object with the full details of the campaign, or None if no
 
-    server returns no campaign data for the given ID.
+    campaign has that ID (Listmonk answers an unknown ID with HTTP 400).
 :::
 
 ## Raises {.doc-raises}
@@ -1458,7 +1458,8 @@ Get the full details of a campaign with the given ID.
 
 <code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
 
-:   If the server responds with a 4xx or 5xx status.
+:   If the server responds with a 4xx or 5xx status other
+    than the 400 it uses for an unknown ID.
 
 <code> [ValidationError]{.doc-parameter-annotation}</code>
 
@@ -1659,7 +1660,7 @@ falls back to the instance settings when omitted).
 ::: {.doc-definition-items}
 <code> [ValueError]{.doc-parameter-annotation}</code>
 
-:   If ``name`` is empty after stripping or ``subject`` is empty.
+:   If ``name`` or ``subject`` is empty after stripping.
 
 <code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
 
@@ -2299,7 +2300,7 @@ Retrieve a single template by its numeric ID.
 
 :   A models.Template built from the server's response for the given ID, or
 
-    None if the server returns no template data.
+    None if no template has that ID (Listmonk answers an unknown ID with HTTP 400).
 :::
 
 ## Raises {.doc-raises}
@@ -2311,7 +2312,8 @@ Retrieve a single template by its numeric ID.
 
 <code> [httpx2.HTTPStatusError]{.doc-parameter-annotation}</code>
 
-:   If the server responds with a 4xx or 5xx status (e.g. an unknown template ID).
+:   If the server responds with a 4xx or 5xx status other
+    than the 400 it uses for an unknown ID.
 
 <code> [ValidationError]{.doc-parameter-annotation}</code>
 
@@ -2450,8 +2452,9 @@ Create a new template on the Listmonk instance.
 
 ::: {.doc-text}
 
-The body must contain the placeholder {{ template "content" . }} exactly where
-the rendered content should be injected; a template is rejected without it.
+A campaign template's body must contain the placeholder {{ template "content" . }}
+where the rendered campaign content should be injected; one without it is rejected.
+Other template types (such as 'tx' and 'campaign_visual') have no such requirement.
 :::
 
 ## Parameters {.doc-parameters}
@@ -2463,12 +2466,13 @@ the rendered content should be injected; a template is rejected without it.
 
 <code>[body]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
 
-:   The template body markup. Required, and must contain the
-    {{ template "content" . }} placeholder.
+:   The template body markup. Required; for campaign templates it must
+    contain the {{ template "content" . }} placeholder.
 
 <code>[type]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
 
-:   The template type, e.g. 'campaign' or 'tx' (transactional).
+:   The template type, e.g. 'campaign' or 'tx' (transactional). When omitted,
+    the body is checked as a campaign template.
 
 <code>[is_default]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[bool]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
 
@@ -2496,8 +2500,8 @@ the rendered content should be injected; a template is rejected without it.
 ::: {.doc-definition-items}
 <code> [ValueError]{.doc-parameter-annotation}</code>
 
-:   If name is empty, if body is empty, or if body does not
-    contain the {{ template "content" . }} placeholder.
+:   If name is empty, if body is empty, or if a campaign template's
+    body does not contain the {{ template "content" . }} placeholder.
 
 <code> [OperationNotAllowedError]{.doc-parameter-annotation}</code>
 
@@ -3330,29 +3334,7 @@ True
 
 validate_send_at(cls, fld: datetime.datetime) -> Optional[datetime.datetime]
 
-Drop a send_at value that is already in the past.
-
-::: {.doc-text}
-
-Listmonk rejects updates whose scheduled send time has passed, so a past
-send_at is replaced with None (unscheduling the campaign).
-:::
-
-## Parameters {.doc-parameters}
-
-::: {.doc-definition-items}
-<code>[fld]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [datetime.datetime]{.doc-parameter-annotation}</code>
-
-:   The incoming send_at value.
-:::
-
-## Returns {.doc-returns}
-
-::: {.doc-definition-items}
-<code> [Optional[datetime.datetime]]{.doc-parameter-annotation}</code>
-
-:   The original datetime, or None if it is in the past.
-:::
+Listmonk rejects an update whose scheduled send time has passed, so a past send_at becomes None.
 
 CampaignPreview()
 

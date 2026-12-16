@@ -252,7 +252,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="doc-usage-source">
 <p>Usage</p>
-<p><a href="https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L310-L344" target="_blank" rel="noopener">Source</a></p>
+<p><a href="https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L310-L333" target="_blank" rel="noopener">Source</a></p>
 </div>
 <div class="doc-signature doc-class">
 <div class="sourceCode" id="cb1"><pre class="sourceCode pythonsignature"><code class="sourceCode pythonsignature"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">models</span><span class="op">.</span><span class="fu">UpdateCampaignModel</span>()</span></code></pre></div>
@@ -280,7 +280,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td><a href="#listmonk.models.UpdateCampaignModel.validate_send_at" class="doc-function doc-label doc-label-method">validate_send_at()</a></td>
-<td>Drop a send_at value that is already in the past.</td>
+<td>Listmonk rejects an update whose scheduled send time has passed, so a past send_at becomes None.</td>
 </tr>
 </tbody>
 </table>
@@ -290,42 +290,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="validate_send_at" class="level3">
 <h3 class="anchored" data-anchor-id="validate_send_at"><span class="doc-object-name doc-function doc-label doc-label-method">validate_send_at()</span></h3>
 <div class="doc-subject">
-<p>Drop a send_at value that is already in the past.</p>
+<p>Listmonk rejects an update whose scheduled send time has passed, so a past send_at becomes None.</p>
 </div>
 <div class="doc-usage-source">
 <p>Usage</p>
-<p><a href="https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L326-L344" target="_blank" rel="noopener">Source</a></p>
+<p><a href="https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L326-L333" target="_blank" rel="noopener">Source</a></p>
 </div>
 <div class="doc-signature doc-function">
 <div class="sourceCode" id="cb3"><pre class="sourceCode pythonsignature"><code class="sourceCode pythonsignature"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">validate_send_at</span>(<span class="va">fld</span>)</span></code></pre></div>
 </div>
-<div class="doc-text">
-<p>Listmonk rejects updates whose scheduled send time has passed, so a past send_at is replaced with None (unscheduling the campaign).</p>
-</div>
-<section id="parameters" class="level4 doc-parameters">
-<h4 class="doc-parameters anchored" data-anchor-id="parameters">Parameters</h4>
-<div class="doc-definition-items">
-<dl>
-<dt><code><span class="doc-parameter-name">fld</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">datetime.datetime</span></code></dt>
-<dd>
-The incoming send_at value.
-</dd>
-</dl>
-</div>
-</section>
-<section id="returns" class="level4 doc-returns">
-<h4 class="doc-returns anchored" data-anchor-id="returns">Returns</h4>
-<div class="doc-definition-items">
-<dl>
-<dt><code> <span class="doc-parameter-annotation">Optional[datetime.datetime]</span></code></dt>
-<dd>
-The original datetime, or None if it is in the past.
-</dd>
-</dl>
-</div>
 
 
-</section>
 </section>
 </section>
 

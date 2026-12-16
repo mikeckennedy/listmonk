@@ -4,7 +4,7 @@ The payload used to update an existing campaign.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L310-L344)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L310-L333)
 
 ``` python
 models.UpdateCampaignModel()
@@ -26,28 +26,16 @@ True
 
 | Name | Description |
 |----|----|
-| [validate_send_at()](#listmonk.models.UpdateCampaignModel.validate_send_at) | Drop a send_at value that is already in the past. |
+| [validate_send_at()](#listmonk.models.UpdateCampaignModel.validate_send_at) | Listmonk rejects an update whose scheduled send time has passed, so a past send_at becomes None. |
 
 ### validate_send_at()
 
-Drop a send_at value that is already in the past.
+Listmonk rejects an update whose scheduled send time has passed, so a past send_at becomes None.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L326-L344)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L326-L333)
 
 ``` python
 validate_send_at(fld)
 ```
-
-Listmonk rejects updates whose scheduled send time has passed, so a past send_at is replaced with None (unscheduling the campaign).
-
-#### Parameters
-
-`fld: datetime.datetime`  
-The incoming send_at value.
-
-#### Returns
-
-`Optional[datetime.datetime]`  
-The original datetime, or None if it is in the past.

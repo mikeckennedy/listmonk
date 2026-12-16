@@ -30,7 +30,7 @@
 - [subscribers](https://mkennedy.codes/docs/listmonk/reference/subscribers.html): Get the list of subscribers matching the given criteria, or all subscribers if no criteria are given
 - [subscriber_by_email](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_email.html): Retrieve a single subscriber by their email address (e.g. "some_user@talkpython.fm")
 - [subscriber_by_id](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_id.html): Retrieve a single subscriber by their numeric Listmonk ID (e.g. 201)
-- [subscriber_by_uuid](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_uuid.html): Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740adpcm6ed")
+- [subscriber_by_uuid](https://mkennedy.codes/docs/listmonk/reference/subscriber_by_uuid.html): Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740a8cd6a7ed")
 - [create_subscriber](https://mkennedy.codes/docs/listmonk/reference/create_subscriber.html): Create a new subscriber on the Listmonk server
 - [update_subscriber](https://mkennedy.codes/docs/listmonk/reference/update_subscriber.html): Update many aspects of a subscriber: email and name, custom attribute data, list membership, and status
 - [add_subscribers_to_lists](https://mkennedy.codes/docs/listmonk/reference/add_subscribers_to_lists.html): Add a number of subscribers to a number of lists in a single bulk operation

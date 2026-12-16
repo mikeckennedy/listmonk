@@ -4,7 +4,7 @@ Confirm a subscriber's opt-in to a list via the API.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L749-L806)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L639-L684)
 
 ``` python
 confirm_optin(

@@ -4,7 +4,7 @@ Retrieve a single subscriber by their email address (e.g. "some_user@talkpython
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L426-L472)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L353-L390)
 
 ``` python
 subscriber_by_email(
@@ -13,7 +13,7 @@ subscriber_by_email(
 )
 ```
 
-The email is matched exactly against `subscribers.email` on the server and the first matching subscriber is returned. The address is sent as a quoted SQL literal (embedded quotes escaped, the whole filter URL-encoded), so untrusted input cannot widen the match.
+The email is matched case-insensitively and without surrounding whitespace, the same way Listmonk enforces email uniqueness, and the first matching subscriber is returned. The address is sent as a quoted SQL literal (embedded quotes escaped, the whole filter URL-encoded), so untrusted input cannot widen the match.
 
 ## Parameters
 

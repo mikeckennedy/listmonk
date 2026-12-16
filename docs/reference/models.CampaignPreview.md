@@ -4,7 +4,7 @@ A rendered preview of a campaign.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L347-L360)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L336-L349)
 
 ``` python
 models.CampaignPreview()

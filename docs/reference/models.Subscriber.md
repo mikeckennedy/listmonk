@@ -4,7 +4,7 @@ A subscriber (contact) on the Listmonk instance.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L109-L151)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L109-L152)
 
 ``` python
 models.Subscriber()

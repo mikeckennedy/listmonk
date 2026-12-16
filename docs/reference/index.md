@@ -54,7 +54,7 @@ Retrieve a single subscriber by their email address (e.g. "some_user@talkpython
 Retrieve a single subscriber by their numeric Listmonk ID (e.g. 201).
 
 [subscriber_by_uuid()](subscriber_by_uuid.md#listmonk.subscriber_by_uuid)  
-Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740adpcm6ed").
+Retrieve a single subscriber by their UUID (e.g. "c37786af-e6ab-4260-9b49-740a8cd6a7ed").
 
 [create_subscriber()](create_subscriber.md#listmonk.create_subscriber)  
 Create a new subscriber on the Listmonk server.

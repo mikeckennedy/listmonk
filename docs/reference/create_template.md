@@ -4,7 +4,7 @@ Create a new template on the Listmonk instance.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L2307-L2377)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1927-L1987)
 
 ``` python
 create_template(
@@ -17,7 +17,7 @@ create_template(
 )
 ```
 
-The body must contain the placeholder {{ template "content" . }} exactly where the rendered content should be injected; a template is rejected without it.
+A campaign template's body must contain the placeholder {{ template "content" . }} where the rendered campaign content should be injected; one without it is rejected. Other template types (such as 'tx' and 'campaign_visual') have no such requirement.
 
 ## Parameters
 
@@ -25,10 +25,10 @@ The body must contain the placeholder {{ template "content" . }} exactly where t
 The template name. Required; a ValueError is raised if empty.
 
 `body: str`  
-The template body markup. Required, and must contain the {{ template "content" . }} placeholder.
+The template body markup. Required; for campaign templates it must contain the {{ template "content" . }} placeholder.
 
 `type: Optional[str] = None`  
-The template type, e.g. 'campaign' or 'tx' (transactional).
+The template type, e.g. 'campaign' or 'tx' (transactional). When omitted, the body is checked as a campaign template.
 
 `is_default: Optional[bool] = None`  
 Whether the new template should become the default for its type.
@@ -47,7 +47,7 @@ A models.Template representing the newly created template.
 ## Raises
 
 `ValueError`  
-If name is empty, if body is empty, or if body does not contain the {{ template "content" . }} placeholder.
+If name is empty, if body is empty, or if a campaign template's body does not contain the {{ template "content" . }} placeholder.
 
 `OperationNotAllowedError`  
 If the base URL has not been set or you have not logged in.

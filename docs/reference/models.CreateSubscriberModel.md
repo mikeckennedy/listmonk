@@ -4,7 +4,7 @@ The payload used to create a new subscriber.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L154-L187)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L155-L188)
 
 ``` python
 models.CreateSubscriberModel()

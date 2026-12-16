@@ -563,7 +563,7 @@
     "href": "reference/models.UpdateCampaignModel.html#methods",
     "title": "models.UpdateCampaignModel",
     "section": "Methods",
-    "text": "Methods\n\n\n\nName\nDescription\n\n\n\n\nvalidate_send_at()\nDrop a send_at value that is already in the past.\n\n\n\n\n\n\n\nvalidate_send_at()\n\nDrop a send_at value that is already in the past.\n\n\nUsage\nSource\n\n\nvalidate_send_at(fld)\n\n\nListmonk rejects updates whose scheduled send time has passed, so a past send_at is replaced with None (unscheduling the campaign).\n\n\nParameters\n\n\nfld: datetime.datetime\n\nThe incoming send_at value.\n\n\n\n\n\nReturns\n\n\n Optional[datetime.datetime]\n\nThe original datetime, or None if it is in the past.",
+    "text": "Methods\n\n\n\nName\nDescription\n\n\n\n\nvalidate_send_at()\nListmonk rejects an update whose scheduled send time has passed, so a past send_at becomes None.\n\n\n\n\n\n\n\nvalidate_send_at()\n\nListmonk rejects an update whose scheduled send time has passed, so a past send_at becomes None.\n\n\nUsage\nSource\n\n\nvalidate_send_at(fld)",
     "crumbs": [
       "API Reference",
       "Data Models",
@@ -791,7 +791,7 @@
     "href": "reference/list_by_id.html#raises",
     "title": "list_by_id()",
     "section": "Raises",
-    "text": "Raises\n\n\n OperationNotAllowedError\n\nIf the base URL is not set or you are not logged in.\n\n ValidationError\n\nIf the server returns an empty or invalid JSON response.\n\n httpx2.HTTPStatusError\n\nIf the server responds with a 4xx or 5xx status.\n\n ValidationError\n\nIf the server returns a result set that does not contain the requested list_id (a workaround for a known Listmonk server quirk).",
+    "text": "Raises\n\n\n OperationNotAllowedError\n\nIf the base URL is not set or you are not logged in.\n\n ValidationError\n\nIf the server returns an empty or invalid JSON response, or a result set that does not contain the requested list_id (a workaround for a known Listmonk server quirk).\n\n httpx2.HTTPStatusError\n\nIf the server responds with a 4xx or 5xx status.",
     "crumbs": [
       "API Reference",
       "Mailing Lists",
@@ -848,7 +848,7 @@
     "href": "reference/index.html#subscribers",
     "title": "API Reference",
     "section": "Subscribers",
-    "text": "Subscribers\n\nCreate, query, update, and manage the status of subscribers.\n\n\nsubscribers()\n\nGet the list of subscribers matching the given criteria, or all subscribers if no criteria are given.\n\nsubscriber_by_email()\n\nRetrieve a single subscriber by their email address (e.g. “some_user@talkpython.fm”).\n\nsubscriber_by_id()\n\nRetrieve a single subscriber by their numeric Listmonk ID (e.g. 201).\n\nsubscriber_by_uuid()\n\nRetrieve a single subscriber by their UUID (e.g. “c37786af-e6ab-4260-9b49-740adpcm6ed”).\n\ncreate_subscriber()\n\nCreate a new subscriber on the Listmonk server.\n\nupdate_subscriber()\n\nUpdate many aspects of a subscriber: email and name, custom attribute data, list membership, and status.\n\nadd_subscribers_to_lists()\n\nAdd a number of subscribers to a number of lists in a single bulk operation.\n\nenable_subscriber()\n\nSet a subscriber’s status to enabled so they will receive campaigns.\n\ndisable_subscriber()\n\nSet a subscriber’s status to disabled, pausing their subscription so they will not receive campaigns.\n\nblock_subscriber()\n\nAdd a subscriber to the blocklist, effectively unsubscribing them so they will not receive any mail.\n\nconfirm_optin()\n\nConfirm a subscriber’s opt-in to a list via the API.\n\ndelete_subscriber()\n\nCompletely delete a subscriber from your system (as if they were never there).",
+    "text": "Subscribers\n\nCreate, query, update, and manage the status of subscribers.\n\n\nsubscribers()\n\nGet the list of subscribers matching the given criteria, or all subscribers if no criteria are given.\n\nsubscriber_by_email()\n\nRetrieve a single subscriber by their email address (e.g. “some_user@talkpython.fm”).\n\nsubscriber_by_id()\n\nRetrieve a single subscriber by their numeric Listmonk ID (e.g. 201).\n\nsubscriber_by_uuid()\n\nRetrieve a single subscriber by their UUID (e.g. “c37786af-e6ab-4260-9b49-740a8cd6a7ed”).\n\ncreate_subscriber()\n\nCreate a new subscriber on the Listmonk server.\n\nupdate_subscriber()\n\nUpdate many aspects of a subscriber: email and name, custom attribute data, list membership, and status.\n\nadd_subscribers_to_lists()\n\nAdd a number of subscribers to a number of lists in a single bulk operation.\n\nenable_subscriber()\n\nSet a subscriber’s status to enabled so they will receive campaigns.\n\ndisable_subscriber()\n\nSet a subscriber’s status to disabled, pausing their subscription so they will not receive campaigns.\n\nblock_subscriber()\n\nAdd a subscriber to the blocklist, effectively unsubscribing them so they will not receive any mail.\n\nconfirm_optin()\n\nConfirm a subscriber’s opt-in to a list via the API.\n\ndelete_subscriber()\n\nCompletely delete a subscriber from your system (as if they were never there).",
     "crumbs": [
       "API Reference",
       "API Index"
@@ -1081,7 +1081,7 @@
     "href": "reference/create_template.html#parameters",
     "title": "create_template()",
     "section": "Parameters",
-    "text": "Parameters\n\n\nname: str\n\nThe template name. Required; a ValueError is raised if empty.\n\nbody: str\n\nThe template body markup. Required, and must contain the {{ template “content” . }} placeholder.\n\ntype: Optional[str] = None\n\nThe template type, e.g. ‘campaign’ or ‘tx’ (transactional).\n\nis_default: Optional[bool] = None\n\nWhether the new template should become the default for its type.\n\nsubject: Optional[str] = None\n\nThe default subject line for the template, if any.\n\ntimeout_config: Optional[httpx2.Timeout] = None\n\nOptional per-request timeout; defaults to 10 seconds.",
+    "text": "Parameters\n\n\nname: str\n\nThe template name. Required; a ValueError is raised if empty.\n\nbody: str\n\nThe template body markup. Required; for campaign templates it must contain the {{ template “content” . }} placeholder.\n\ntype: Optional[str] = None\n\nThe template type, e.g. ‘campaign’ or ‘tx’ (transactional). When omitted, the body is checked as a campaign template.\n\nis_default: Optional[bool] = None\n\nWhether the new template should become the default for its type.\n\nsubject: Optional[str] = None\n\nThe default subject line for the template, if any.\n\ntimeout_config: Optional[httpx2.Timeout] = None\n\nOptional per-request timeout; defaults to 10 seconds.",
     "crumbs": [
       "API Reference",
       "Templates",
@@ -1105,7 +1105,7 @@
     "href": "reference/create_template.html#raises",
     "title": "create_template()",
     "section": "Raises",
-    "text": "Raises\n\n\n ValueError\n\nIf name is empty, if body is empty, or if body does not contain the {{ template “content” . }} placeholder.\n\n OperationNotAllowedError\n\nIf the base URL has not been set or you have not logged in.\n\n httpx2.HTTPStatusError\n\nIf the server responds with a 4xx or 5xx status.\n\n ValidationError\n\nIf the response is empty or is not valid JSON.",
+    "text": "Raises\n\n\n ValueError\n\nIf name is empty, if body is empty, or if a campaign template’s body does not contain the {{ template “content” . }} placeholder.\n\n OperationNotAllowedError\n\nIf the base URL has not been set or you have not logged in.\n\n httpx2.HTTPStatusError\n\nIf the server responds with a 4xx or 5xx status.\n\n ValidationError\n\nIf the response is empty or is not valid JSON.",
     "crumbs": [
       "API Reference",
       "Templates",
@@ -1285,7 +1285,7 @@
     "href": "reference/campaign_by_id.html#returns",
     "title": "campaign_by_id()",
     "section": "Returns",
-    "text": "Returns\n\n\n Optional[models.Campaign]\n\nA Campaign object with the full details of the campaign, or None if the\nserver returns no campaign data for the given ID.",
+    "text": "Returns\n\n\n Optional[models.Campaign]\n\nA Campaign object with the full details of the campaign, or None if no\ncampaign has that ID (Listmonk answers an unknown ID with HTTP 400).",
     "crumbs": [
       "API Reference",
       "Campaigns",
@@ -1297,7 +1297,7 @@
     "href": "reference/campaign_by_id.html#raises",
     "title": "campaign_by_id()",
     "section": "Raises",
-    "text": "Raises\n\n\n OperationNotAllowedError\n\nIf the base URL is not set or you have not logged in.\n\n httpx2.HTTPStatusError\n\nIf the server responds with a 4xx or 5xx status.\n\n ValidationError\n\nIf the server returns an empty body or invalid JSON.",
+    "text": "Raises\n\n\n OperationNotAllowedError\n\nIf the base URL is not set or you have not logged in.\n\n httpx2.HTTPStatusError\n\nIf the server responds with a 4xx or 5xx status other than the 400 it uses for an unknown ID.\n\n ValidationError\n\nIf the server returns an empty body or invalid JSON.",
     "crumbs": [
       "API Reference",
       "Campaigns",
@@ -1732,7 +1732,7 @@
     "href": "reference/create_campaign.html#raises",
     "title": "create_campaign()",
     "section": "Raises",
-    "text": "Raises\n\n\n ValueError\n\nIf name is empty after stripping or subject is empty.\n\n OperationNotAllowedError\n\nIf the base URL is not set or you have not logged in.\n\n httpx2.HTTPStatusError\n\nIf the server responds with a 4xx or 5xx status.\n\n ValidationError\n\nIf the server returns an empty body or invalid JSON.",
+    "text": "Raises\n\n\n ValueError\n\nIf name or subject is empty after stripping.\n\n OperationNotAllowedError\n\nIf the base URL is not set or you have not logged in.\n\n httpx2.HTTPStatusError\n\nIf the server responds with a 4xx or 5xx status.\n\n ValidationError\n\nIf the server returns an empty body or invalid JSON.",
     "crumbs": [
       "API Reference",
       "Campaigns",
@@ -2428,7 +2428,7 @@
     "href": "reference/subscriber_by_uuid.html#parameters",
     "title": "subscriber_by_uuid()",
     "section": "Parameters",
-    "text": "Parameters\n\n\nsubscriber_uuid: str\n\nUUID of the subscriber to look up (e.g. “c37786af-e6ab-4260-9b49-740adpcm6ed”).\n\ntimeout_config: Optional[httpx2.Timeout] = None\n\nOptional per-request timeout; defaults to 10 seconds.",
+    "text": "Parameters\n\n\nsubscriber_uuid: str\n\nUUID of the subscriber to look up (e.g. “c37786af-e6ab-4260-9b49-740a8cd6a7ed”).\n\ntimeout_config: Optional[httpx2.Timeout] = None\n\nOptional per-request timeout; defaults to 10 seconds.",
     "crumbs": [
       "API Reference",
       "Subscribers",
@@ -2488,7 +2488,7 @@
     "href": "reference/template_by_id.html#returns",
     "title": "template_by_id()",
     "section": "Returns",
-    "text": "Returns\n\n\n Optional[models.Template]\n\nA models.Template built from the server’s response for the given ID, or\nNone if the server returns no template data.",
+    "text": "Returns\n\n\n Optional[models.Template]\n\nA models.Template built from the server’s response for the given ID, or\nNone if no template has that ID (Listmonk answers an unknown ID with HTTP 400).",
     "crumbs": [
       "API Reference",
       "Templates",
@@ -2500,7 +2500,7 @@
     "href": "reference/template_by_id.html#raises",
     "title": "template_by_id()",
     "section": "Raises",
-    "text": "Raises\n\n\n OperationNotAllowedError\n\nIf the base URL has not been set or you have not logged in.\n\n httpx2.HTTPStatusError\n\nIf the server responds with a 4xx or 5xx status (e.g. an unknown template ID).\n\n ValidationError\n\nIf the response is empty or is not valid JSON.",
+    "text": "Raises\n\n\n OperationNotAllowedError\n\nIf the base URL has not been set or you have not logged in.\n\n httpx2.HTTPStatusError\n\nIf the server responds with a 4xx or 5xx status other than the 400 it uses for an unknown ID.\n\n ValidationError\n\nIf the response is empty or is not valid JSON.",
     "crumbs": [
       "API Reference",
       "Templates",

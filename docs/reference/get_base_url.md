@@ -4,7 +4,7 @@ Return the configured base URL of your Listmonk instance.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L88-L106)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L48-L66)
 
 ``` python
 get_base_url()

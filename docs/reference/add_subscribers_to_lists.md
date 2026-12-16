@@ -4,7 +4,7 @@ Add a number of subscribers to a number of lists in a single bulk operation.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L814-L878)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L692-L745)
 
 ``` python
 add_subscribers_to_lists(

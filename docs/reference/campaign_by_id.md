@@ -4,7 +4,7 @@ Get the full details of a campaign with the given ID.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1636-L1679)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L1335-L1370)
 
 ``` python
 campaign_by_id(
@@ -24,9 +24,9 @@ Optional per-request timeout; defaults to 10 seconds.
 ## Returns
 
 `Optional[models.Campaign]`  
-A Campaign object with the full details of the campaign, or None if the
+A Campaign object with the full details of the campaign, or None if no
 
-server returns no campaign data for the given ID.
+campaign has that ID (Listmonk answers an unknown ID with HTTP 400).
 
 ## Raises
 
@@ -34,7 +34,7 @@ server returns no campaign data for the given ID.
 If the base URL is not set or you have not logged in.
 
 `httpx2.HTTPStatusError`  
-If the server responds with a 4xx or 5xx status.
+If the server responds with a 4xx or 5xx status other than the 400 it uses for an unknown ID.
 
 `ValidationError`  
 If the server returns an empty body or invalid JSON.

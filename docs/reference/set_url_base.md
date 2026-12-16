@@ -4,7 +4,7 @@ Set the base URL of your Listmonk instance for all subsequent calls.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L115-L148)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/impl/__init__.py#L75-L108)
 
 ``` python
 set_url_base(url)

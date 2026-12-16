@@ -4,7 +4,7 @@ The payload used to create a new campaign.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L254-L307)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L255-L307)
 
 ``` python
 models.CreateCampaignModel()

@@ -4,7 +4,7 @@ The payload used to create a new template.
 
 Usage
 
-[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L393-L415)
+[Source](https://github.com/mikeckennedy/listmonk/blob/main/listmonk/models/__init__.py#L382-L404)
 
 ``` python
 models.CreateTemplateModel()
